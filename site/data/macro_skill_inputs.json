@@ -4,7 +4,7 @@
   "source": {
     "repository": "lvhanh270597/financial_data",
     "ref": "main",
-    "commit": "6bff724f7e0e67872d401df2d4e97b0af502b8a5",
+    "commit": "9356f29aced31a2ae80d4d425e983d199de7ab46",
     "working_tree_dirty": false
   },
   "status": "incomplete",
@@ -4517,7 +4517,7 @@
         "name": "Sản xuất công nghiệp Mỹ",
         "group": "growth",
         "frequency": "monthly",
-        "unit": "index_2017_100",
+        "unit": "index_2022_100",
         "seasonal_adjustment": "SA",
         "publisher": "Federal Reserve",
         "max_age_days": 90,

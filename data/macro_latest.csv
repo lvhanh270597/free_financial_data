@@ -16,7 +16,7 @@ us_reverse_repo,RRPONTSYD,Overnight reverse repo,published,daily,billion_USD,202
 us_unemployment,UNRATE,Tỷ lệ thất nghiệp Mỹ,published,monthly,percent,2026-10-01,4.1,62,ok,,-0.1,-10.0,2026-12-01T17:14:11+00:00
 us_payrolls,PAYEMS,Việc làm phi nông nghiệp Mỹ,published,monthly,thousand_persons,2026-10-01,159293.0,62,ok,,165.0,,2026-12-01T17:14:11+00:00
 us_hourly_earnings,CES0500000003,Thu nhập bình quân mỗi giờ Mỹ,published,monthly,USD_per_hour,2026-10-01,38.0,62,ok,,0.14,,2026-12-01T17:14:12+00:00
-us_industrial_production,INDPRO,Sản xuất công nghiệp Mỹ,published,monthly,index_2017_100,2026-10-01,102.2421,62,ok,,-0.4364,,2026-12-01T17:14:12+00:00
+us_industrial_production,INDPRO,Sản xuất công nghiệp Mỹ,published,monthly,index_2022_100,2026-10-01,102.2421,62,ok,,-0.4364,,2026-12-01T17:14:12+00:00
 us_real_gdp,GDPC1,GDP thực Mỹ,published,quarterly,billion_chained_2017_USD_SAAR,2026-07-01,24665.201,154,ok,,257.19,,2026-12-01T17:14:12+00:00
 usd_broad,DTWEXBGS,Chỉ số USD rộng của Fed,published,daily,index_Jan_2006_100,2026-11-27,123.9881,5,ok,,-0.1153,,2026-12-01T17:14:14+00:00
 vix,VIXCLS,VIX: biến động kỳ vọng S&P 500,published,daily,index,2026-11-30,21.96,2,ok,,-1.85,,2026-12-01T17:14:13+00:00

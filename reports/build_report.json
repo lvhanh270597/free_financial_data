@@ -1,13 +1,13 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-01T17:15:40+00:00",
+  "generated_at": "2026-12-01T17:16:45+00:00",
   "as_of_date": "2026-12-02",
   "status": "ok",
   "asset_count": 16,
   "upstream": {
     "repository": "lvhanh270597/financial_data",
     "ref": "main",
-    "commit": "6bff724f7e0e67872d401df2d4e97b0af502b8a5",
+    "commit": "9356f29aced31a2ae80d4d425e983d199de7ab46",
     "working_tree_dirty": false
   },
   "statistics_config_sha256": "76337c62252fef8d7e4eddc5b39f4be84dd5e9c2eab30b5658315c860f018fdc",
@@ -199,7 +199,7 @@
     },
     {
       "path": "macro_data/series.json",
-      "sha256": "716289a88e54987fc24616f33268215726daa38a1344ec96660db20dd10b5ccb",
+      "sha256": "93ef6b35454fbc261f4ee63666e1ffa33475a77d6d0e49c81680e9aec57ba209",
       "bytes": 9297
     },
     {
