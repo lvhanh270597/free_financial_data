@@ -336,6 +336,7 @@ class BuildTests(unittest.TestCase):
         cfg["series"] = [spec("good", "good.csv")]
         cfg["derived_series"] = []
         cfg["market_data"]["enabled"] = False
+        cfg["macro_data"]["enabled"] = False
         if include_bad:
             cfg["series"].append(spec("bad", "missing.csv"))
         config_path = root / "config.json"

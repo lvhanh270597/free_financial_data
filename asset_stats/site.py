@@ -14,7 +14,7 @@ from statistics import fmean
 from .build import ROOT, atomic_text, clean
 from .sources import load_config, require
 
-PAGES = {"index": "Tổng quan", "gold": "Vàng", "statistics": "Thống kê", "correlations": "Tương quan"}
+PAGES = {"index": "Tổng quan", "gold": "Vàng", "statistics": "Thống kê", "correlations": "Tương quan", "macro": "Vĩ mô"}
 
 
 def correlation_data(path):
@@ -70,6 +70,11 @@ def build_site(data_dir, output_dir, web_dir, config_path, pipeline_status_overr
                    correlation_min_pairs=cfg["defaults"]["min_correlation_pairs"],
                    correlation_diagonal=diagonal_data(chart, correlations, date.fromisoformat(stats["as_of_date"]),
                                                        cfg["defaults"]["min_correlation_pairs"]))
+    macro_path = data_dir / "macro.json"
+    if macro_path.exists():
+        macro = json.loads(macro_path.read_text(encoding="utf-8"))
+        require(macro["schema_version"] == 1 and macro["as_of_date"] == stats["as_of_date"], "Macro and asset statistics have different as-of dates")
+        payload["macro"] = macro
     encoded = json.dumps(clean(payload), ensure_ascii=False, allow_nan=False, separators=(",", ":"))
     for value, escaped in (("<", "\\u003c"), (">", "\\u003e"), ("&", "\\u0026"), ("\u2028", "\\u2028"), ("\u2029", "\\u2029")):
         encoded = encoded.replace(value, escaped)
@@ -80,7 +85,7 @@ def build_site(data_dir, output_dir, web_dir, config_path, pipeline_status_overr
         for name, label in PAGES.items():
             active = " active" if name == page else ""
             aria = ' aria-current="page"' if name == page else ""
-            icon = dict(index="◫", gold="◇", statistics="▥", correlations="▦")[name]
+            icon = dict(index="◫", gold="◇", statistics="▥", correlations="▦", macro="◉")[name]
             links.append(f'<a href="{name}.html" class="nav-link{active}"{aria}><span class="nav-icon" aria-hidden="true">'
                          f'{icon}</span>{html.escape(label)}</a>')
         nav = "\n".join(links)
@@ -92,6 +97,7 @@ def build_site(data_dir, output_dir, web_dir, config_path, pipeline_status_overr
     atomic_text(output_dir / ".nojekyll", "")
     downloads = [data_dir / name for name in ("index.json", "statistics.json", "latest.csv", "rolling.csv", "correlations.csv", "skill_inputs.json")]
     downloads += [data_dir / "assets" / f"{pid}.json" for pid in stats["assets"]]
+    downloads += [data_dir / name for name in ("macro.json", "macro_latest.csv", "macro_rolling.csv", "macro_skill_inputs.json") if (data_dir / name).exists()]
     for source in downloads:
         atomic_text(output_dir / "data" / source.relative_to(data_dir), source.read_text(encoding="utf-8"))
     return dict(pages=len(PAGES), assets=len(stats["assets"]), status=stats["status"], as_of_date=stats["as_of_date"], output=str(output_dir))

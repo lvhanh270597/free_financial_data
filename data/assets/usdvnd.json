@@ -14,7 +14,7 @@
       "close_vnd_per_usd"
     ]
   },
-  "as_of_date": "2026-12-01",
+  "as_of_date": "2026-12-02",
   "calculated_through": "2026-11-30",
   "status": "ok",
   "latest": {
@@ -48,7 +48,7 @@
     "low": 25825.0
   },
   "last_source_observation_date": "2026-11-30",
-  "latest_age_calendar_days": 1,
+  "latest_age_calendar_days": 2,
   "coverage": {
     "first_date": "2010-01-04",
     "last_date": "2026-11-30",
@@ -66,8 +66,8 @@
   "sources": [
     {
       "path": "gold/usdvnd_daily.csv",
-      "sha256": "e8e402774c8b9f74be49f410e504598b8c7faf828a1a5eb399b9184547dc6b4f",
-      "bytes": 550941
+      "sha256": "196af9bb2d412e451eef1c2c11ea7f09fe034b6dc1944adfdc0bfc96ce3c09f7",
+      "bytes": 555347
     }
   ],
   "normalized_latest": {

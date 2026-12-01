@@ -14,7 +14,7 @@
       "close_usd_per_oz"
     ]
   },
-  "as_of_date": "2026-12-01",
+  "as_of_date": "2026-12-02",
   "calculated_through": "2026-11-30",
   "status": "ok",
   "latest": {
@@ -50,7 +50,7 @@
     "volume": 234292.0
   },
   "last_source_observation_date": "2026-11-30",
-  "latest_age_calendar_days": 1,
+  "latest_age_calendar_days": 2,
   "coverage": {
     "first_date": "2010-01-04",
     "last_date": "2026-11-30",
@@ -66,8 +66,8 @@
   "sources": [
     {
       "path": "gold/world_daily.csv",
-      "sha256": "dea5a307b3647493b05217f601ef3cd41f9f5e533c05c8270d2347f4b122c727",
-      "bytes": 600754
+      "sha256": "af3dcee5e5ac3bf7aaeb3e818cbaa0c2c8f159b24ce885ba108af433acb70a78",
+      "bytes": 605008
     }
   ],
   "normalized_latest": {

@@ -20,6 +20,11 @@
     "config": "market_data/products.json",
     "directory": "market_data/data"
   },
+  "macro_data": {
+    "enabled": true,
+    "config": "macro_data/series.json",
+    "directory": "macro_data/data"
+  },
   "series": [
     {
       "id": "gold_world",

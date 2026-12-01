@@ -48,7 +48,7 @@ def checked_keys(value, allowed, name):
 
 def load_config(path):
     cfg = load_json(path)
-    checked_keys(cfg, ("version", "upstream", "defaults", "market_data", "series", "derived_series"), "config")
+    checked_keys(cfg, ("version", "upstream", "defaults", "market_data", "macro_data", "series", "derived_series"), "config")
     require(type(cfg.get("version")) is int and cfg["version"] == 1, "Require config version=1")
     upstream = cfg["upstream"]
     checked_keys(upstream, ("repository", "ref"), "upstream")
@@ -68,6 +68,11 @@ def load_config(path):
     require(isinstance(defaults["exclude_quality_flags"], list)
             and all(isinstance(flag, str) and flag for flag in defaults["exclude_quality_flags"]), "Invalid exclusion flags")
     market = cfg["market_data"]
+    if "macro_data" in cfg:
+        macro = cfg["macro_data"]
+        checked_keys(macro, ("enabled", "config", "directory"), "macro_data")
+        require(type(macro.get("enabled")) is bool, "macro_data.enabled must be boolean")
+        require(all(isinstance(macro.get(key), str) and macro[key] for key in ("config", "directory")), "Invalid macro paths")
     checked_keys(market, ("enabled", "config", "directory"), "market_data")
     require(type(market["enabled"]) is bool, "market_data.enabled must be boolean")
     for key in ("config", "directory"):

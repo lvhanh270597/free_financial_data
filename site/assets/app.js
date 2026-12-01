@@ -178,12 +178,13 @@
   function initHeader(){
     $("asof-date").textContent=dayText(D.as_of_date);
     const stale=Object.values(D.assets).filter(s=>state(s)!=="ok").length;
-    const pipelineBad=D.pipeline_status && D.pipeline_status!=="ok";
-    $("data-status").textContent=stale?`${stale} chuỗi cần kiểm tra`:pipelineBad?"Lần cập nhật cần kiểm tra":`${Object.keys(D.assets).length} chuỗi dữ liệu`;
-    $("data-status").classList.toggle("warning",stale>0 || pipelineBad);
+      const pipelineBad=D.pipeline_status && D.pipeline_status!=="ok";
+      const macroBad=D.macro && D.macro.status!=="ok";
+      $("data-status").textContent=stale?`${stale} chuỗi cần kiểm tra`:pipelineBad?"Lần cập nhật cần kiểm tra":macroBad?"Một số chỉ số thiếu kỳ mới":`${Object.keys(D.assets).length} chuỗi tài sản${D.macro?` · ${D.macro.indicator_count} vĩ mô`:""}`;
+      $("data-status").classList.toggle("warning",stale>0 || pipelineBad || macroBad);
     $("source-summary").textContent=`Nguồn: financial_data · Ngày thống kê ${dayText(D.as_of_date)}`;
     const banner=$("freshness-banner") || $("gold-banner");
-    if(banner && (stale || pipelineBad)){banner.hidden=false;banner.textContent=stale?`Có ${stale} chuỗi bị lỗi, bị loại hoặc giá đã cũ so với ngày hiện tại. Kiểm tra trạng thái và ngày giá trước khi sử dụng.`:"Lần cập nhật gần nhất chưa hoàn tất. Trang đang hiển thị phần dữ liệu đã lưu; kiểm tra ngày giá và trạng thái của từng tài sản.";}
+      if(banner && (stale || pipelineBad || macroBad)){banner.hidden=false;banner.textContent=stale?`Có ${stale} chuỗi bị lỗi, bị loại hoặc giá đã cũ so với ngày hiện tại. Kiểm tra trạng thái và ngày giá trước khi sử dụng.`:pipelineBad?"Lần cập nhật gần nhất chưa hoàn tất. Trang đang hiển thị phần dữ liệu đã lưu; kiểm tra ngày giá và trạng thái của từng tài sản.":"Một số chỉ số vĩ mô chưa tính được kỳ mới nhất do thiếu dữ liệu đầu vào. Xem ngày và trạng thái cụ thể trên trang Vĩ mô.";}
   }
   function initOverview(){
     $("headline-cards").innerHTML=card("gold_world","Vàng quốc tế",true)+card("sjc_mid","Vàng SJC giá giữa",true)+card("bitcoin","Bitcoin")+card("wti","Dầu WTI");
@@ -305,10 +306,54 @@
     $("correlation-matrix").addEventListener("click",event=>{const button=event.target.closest("button[data-left]");if(button)choosePair(find(button.dataset.left,button.dataset.right));});
     $("correlation-ranking").addEventListener("click",event=>{const button=event.target.closest("button[data-key]");if(button)choosePair(D.correlations.find(r=>r.calendar_days===windowSize && pairKey(r)===button.dataset.key));});resizeCallbacks.push(render);render();
   }
+  function initMacro(){
+    const M=D.macro, entries=Object.entries(M?.indicators || {});
+    if(!entries.length){$("macro-status").textContent="Chưa có dữ liệu vĩ mô. Kiểm tra kết quả workflow cập nhật dữ liệu.";return;}
+    const groupNames={rates:"Lãi suất",inflation:"Lạm phát",liquidity:"Thanh khoản",growth:"Lao động & tăng trưởng",usd:"USD",risk:"Rủi ro tài chính",fx:"Tỷ giá Fed",derived:"Tự tính"};
+    const frequencies={daily:"Ngày",weekly:"Tuần",monthly:"Tháng",quarterly:"Quý"};
+    const labelUnit=u=>({percent:"%",percentage_points:"điểm %",billion_USD:"tỷ USD",million_USD:"triệu USD",thousand_persons:"nghìn người",USD_per_hour:"USD/giờ",billion_chained_2017_USD_SAAR:"tỷ USD thực 2017, SAAR"}[u] || u);
+    const macroAge=s=>s.latest?Math.max(0,Math.floor((stamp(todayVN())-stamp(s.latest.date))/86400000)):null;
+    const problems=entries.filter(([,s])=>s.status!=="ok" || macroAge(s)>s.indicator.max_age_days).length;
+    $("macro-status").textContent=`${M.published_count} chuỗi công bố · ${M.computed_count} chỉ báo tự tính · ${problems?`${problems} chuỗi cần kiểm tra`:"Đã có dữ liệu cho tất cả chuỗi"}. Lấy dữ liệu mỗi ngày; chỉ số tháng/quý cập nhật theo lịch công bố.`;
+    $("macro-status").classList.toggle("warning",problems>0);
+    $("macro-coverage").textContent="Phạm vi hiện có: dữ liệu Mỹ, lãi suất tiền gửi ECB và sáu tỷ giá Fed. Chưa có quyết định BoE/BoJ/PBoC, CPI ngoài Mỹ, PMI, MOVE, COT, dòng ETF, tồn kho vật chất và lịch sự kiện.";
+    const pick=id=>M.indicators[id];
+    $("macro-cards").innerHTML=["us_10y_real_yield","us_cpi_yoy_pct","fed_funds","us_net_liquidity_proxy","synthetic_dxy","vix"].filter(id=>pick(id)).map(id=>{
+      const s=pick(id),m=s.indicator;
+      return `<article class="metric-card"><div class="metric-card-top"><button class="text-link" type="button" data-macro="${esc(id)}">${esc(m.name)}</button><span class="asset-badge">${m.source_type==="computed"?"Tự tính":esc(m.code)}</span></div><div class="metric-value">${fmt(s.latest?.value)}<small>${esc(labelUnit(m.unit))}</small></div><div class="metric-bottom"><span>${s.status!=="ok"?"Thiếu kỳ mới":frequencies[m.frequency]}</span><span>${dayText(s.latest?.date)}</span></div>${sparkline(s.points || [],palette.blue)}</article>`;
+    }).join("");
+    $("macro-indicator").innerHTML=entries.map(([id,s])=>`<option value="${esc(id)}">${esc(s.indicator.name)}${s.status==="error"?" · lỗi nguồn":""}</option>`).join("");
+    $("macro-indicator").value=pick("us_10y_real_yield")?"us_10y_real_yield":entries[0][0];
+    $("macro-group").innerHTML+=[...new Set(entries.map(([,s])=>s.indicator.group))].map(g=>`<option value="${esc(g)}">${esc(groupNames[g] || g)}</option>`).join("");
+    function renderChart(){
+      const s=pick($("macro-indicator").value),m=s.indicator,p=s.points || [];
+      $("macro-meta").textContent=`${m.name} · ${labelUnit(m.unit)} · Tần suất ${frequencies[m.frequency]} · Kỳ gần nhất ${dayText(s.latest?.date)} · ${s.coverage?.observations || 0} quan sát`;
+      const sets=[{name:m.name,color:palette.blue,points:p}];
+      if($("macro-ma").checked)sets.push({name:"SMA 20 quan sát",color:palette.gold,dash:true,points:observationMean(p.filter(p=>finite(p[1])),20)});
+      lineChart("macro-chart",sets,{range:ranges.macro,label:m.name});
+      $("macro-formula").textContent=m.formula || `Chuỗi gốc ${m.code} · ${m.publisher} · Điều chỉnh mùa vụ: ${m.seasonal_adjustment}`;
+      const prov=s.provenance || {},url=m.source_url;
+      $("macro-source").innerHTML=url && /^https:\/\//.test(url)?`<a class="text-link" href="${esc(url)}" target="_blank" rel="noopener">Nguồn ${esc(m.code)}</a> · Lấy thành công: ${esc(prov.last_successful_fetch_at)}`:`Đầu vào: ${esc((m.component_ids || []).map(id=>pick(id)?.indicator.code || id).join(", "))} · Ghép đúng cùng kỳ quan sát.`;
+      if(s.status!=="ok")$("macro-source").append(document.createTextNode(` · Cần kiểm tra: ${(s.issues || []).join(", ")}`));
+    }
+    function renderTable(){
+      const q=$("macro-search").value.trim().toLocaleLowerCase("vi-VN"),g=$("macro-group").value,w=$("macro-window").value;
+      const filtered=entries.filter(([id,s])=>(g==="all" || s.indicator.group===g) && `${id} ${s.indicator.name} ${s.indicator.code || ""}`.toLocaleLowerCase("vi-VN").includes(q));
+      $("macro-table").innerHTML=filtered.map(([id,s])=>{
+        const m=s.indicator,v=s.calendar_windows?.[w] || {},bad=s.status!=="ok" || macroAge(s)>m.max_age_days;
+        return `<tr><td><button class="table-link" type="button" data-macro="${esc(id)}">${esc(m.name)}</button><small class="macro-unit">${esc(m.code || "Tự tính")} · ${esc(labelUnit(m.unit))} · ${frequencies[m.frequency]}</small></td><td>${dayText(s.latest?.date)}</td><td>${fmt(s.latest?.value)}</td><td>${v.count ?? "—"}</td><td>${fmt(v.mean)}</td><td>${fmt(v.min)}</td><td>${fmt(v.max)}</td><td>${fmt(v.sample_std)}</td><td>${fmt(v.current_zscore,2)}</td><td>${finite(v.current_percentile_le)?pct(v.current_percentile_le,false):"—"}</td><td><span class="mini-status ${bad?"warn":""}" title="${esc((s.issues || []).join(", "))}">${bad?"Kiểm tra":"Có dữ liệu"}</span></td></tr>`;
+      }).join("") || '<tr><td colspan="11">Không có chỉ số phù hợp.</td></tr>';
+    }
+    function selectIndicator(event){const button=event.target.closest("button[data-macro]");if(button){$("macro-indicator").value=button.dataset.macro;renderChart();$("macro-chart").scrollIntoView({behavior:"smooth",block:"center"});}}
+    $("macro-cards").addEventListener("click",selectIndicator);$("macro-table").addEventListener("click",selectIndicator);
+    $("macro-indicator").addEventListener("change",renderChart);$("macro-ma").addEventListener("change",renderChart);
+    $("macro-search").addEventListener("input",renderTable);$("macro-group").addEventListener("change",renderTable);$("macro-window").addEventListener("change",renderTable);
+    rangeControl("macro",renderChart,"3y");resizeCallbacks.push(renderChart);renderChart();renderTable();
+  }
   try {
     if(!D || !D.assets)throw new Error("Không đọc được dữ liệu trang. Hãy tạo lại site từ các file thống kê.");
     initHeader();
-    ({index:initOverview,gold:initGold,statistics:initStatistics,correlations:initCorrelations}[document.body.dataset.page] || initOverview)();
+    ({index:initOverview,gold:initGold,statistics:initStatistics,correlations:initCorrelations,macro:initMacro}[document.body.dataset.page] || initOverview)();
     let resizeTimer;
     window.addEventListener("resize",()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>resizeCallbacks.forEach(callback=>callback()),120);});
   } catch(error) {

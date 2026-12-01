@@ -14,7 +14,7 @@
       "premium_mid_pct"
     ]
   },
-  "as_of_date": "2026-12-01",
+  "as_of_date": "2026-12-02",
   "calculated_through": "2026-11-30",
   "status": "ok",
   "latest": {
@@ -46,7 +46,7 @@
     "quote_at": ""
   },
   "last_source_observation_date": "2026-11-30",
-  "latest_age_calendar_days": 1,
+  "latest_age_calendar_days": 2,
   "coverage": {
     "first_date": "2010-01-01",
     "last_date": "2026-11-30",
@@ -65,8 +65,8 @@
   "sources": [
     {
       "path": "gold/gold_premium_daily.csv",
-      "sha256": "e44f2f5c0b9677cde3066a3fb6ca329326443926f8e540d2b42f7aabbf912322",
-      "bytes": 3080255
+      "sha256": "dcd55adaaeac5f5e49b9b9896a1fbfe427f369678e95af197bc909f9f2018f8a",
+      "bytes": 3086414
     }
   ],
   "normalized_latest": {

@@ -1,0 +1,18 @@
+<section class="page-heading"><div><div class="eyebrow">DỮ LIỆU GỐC &amp; PHÉP TÍNH MINH BẠCH</div><h1>Bức tranh vĩ mô</h1><p>Lãi suất, lạm phát, thanh khoản và rủi ro tài chính — giữ đúng kỳ quan sát của từng chỉ số.</p></div><a class="button secondary" href="data/macro_skill_inputs.json" download>JSON cho skill</a></section>
+<div id="macro-status" class="notice" role="status"></div>
+<section id="macro-cards" class="metric-grid macro-cards" aria-label="Chỉ báo vĩ mô chính"></section>
+<section class="panel">
+  <div class="panel-heading"><div><div class="eyebrow">CHUỖI GỐC VÀ CHỈ BÁO TỰ TÍNH</div><h2>Lịch sử chỉ số</h2></div><label>Chỉ số<select id="macro-indicator"></select></label></div>
+  <div id="macro-meta" class="detail-meta"></div>
+  <div class="chart-toolbar"><div class="range-control" data-for="macro" aria-label="Khoảng lịch sử vĩ mô"></div><label class="checkbox-label"><input id="macro-ma" type="checkbox"> SMA 20 quan sát</label></div>
+  <div id="macro-chart" class="chart"></div>
+  <p id="macro-formula" class="panel-footnote"></p>
+  <p id="macro-source" class="panel-footnote"></p>
+</section>
+<section class="panel">
+  <div class="panel-heading"><div><div class="eyebrow">THỐNG KÊ MỨC CHỈ SỐ</div><h2>Tra cứu vĩ mô</h2></div><a class="text-link" href="data/macro_rolling.csv" download>Tải rolling CSV</a></div>
+  <div class="filter-bar"><label class="search-field"><span class="sr-only">Tìm chỉ số</span><input id="macro-search" type="search" placeholder="Tìm CPI, Fed, GDP, DXY…"></label><label>Nhóm<select id="macro-group"><option value="all">Tất cả</option></select></label><label>Cửa sổ ngày lịch<select id="macro-window"><option value="30">30 ngày</option><option value="60">60 ngày</option><option value="365" selected>1 năm</option><option value="1095">3 năm</option><option value="1825">5 năm</option></select></label></div>
+  <div class="table-scroll"><table class="data-table"><caption class="sr-only">Giá trị mới nhất và thống kê vĩ mô</caption><thead><tr><th>Chỉ số / đơn vị</th><th>Kỳ quan sát</th><th>Mới nhất</th><th>N</th><th>Mean</th><th>Min</th><th>Max</th><th>Std mẫu</th><th>Z-score</th><th>Percentile</th><th>Trạng thái</th></tr></thead><tbody id="macro-table"></tbody></table></div>
+  <p class="panel-footnote">Cửa sổ kết thúc ở kỳ có số liệu gần nhất của từng chuỗi. N là số quan sát thực; chuỗi tháng không được nhân thành dữ liệu ngày. Std giữ nguyên đơn vị chỉ số. Dấu “—” nghĩa là thiếu dữ liệu.</p>
+</section>
+<section class="panel"><div class="panel-heading"><h2>Cách dùng dữ liệu</h2></div><div class="macro-methodology"><p>Ngày trên CPI, PCE và GDP là kỳ thống kê, không phải ngày công bố. Lịch sử là phiên bản mới nhất sau điều chỉnh; chưa có dữ liệu thời điểm công bố để backtest theo thông tin biết được tại từng ngày.</p><p>Chênh lệch lợi suất, tăng trưởng MoM/YoY, thanh khoản ròng và USD sáu đồng tiền được tính trong repo. VIX, chỉ số stress và các quan sát kinh tế do nhà công bố cung cấp. Proxy thanh khoản không phải thước đo thanh khoản chính thức.</p><p>Chỉ số USD sáu đồng tiền dùng công thức DXY và tỷ giá Fed H.10; khác thời điểm báo giá với ICE. Chỉ số USD rộng của Fed dùng một rổ tiền khác. Các chuỗi vĩ mô được thống kê riêng với ma trận tương quan lợi suất tài sản.</p><p id="macro-coverage"></p><p><a class="text-link" href="data/macro_latest.csv" download>Tải giá trị mới nhất CSV</a> · <a class="text-link" href="data/macro.json" download>Tải lịch sử và thống kê JSON</a></p></div></section>

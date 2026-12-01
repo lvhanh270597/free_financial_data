@@ -16,6 +16,7 @@ from pathlib import Path
 
 from .metrics import asset_statistics, pairwise_correlations
 from .charts import chart_series
+from .macro import build_macro
 from .sources import Reader, build_specs, derive_series, git_metadata, load_config, read_series, require
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -205,6 +206,15 @@ def build(cfg, config_path, source_dir, output_dir, as_of):
     for pid, item in assets.items():
         if item["status"] not in ("ok", "error"):
             errors.append(f"{pid}: {item['status']}")
+    macro = None
+    if cfg.get("macro_data", {}).get("enabled"):
+        try:
+            macro = build_macro(reader, cfg["macro_data"], as_of)
+            errors.extend(macro["errors"])
+        except Exception as exc:
+            macro = dict(schema_version=1, as_of_date=as_of.isoformat(), status="error", indicators={},
+                         errors=[str(exc)], indicator_count=0, published_count=0, computed_count=0)
+            errors.append(f"macro: {exc}")
     status = "incomplete" if errors else "ok"
     metadata = dict(as_of_date=as_of.isoformat(), status=status, asset_count=len(assets),
                     upstream=dict(**cfg["upstream"], **git_metadata(source_dir)),
@@ -219,11 +229,41 @@ def build(cfg, config_path, source_dir, output_dir, as_of):
                                      generated_precision="12 significant decimal digits; null means unavailable, never NaN"))
     correlations = pairwise_correlations(series, cfg["defaults"], as_of)
     write_outputs(output_dir, assets, correlations, metadata)
+    if macro is not None:
+        write_macro_outputs(output_dir, macro, metadata)
     atomic_text(output_dir / "chart_series.json", json.dumps(clean(chart_series(series, reader, specs, as_of)),
                                                             ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n")
     return dict(schema_version=1, generated_at=datetime.now(timezone.utc).isoformat(timespec="seconds"), **metadata,
+                macro_status=macro["status"] if macro is not None else "disabled",
+                macro_indicator_count=macro["indicator_count"] if macro is not None else 0,
+                macro_warnings=macro.get("warnings", []) if macro is not None else [],
                 errors=errors, assets={pid: dict(status=item["status"], latest_date=item.get("latest", {}).get("date"),
                                                latest_value=item.get("latest", {}).get("value")) for pid, item in sorted(assets.items())})
+
+
+def write_macro_outputs(output, macro, metadata):
+    macro = dict(macro, upstream=metadata["upstream"])
+    atomic_text(output / "macro.json", json.dumps(clean(macro), ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n")
+    inputs, latest_rows, rolling_rows = {}, [], []
+    for pid, item in macro["indicators"].items():
+        meta = item["indicator"]
+        inputs[meta.get("code", pid)] = {key: value for key, value in item.items() if key not in ("points", "all_history", "observation_windows")}
+        last = item.get("latest", {})
+        latest_rows.append(dict(id=pid, code=meta.get("code"), name=meta["name"], source_type=meta.get("source_type"),
+                                frequency=meta["frequency"], unit=meta["unit"], date=last.get("date"), value=last.get("value"),
+                                age_calendar_days=last.get("age_calendar_days"), status=item["status"], issues=";".join(item["issues"]),
+                                change_from_previous_observation=last.get("change_from_previous_observation"),
+                                change_basis_points=last.get("change_basis_points"),
+                                last_successful_fetch_at=item.get("provenance", {}).get("last_successful_fetch_at")))
+        for days, stats in item.get("calendar_windows", {}).items():
+            rolling_rows.append(dict(id=pid, unit=meta["unit"], calendar_days=days,
+                                     **{key: stats[key] for key in ("count", "start_date", "end_date", "mean", "median", "min", "max", "sample_std", "current_zscore", "current_percentile_le")}))
+    atomic_text(output / "macro_skill_inputs.json", json_text(dict(schema_version=1, as_of_date=macro["as_of_date"],
+                source=metadata["upstream"], status=macro["status"], conventions=macro.get("conventions", {}), coverage_notes=macro.get("coverage_notes", []), indicators=inputs)))
+    atomic_text(output / "macro_latest.csv", csv_text(latest_rows, ["id", "code", "name", "source_type", "frequency", "unit", "date", "value",
+                "age_calendar_days", "status", "issues", "change_from_previous_observation", "change_basis_points", "last_successful_fetch_at"]))
+    atomic_text(output / "macro_rolling.csv", csv_text(rolling_rows, ["id", "unit", "calendar_days", "count", "start_date", "end_date", "mean", "median",
+                "min", "max", "sample_std", "current_zscore", "current_percentile_le"]))
 
 
 def main(argv=None):
@@ -249,6 +289,8 @@ def main(argv=None):
         if summary:
             lines = ["## Daily asset statistics", f"Status: **{report['status']}**", "", "| Asset | Latest date | Latest value | Status |", "|---|---|---:|---|"]
             lines += [f"| {pid} | {item['latest_date']} | {item['latest_value']} | {item['status']} |" for pid, item in report["assets"].items()]
+            lines += ["", f"Macro: **{report['macro_status']}**, {report['macro_indicator_count']} indicators."]
+            lines += [f"- {message}" for message in report["macro_warnings"]]
             with open(summary, "a", encoding="utf-8") as handle:
                 handle.write("\n".join(lines) + "\n")
         return 0 if report["status"] == "ok" else 1

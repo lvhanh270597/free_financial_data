@@ -61,8 +61,8 @@ class SiteBuildTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             data, output = self.fixture(Path(temp))
             result = self.build(data, output)
-            self.assertEqual(result["pages"], 4)
-            for page in ("index", "gold", "statistics", "correlations"):
+            self.assertEqual(result["pages"], 5)
+            for page in ("index", "gold", "statistics", "correlations", "macro"):
                 text = (output / f"{page}.html").read_text(encoding="utf-8")
                 self.assertIn('<html lang="vi">', text)
                 self.assertIn('src="assets/data.js"', text)
@@ -116,6 +116,20 @@ class SiteBuildTests(unittest.TestCase):
                 self.build(data, data / "site")
             with self.assertRaisesRegex(ValueError, "separate"):
                 build_site(data, ROOT / "web/generated", ROOT / "web", ROOT / "statistics_config.json")
+
+    def test_macro_is_bundled_and_date_mismatch_is_rejected(self):
+        with tempfile.TemporaryDirectory() as temp:
+            data, output = self.fixture(Path(temp))
+            macro = dict(schema_version=1, as_of_date="2025-01-03", indicators={}, status="ok")
+            path = data / "macro.json"
+            path.write_text(json.dumps(macro), encoding="utf-8")
+            self.build(data, output)
+            self.assertTrue((output / "data/macro.json").exists())
+            self.assertIn('"macro":', (output / "assets/data.js").read_text(encoding="utf-8"))
+            macro["as_of_date"] = "2025-01-02"
+            path.write_text(json.dumps(macro), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "different as-of"):
+                self.build(data, output)
 
 
 if __name__ == "__main__":

@@ -14,7 +14,7 @@
       "sell_vnd_per_luong"
     ]
   },
-  "as_of_date": "2026-12-01",
+  "as_of_date": "2026-12-02",
   "calculated_through": "2026-11-30",
   "status": "ok",
   "latest": {
@@ -54,7 +54,7 @@
     "spread_pct_of_buy": 3.42987804878
   },
   "last_source_observation_date": "2026-11-30",
-  "latest_age_calendar_days": 1,
+  "latest_age_calendar_days": 2,
   "coverage": {
     "first_date": "2010-01-01",
     "last_date": "2026-11-30",
@@ -72,8 +72,8 @@
   "sources": [
     {
       "path": "gold/sjc_daily.csv",
-      "sha256": "8cf4f86f89267634e6d40accd8d011a2a5e26548462d31231d69a51ea5afc6cb",
-      "bytes": 742531
+      "sha256": "55cd01c2ee503587cf4cb5728e4800acea7dd55e7d991d238381966dc481c888",
+      "bytes": 748690
     }
   ],
   "normalized_latest": {

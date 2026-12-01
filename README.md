@@ -122,3 +122,7 @@ FX bị gắn `suspect_close_scale_or_jump_over_20pct` được loại khỏi c�
 Thiếu dữ liệu thì trả `null` và trạng thái cụ thể. Không thay số thiếu bằng 0, không điền giá qua ngày nghỉ, không nối lợi suất qua một dòng đã bị loại. Các tỷ lệ cùng nhãn ngày chưa đồng bộ giờ đóng cửa giữa thị trường.
 
 Đây là các thống kê lịch sử của benchmark giá. Realized volatility, VaR/ES và tần suất lỗ lịch sử khác σ/xác suất của kịch bản dự báo trong skill; biến động giá futures chưa bao gồm roll, collateral, phí hay tracking của sản phẩm đầu tư. `skill_inputs.json` cung cấp đầu vào lịch sử để nghiên cứu tiếp với benchmark và độ mới phù hợp.
+
+## Dashboard vĩ mô và dữ liệu cho skill
+
+Xem [trang vĩ mô](https://lvhanh270597.github.io/free_financial_data/macro.html) và [tài liệu macro](docs/macro.md): 32 chuỗi gốc, 29 chỉ báo tự tính, rolling thống kê và JSON/CSV cho skill. Dữ liệu gốc lấy lúc 08:43, thống kê tính cùng workflow hằng ngày lúc 10:23 giờ Việt Nam; cron có thể trễ. Không cần thêm secret ngoài token đọc repo nguồn đã cấu hình.
