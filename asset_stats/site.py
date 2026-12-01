@@ -13,6 +13,7 @@ from statistics import fmean
 
 from .build import ROOT, atomic_text, clean
 from .sources import load_config, require
+from .publication import copy_public_data, verify_current
 
 PAGES = {"index": "Tổng quan", "gold": "Vàng", "statistics": "Thống kê", "correlations": "Tương quan", "macro": "Vĩ mô"}
 
@@ -53,6 +54,9 @@ def build_site(data_dir, output_dir, web_dir, config_path, pipeline_status_overr
             "Site output and web source directories must be separate")
     stats = json.loads((data_dir / "statistics.json").read_text(encoding="utf-8"))
     chart = json.loads((data_dir / "chart_series.json").read_text(encoding="utf-8"))
+    if (data_dir / "current.json").exists():
+        pointer, _ = verify_current(data_dir)
+        require(stats.get("build_id") == chart.get("build_id") == pointer["build_id"], "Dashboard inputs belong to different builds")
     require(stats["schema_version"] == chart["schema_version"] == 1, "Unsupported dashboard data schema")
     require(stats["as_of_date"] == chart["as_of_date"], "Statistics and chart series have different as-of dates; rebuild statistics")
     for pid in stats["assets"]:
@@ -74,6 +78,7 @@ def build_site(data_dir, output_dir, web_dir, config_path, pipeline_status_overr
     if macro_path.exists():
         macro = json.loads(macro_path.read_text(encoding="utf-8"))
         require(macro["schema_version"] == 1 and macro["as_of_date"] == stats["as_of_date"], "Macro and asset statistics have different as-of dates")
+        require(macro.get("build_id") == stats.get("build_id"), "Macro and asset statistics belong to different builds")
         payload["macro"] = macro
     encoded = json.dumps(clean(payload), ensure_ascii=False, allow_nan=False, separators=(",", ":"))
     for value, escaped in (("<", "\\u003c"), (">", "\\u003e"), ("&", "\\u0026"), ("\u2028", "\\u2028"), ("\u2029", "\\u2029")):
@@ -100,6 +105,13 @@ def build_site(data_dir, output_dir, web_dir, config_path, pipeline_status_overr
     downloads += [data_dir / name for name in ("macro.json", "macro_latest.csv", "macro_rolling.csv", "macro_skill_inputs.json") if (data_dir / name).exists()]
     for source in downloads:
         atomic_text(output_dir / "data" / source.relative_to(data_dir), source.read_text(encoding="utf-8"))
+    if (data_dir / "current.json").exists():
+        copy_public_data(data_dir, output_dir / "data")
+    else:
+        # Legacy fixtures/builds remain readable; production workflows require current.json.
+        for filename in ("source_manifest.json", "chart_series.json"):
+            if (data_dir / filename).exists():
+                atomic_text(output_dir / "data" / filename, (data_dir / filename).read_text(encoding="utf-8"))
     return dict(pages=len(PAGES), assets=len(stats["assets"]), status=stats["status"], as_of_date=stats["as_of_date"], output=str(output_dir))
 
 
@@ -110,7 +122,10 @@ def main(argv=None):
     parser.add_argument("--web-dir", type=Path, default=ROOT / "web")
     parser.add_argument("--config", type=Path, default=ROOT / "statistics_config.json")
     parser.add_argument("--pipeline-status", choices=("ok", "incomplete", "error"), help="Override the last pipeline result for an upstream workflow failure")
+    parser.add_argument("--require-snapshot", action="store_true")
     args = parser.parse_args(argv)
+    if args.require_snapshot:
+        verify_current(args.data_dir)
     result = build_site(args.data_dir, args.output_dir, args.web_dir, args.config, args.pipeline_status)
     print(json.dumps(result, ensure_ascii=False))
     return 0

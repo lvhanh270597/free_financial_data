@@ -8,6 +8,7 @@ import json
 import math
 import re
 import subprocess
+from zoneinfo import ZoneInfo
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
@@ -216,16 +217,33 @@ def read_series(spec, reader, defaults, as_of):
         ohlc_ok = eligible and all(v is not None for v in (low, high, close)) and low <= high and low <= close <= high
         if op is not None:
             ohlc_ok = ohlc_ok and low is not None and high is not None and low <= op <= high
+        source_timezone = raw.get("source_timezone") or spec.get("source_timezone")
+        if source_timezone:
+            ZoneInfo(source_timezone)
+        if spec.get("source_timezone") and raw.get("source_timezone"):
+            require(raw["source_timezone"] == spec["source_timezone"], f"{spec['id']}: source timezone differs from configured identity")
         rows.append(dict(date=day, value=values.pop("price", None), eligible=eligible, exclusion_reasons=reasons,
-                         flags=sorted(set(flags)), ohlc_eligible=ohlc_ok, source_timezone=raw.get("source_timezone") or spec.get("source_timezone"),
+                         flags=sorted(set(flags)), ohlc_eligible=ohlc_ok, source_timezone=source_timezone,
                          source_url=raw.get("source_url") or raw.get("sjc_source_url"), quote_at=raw.get("quote_at") or raw.get("sjc_quote_at"),
                          **values))
+        if spec["id"] == "sjc_premium_mid_pct":
+            rows[-1]["component_observations"] = {
+                "gold_world": dict(date=raw.get("world_date") or None, symbol=raw.get("world_symbol"), value=numeric(raw.get("world_close_usd_per_oz")),
+                                   unit="USD_per_troy_ounce", quality_flags=raw.get("world_quality_flags", "").split(";") if raw.get("world_quality_flags") else [], source_url=raw.get("world_source_url")),
+                "usdvnd": dict(date=raw.get("fx_date") or None, value=numeric(raw.get("usdvnd_close")), unit="VND_per_USD",
+                               quality_flags=raw.get("fx_quality_flags", "").split(";") if raw.get("fx_quality_flags") else [], source_url=raw.get("fx_source_url")),
+                "sjc_mid": dict(date=day.isoformat(), value=numeric(raw.get("sjc_mid_vnd_per_luong")), unit="VND_per_luong", quote_at=raw.get("sjc_quote_at") or None)}
+            rows[-1]["comparison_cutoff"] = raw.get("comparison_cutoff") or None
     rows.sort(key=lambda row: row["date"])
     require(any(row["value"] is not None for row in rows), f"{spec['id']}: no values on/before {as_of}")
     metadata = {key: spec.get(key) for key in ("id", "name", "symbol", "instrument_type", "currency", "unit", "kind", "annualization_periods")}
     metadata["price_basis"] = "bid_ask_midpoint" if "price_fields" in spec or spec.get("auto_price") and any(
         raw.get("close") in (None, "") for raw in raw_rows) else "source_field"
     metadata["input_fields"] = spec.get("price_fields") or [spec["fields"].get("price")]
+    if spec["id"] == "sjc_premium_mid_pct":
+        metadata.update(components=["sjc_mid", "gold_world", "usdvnd"],
+                        formula="100*(sjc_mid_vnd_per_luong/(world_close_usd_per_oz*usdvnd_close*37.5/31.1034768)-1)",
+                        alignment_note="World/FX observations must have completed before comparison_cutoff; component dates and flags are preserved")
     return Series(metadata, rows, [reader.manifest[spec["path"]]])
 
 
@@ -259,6 +277,7 @@ def derive_series(spec, series):
     metadata = {key: spec.get(key) for key in ("id", "name", "currency", "unit", "kind", "annualization_periods")}
     metadata.update(symbol=f"{left.id}/{right.id}" if spec["operation"] == "ratio" else f"{left.id}-{right.id}",
                     instrument_type="derived_" + spec["operation"], price_basis="same_calendar_label_no_fill",
+                    formula=f"{left.id} / {right.id}" if spec["operation"] == "ratio" else f"{left.id} - {right.id}",
                     components=[left.id, right.id], alignment_note="Exact date labels; source daily closes may occur at different times.")
     sources = {source["path"]: source for source in left.sources + right.sources}
     return Series(metadata, rows, list(sources.values()))

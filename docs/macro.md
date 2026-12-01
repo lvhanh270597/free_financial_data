@@ -1,5 +1,7 @@
 # Dữ liệu vĩ mô dùng cho các skill
 
+Hợp đồng xuất bản mới: [snapshot, quality và metadata thời gian 1.1](data-contract.md). Consumer đọc nhiều file nên pin `data/current.json`; `target_period` và `missing_dependencies` chỉ rõ kỳ chưa tính được. Các trường schema 1 hiện tại tiếp tục được giữ.
+
 Pipeline đọc `macro_data/series.json` và `macro_data/data/` từ repo nguồn, kiểm chứng hash và tự thêm thống kê cho mọi chuỗi trong cấu hình. Bật/tắt toàn bộ bằng `macro_data.enabled` trong `statistics_config.json`.
 
 ## Các đầu ra

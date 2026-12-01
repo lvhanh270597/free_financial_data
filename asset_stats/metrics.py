@@ -338,6 +338,9 @@ def latest_quote(row):
             result[field] = row[field]
     if "component_values" in row:
         result["component_values"] = row["component_values"]
+    if "component_observations" in row:
+        result["component_observations"] = row["component_observations"]
+        result["comparison_cutoff"] = row.get("comparison_cutoff")
     if row.get("buy") is not None and row.get("sell") is not None:
         result["spread"] = row["sell"] - row["buy"]
         result["spread_pct_of_buy"] = result["spread"] / row["buy"] * 100 if row["buy"] > 0 else None

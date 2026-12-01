@@ -33,6 +33,9 @@ concurrency:
 
 jobs:
   build:
+    outputs:
+      build_id: ${{ steps.snapshot.outputs.build_id }}
+      code_commit: ${{ steps.revision.outputs.commit }}
     if: >-
       github.event_name != 'workflow_run' ||
       (github.event.workflow_run.head_branch == github.event.repository.default_branch &&
@@ -55,10 +58,16 @@ jobs:
           UPSTREAM_RESULT: ${{ github.event.workflow_run.conclusion }}
         run: |
           if [[ "$UPSTREAM_RESULT" == 'failure' ]]; then
-            python -m asset_stats.site --pipeline-status incomplete
+            python -m asset_stats.site --require-snapshot --pipeline-status incomplete
           else
-            python -m asset_stats.site
+            python -m asset_stats.site --require-snapshot
           fi
+      - name: Verify packaged snapshot and expose its identity
+        id: snapshot
+        run: python -m asset_stats.smoke --data-dir site/data --github-output
+      - name: Record verifier code revision
+        id: revision
+        run: echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4
         with:
@@ -72,14 +81,32 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
+      contents: read
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.build.outputs.code_commit }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Deploy GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+      - name: Verify public endpoints after deploy
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+          EXPECTED_BUILD: ${{ needs.build.outputs.build_id }}
+        run: python -m asset_stats.smoke --base-url "${PAGE_URL}data/" --expected-build "$EXPECTED_BUILD" --attempts 6 --report reports/deploy_smoke.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pages-endpoint-verification
+          path: reports/deploy_smoke.json
+          retention-days: 14

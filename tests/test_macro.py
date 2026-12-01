@@ -109,6 +109,14 @@ class MacroIntegrationTests(unittest.TestCase):
             self.assertEqual(yoy['coverage']['last_source_period'], '2025-02-01')
             self.assertIsNone(yoy['coverage']['latest_source_period_value'])
             self.assertIn('latest_input_period_not_computable', yoy['issues'])
+            self.assertEqual(yoy['target_period'], '2025-02-01')
+            self.assertEqual(yoy['missing_dependencies'], [dict(series='CPIAUCSL', series_id='cpi', period='2024-02-01',
+                                                              role='year_ago_denominator', reason='missing_observation')])
+            from asset_stats.quality import enrich_macro
+            enrich_macro(result)
+            self.assertTrue(result['indicators']['cpi']['quality']['usability']['level'])
+            self.assertFalse(yoy['quality']['usability']['latest_input_period'])
+            self.assertTrue(yoy['quality']['usability']['historical_last_computable'])
 
     def test_wrong_input_units_fail_derived_calculation(self):
         with tempfile.TemporaryDirectory() as temp:

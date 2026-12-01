@@ -87,7 +87,9 @@ jobs:
       - name: Build the dashboard from updated statistics
         id: dashboard
         continue-on-error: true
-        run: python -m asset_stats.site
+        run: python -m asset_stats.site --require-snapshot
+      - name: Verify packaged snapshot hashes and identity
+        run: python -m asset_stats.smoke --data-dir site/data
       - name: Commit changed statistics
         shell: bash
         env:

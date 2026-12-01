@@ -17,6 +17,9 @@ from pathlib import Path
 from .metrics import asset_statistics, pairwise_correlations
 from .charts import chart_series
 from .macro import build_macro
+from .history import export_history
+from .quality import enrich_macro, enrich_price, failed_price_quality
+from .publication import new_build, publish
 from .sources import Reader, build_specs, derive_series, git_metadata, load_config, read_series, require
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -74,6 +77,8 @@ def skill_inputs(snapshot):
     meta, latest, technical = snapshot["asset"], snapshot["latest"], snapshot["technical"]
     calendar = snapshot["calendar_windows"]
     return dict(status=snapshot["status"], symbol=meta["symbol"], instrument_type=meta["instrument_type"],
+                benchmark=meta.get("benchmark"), quality=snapshot.get("quality"), time={key: latest.get(key) for key in (
+                    "session_date", "bar_start_utc", "bar_end_utc", "quote_at", "is_closed", "closure_basis", "observation_period", "released_at", "first_seen_at", "vintage_at", "revision_status", "last_successful_fetch_at")},
                 currency=meta["currency"], unit=meta["unit"], price_basis=meta["price_basis"], kind=meta["kind"],
                 price=latest["value"], observation_date=latest["date"], as_of_date=snapshot["as_of_date"],
                 source_timezone=latest["source_timezone"], eligible_for_statistics=latest["eligible_for_statistics"],
@@ -146,8 +151,8 @@ def write_outputs(output, assets, correlations, metadata):
     output.mkdir(parents=True, exist_ok=True)
     for pid, snapshot in sorted(assets.items()):
         atomic_text(output / "assets" / f"{pid}.json", json_text(snapshot))
-    atomic_text(output / "statistics.json", json_text(dict(schema_version=1, **metadata, assets=assets)))
-    atomic_text(output / "index.json", json_text(dict(schema_version=1, **metadata, assets=[
+    atomic_text(output / "statistics.json", json_text(dict(**metadata, assets=assets)))
+    atomic_text(output / "index.json", json_text(dict(**metadata, assets=[
         dict(id=pid, name=item.get("asset", {}).get("name", pid), status=item["status"], path=f"assets/{pid}.json",
              latest_date=item.get("latest", {}).get("date"), latest_value=item.get("latest", {}).get("value"))
         for pid, item in sorted(assets.items())])))
@@ -171,10 +176,21 @@ def write_outputs(output, assets, correlations, metadata):
     correlation_fields = ["left", "right", "calendar_days", "as_of_date", "pairs", "first_return_end", "last_return_end",
                           "pearson_correlation", "beta_left_on_right", "status", "alignment"]
     atomic_text(output / "correlations.csv", csv_text(correlations, correlation_fields))
-    atomic_text(output / "source_manifest.json", json_text(dict(schema_version=1, **metadata)))
+    atomic_text(output / "source_manifest.json", json_text(dict(**metadata, manifest_kind="input_sources")))
 
 
 def build(cfg, config_path, source_dir, output_dir, as_of):
+    context = new_build(ROOT, config_path, as_of)
+    output_dir.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix=".statistics-build-", dir=output_dir.parent) as temp:
+        stage = Path(temp)
+        report = _build(cfg, config_path, source_dir, stage, as_of, context)
+        context["upstream"] = report["upstream"]
+        publish(stage, output_dir, context)
+    return report
+
+
+def _build(cfg, config_path, source_dir, output_dir, as_of, context):
     reader = Reader(source_dir)
     series, assets, errors = {}, {}, []
     specs = build_specs(cfg, reader)
@@ -183,6 +199,8 @@ def build(cfg, config_path, source_dir, output_dir, as_of):
         try:
             item = read_series(spec, reader, cfg["defaults"], as_of)
             snapshot = asset_statistics(item, cfg["defaults"], as_of)
+            enrich_price(item, snapshot, spec, reader, as_of, cfg["defaults"]["max_age_days"])
+            snapshot.update(context)
             clean(snapshot)
             series[pid], assets[pid] = item, snapshot
             LOG.info("%s: %s; latest %s = %s", pid, snapshot["status"], snapshot["latest"]["date"], snapshot["latest"]["value"])
@@ -196,6 +214,8 @@ def build(cfg, config_path, source_dir, output_dir, as_of):
             require(spec["left"] in series and spec["right"] in series, "Missing or failed derived input")
             item = derive_series(spec, series)
             snapshot = asset_statistics(item, cfg["defaults"], as_of)
+            enrich_price(item, snapshot, spec, reader, as_of, cfg["defaults"]["max_age_days"])
+            snapshot.update(context)
             clean(snapshot)
             series[pid], assets[pid] = item, snapshot
             LOG.info("%s: %s; latest %s = %s", pid, snapshot["status"], snapshot["latest"]["date"], snapshot["latest"]["value"])
@@ -204,19 +224,29 @@ def build(cfg, config_path, source_dir, output_dir, as_of):
             assets[pid] = dict(schema_version=1, asset=dict(id=pid, name=spec["name"]), as_of_date=as_of.isoformat(), status="error", error=str(exc))
             errors.append(f"{pid}: {exc}")
     for pid, item in assets.items():
+        item.update(context)
+        if item["status"] == "error":
+            item["quality"] = failed_price_quality(item.get("error", "Asset unavailable"))
+        components = item.get("asset", {}).get("components", [])
+        if components and "quality" in item:
+            item["quality"]["source_fetch"] = dict(status="see_components", components={
+                key: assets[key].get("quality", {}).get("source_fetch", {"status":"unknown"}) for key in components if key in assets})
         if item["status"] not in ("ok", "error"):
             errors.append(f"{pid}: {item['status']}")
     macro = None
     if cfg.get("macro_data", {}).get("enabled"):
         try:
             macro = build_macro(reader, cfg["macro_data"], as_of)
+            enrich_macro(macro)
+            for indicator in macro["indicators"].values():
+                indicator.update(context)
             errors.extend(macro["errors"])
         except Exception as exc:
             macro = dict(schema_version=1, as_of_date=as_of.isoformat(), status="error", indicators={},
                          errors=[str(exc)], indicator_count=0, published_count=0, computed_count=0)
             errors.append(f"macro: {exc}")
     status = "incomplete" if errors else "ok"
-    metadata = dict(as_of_date=as_of.isoformat(), status=status, asset_count=len(assets),
+    metadata = dict(**context, status=status, asset_count=len(assets),
                     upstream=dict(**cfg["upstream"], **git_metadata(source_dir)),
                     statistics_config_sha256=hashlib.sha256(config_path.read_bytes()).hexdigest(),
                     inputs=[reader.manifest[key] for key in sorted(reader.manifest)],
@@ -233,7 +263,8 @@ def build(cfg, config_path, source_dir, output_dir, as_of):
         write_macro_outputs(output_dir, macro, metadata)
     atomic_text(output_dir / "chart_series.json", json.dumps(clean(chart_series(series, reader, specs, as_of)),
                                                             ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n")
-    return dict(schema_version=1, generated_at=datetime.now(timezone.utc).isoformat(timespec="seconds"), **metadata,
+    export_history(series, assets, output_dir, context)
+    return dict(generated_at=datetime.now(timezone.utc).isoformat(timespec="seconds"), **metadata,
                 macro_status=macro["status"] if macro is not None else "disabled",
                 macro_indicator_count=macro["indicator_count"] if macro is not None else 0,
                 macro_warnings=macro.get("warnings", []) if macro is not None else [],

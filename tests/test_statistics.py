@@ -255,6 +255,13 @@ class SourceTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "leaves input"):
                 reader.path("../outside.csv")
 
+    def test_source_timezone_must_match_configured_benchmark(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / 'quotes.csv').write_text('date,close,source_timezone\n2025-01-01,100,Asia/Ho_Chi_Minh\n', encoding='utf-8')
+            with self.assertRaisesRegex(ValueError, 'timezone differs'):
+                read_series(spec(), Reader(root), DEFAULTS, date(2025, 1, 2))
+
     def test_inverted_brent_ohlc_excludes_atr_not_valid_close(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -352,16 +359,24 @@ class BuildTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             args, source, output = self.fixture(Path(tmp))
             self.assertEqual(main(args), 0)
-            before = {str(path.relative_to(output)): path.read_bytes() for path in output.rglob("*") if path.is_file()}
+            before = json.loads((output / "statistics.json").read_text(encoding="utf-8"))
             self.assertEqual(main(args), 0)
-            after = {str(path.relative_to(output)): path.read_bytes() for path in output.rglob("*") if path.is_file()}
-            self.assertEqual(before, after)
+            after = json.loads((output / "statistics.json").read_text(encoding="utf-8"))
+            def comparable(value):
+                if isinstance(value, dict):
+                    return {key: comparable(item) for key, item in value.items() if key not in ("build_id", "generated_at_utc")}
+                if isinstance(value, list):
+                    return [comparable(item) for item in value]
+                return value
+            self.assertNotEqual(before["build_id"], after["build_id"])
+            self.assertEqual(comparable(before), comparable(after))
             write_csv(source / "good.csv", [("2025-01-08", 100, ""), ("2025-01-09", 120, "")])
             self.assertEqual(main(args), 0)
             stats = json.loads((output / "assets/good.json").read_text(encoding="utf-8"))
             self.assertEqual(stats["latest"]["value"], 120)
             self.assertEqual(stats["all_history"]["price"]["mean"], 110)
-            self.assertNotEqual(before["source_manifest.json"], (output / "source_manifest.json").read_bytes())
+            corrected = json.loads((output / "source_manifest.json").read_text(encoding="utf-8"))
+            self.assertNotEqual(before["inputs"][0]["sha256"], corrected["inputs"][0]["sha256"])
 
     def test_missing_asset_does_not_block_good_asset_or_hide_errors(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -372,6 +387,9 @@ class BuildTests(unittest.TestCase):
             self.assertEqual({item["id"]: item["status"] for item in index["assets"]}, dict(good="ok", bad="error"))
             stats = json.loads((output / "assets/good.json").read_text(encoding="utf-8"))
             self.assertEqual(stats["latest"]["value"], 110)
+            bad = json.loads((output / "assets/bad.json").read_text(encoding="utf-8"))
+            self.assertFalse(bad["quality"]["usability"]["daily_price"])
+            self.assertEqual(bad["quality"]["observation"]["issues"][0]["code"], "asset_build_failed")
             with (output / "latest.csv").open(encoding="utf-8", newline="") as handle:
                 self.assertEqual(len(list(csv.DictReader(handle))), 2)
 

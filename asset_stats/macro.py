@@ -138,10 +138,11 @@ def build_macro(reader, config, as_of):
             output[pid] = dict(indicator=spec, status="error", issues=[str(exc)])
             errors.append(f"{pid}: {exc}")
 
-    def derived(pid, name, codes, frequency, unit, formula, function):
+    def derived(pid, name, codes, frequency, unit, formula, function, lag_months=None, operation="growth"):
         parents = [by_code.get(code) for code in codes]
         meta = dict(id=pid, name=name, group="derived", frequency=frequency, unit=unit, source_type="computed",
                     formula=formula, component_ids=parents, max_age_days=max((output[p]["indicator"]["max_age_days"] for p in parents if p in output), default=14))
+        missing, valid_parent_period = [], None
         try:
             require(all(p in raw for p in parents), f"Missing inputs: {codes}")
             expected_units = {"DGS10":"percent", "DGS2":"percent", "DGS3MO":"percent", "DFII10":"percent",
@@ -159,10 +160,26 @@ def build_macro(reader, config, as_of):
             valid_parent_period = max(date.fromisoformat(output[p]["latest"]["date"]) for p in anchors)
             if dict(points).get(valid_parent_period) is None:
                 issues.append("latest_input_period_not_computable")
+            for code, parent in zip(codes, parents):
+                requirements = [(valid_parent_period, "current_period_numerator" if lag_months else "same_period_input")]
+                if lag_months:
+                    role = "year_ago_denominator" if lag_months == 12 else "previous_month_denominator" if lag_months == 1 else "prior_period_denominator"
+                    if operation == "difference":
+                        role = "prior_period_subtrahend"
+                    requirements.append((shift_month(valid_parent_period, -lag_months), role))
+                for period, role in requirements:
+                    value = dict(raw[parent]).get(period)
+                    nonpositive = value is not None and lag_months and operation != "difference" and value <= 0
+                    if value is None or nonpositive:
+                        missing.append(dict(series=code, series_id=parent, period=period.isoformat(), role=role,
+                                            reason="missing_observation" if value is None else "nonpositive_input"))
             output[pid] = snapshot(meta, points, as_of,
                                    dict(components={p: output[p]["provenance"] for p in parents}, alignment="Exact observation dates; no carry/forward fill"), issues)
+            output[pid].update(target_period=valid_parent_period.isoformat(), missing_dependencies=missing)
         except Exception as exc:
-            output[pid] = dict(indicator=meta, status="error", issues=[str(exc)])
+            output[pid] = dict(indicator=meta, status="error", issues=[str(exc)], target_period=valid_parent_period.isoformat() if valid_parent_period else None,
+                               missing_dependencies=missing or [dict(series=code, series_id=parent, period=None, role="input_series", reason="unavailable_source")
+                                                                for code, parent in zip(codes, parents) if parent not in raw])
             errors.append(f"{pid}: {exc}")
 
     for code in ("CPIAUCSL", "CPILFESL", "PCEPI", "PCEPILFE", "M2SL", "CES0500000003", "INDPRO"):
@@ -172,15 +189,15 @@ def build_macro(reader, config, as_of):
         for suffix, label, lag, exponent in (("mom", "MoM", 1, 1), ("yoy", "YoY", 12, 1), ("3m_annualized", "3 tháng năm hóa", 3, 4)):
             derived(f"{parent['id']}_{suffix}_pct", f"{parent['name']} · {label}", [code], "monthly", "percent",
                     f"((level[t] / level[t-{lag} calendar months])^{exponent} - 1) * 100",
-                    lambda points, n=lag, e=exponent: lag_transform(points, n, exponent=e))
+                    lambda points, n=lag, e=exponent: lag_transform(points, n, exponent=e), lag_months=lag)
     if "PAYEMS" in by_code:
         derived("us_payrolls_monthly_change", "Thay đổi việc làm phi nông nghiệp", ["PAYEMS"], "monthly", "thousand_persons",
-                "PAYEMS[t] - PAYEMS[t-1 calendar month]", lambda p: lag_transform(p, 1, "difference"))
+                "PAYEMS[t] - PAYEMS[t-1 calendar month]", lambda p: lag_transform(p, 1, "difference"), lag_months=1, operation="difference")
     if "GDPC1" in by_code:
         for suffix, months, exponent in (("qoq_annualized", 3, 4), ("yoy", 12, 1)):
             derived(f"us_real_gdp_{suffix}_pct", f"GDP thực Mỹ · {suffix}", ["GDPC1"], "quarterly", "percent",
                     f"((GDPC1[t] / GDPC1[t-{months} months])^{exponent} - 1) * 100",
-                    lambda p, n=months, e=exponent: lag_transform(p, n, exponent=e))
+                    lambda p, n=months, e=exponent: lag_transform(p, n, exponent=e), lag_months=months)
     for pid, name, codes in (("yield_curve_10y_2y", "Đường cong lợi suất 10Y − 2Y", ["DGS10", "DGS2"]),
                              ("yield_curve_10y_3m", "Đường cong lợi suất 10Y − 3M", ["DGS10", "DGS3MO"]),
                              ("inflation_compensation_10y", "Bù đắp lạm phát 10 năm", ["DGS10", "DFII10"])):

@@ -1,0 +1,3 @@
+# Output manifests hash exact UTF-8/LF bytes, including on Windows checkouts.
+data/** text eol=lf
+site/data/** text eol=lf
