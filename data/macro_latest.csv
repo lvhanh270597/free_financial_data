@@ -1,36 +1,36 @@
 id,code,name,source_type,frequency,unit,date,value,age_calendar_days,status,issues,change_from_previous_observation,change_basis_points,last_successful_fetch_at
-us_3m_yield,DGS3MO,Lợi suất Treasury 3 tháng,published,daily,percent,2026-11-27,4.35,5,ok,,0.01,1.0,2026-12-01T17:02:03+00:00
-us_2y_yield,DGS2,Lợi suất Treasury 2 năm,published,daily,percent,2026-11-27,4.69,5,ok,,0.08,8.0,2026-12-01T17:02:01+00:00
-us_10y_yield,DGS10,Lợi suất Treasury 10 năm,published,daily,percent,2026-11-27,4.94,5,ok,,0.09,9.0,2026-12-01T17:02:03+00:00
-us_10y_real_yield,DFII10,Lợi suất thực TIPS 10 năm,published,daily,percent,2026-11-27,2.79,5,ok,,0.06,6.0,2026-12-01T17:02:03+00:00
-fed_funds,DFF,Lãi suất Fed funds hiệu dụng,published,daily,percent,2026-11-27,3.88,5,ok,,0.0,0.0,2026-12-01T17:02:06+00:00
-ecb_deposit_rate,ECBDFR,Lãi suất tiền gửi ECB,published,daily,percent,2026-12-01,2.5,1,ok,,0.0,0.0,2026-12-01T17:02:05+00:00
-us_cpi,CPIAUCSL,CPI Mỹ,published,monthly,index_1982_1984_100,2026-10-01,337.476,62,ok,,1.178,,2026-12-01T17:02:04+00:00
-us_core_cpi,CPILFESL,CPI lõi Mỹ,published,monthly,index_1982_1984_100,2026-10-01,339.9,62,ok,,1.004,,2026-12-01T17:02:06+00:00
-us_pce,PCEPI,Chỉ số giá PCE Mỹ,published,monthly,index_2017_100,2026-10-01,132.703,62,ok,,0.42,,2026-12-01T17:02:07+00:00
-us_core_pce,PCEPILFE,Chỉ số giá PCE lõi Mỹ,published,monthly,index_2017_100,2026-10-01,131.312,62,ok,,0.383,,2026-12-01T17:02:07+00:00
-us_m2,M2SL,Cung tiền M2 Mỹ,published,monthly,billion_USD,2026-10-01,23532.8,62,ok,,118.5,,2026-12-01T17:02:07+00:00
-fed_assets,WALCL,Tổng tài sản Fed (thứ Tư),published,weekly,million_USD,2026-11-25,6732044.0,7,ok,,-9408.0,,2026-12-01T17:02:08+00:00
-us_tga,WDTGAL,Treasury General Account (thứ Tư),published,weekly,million_USD,2026-11-25,923563.0,7,ok,,31253.0,,2026-12-01T17:02:09+00:00
-us_reverse_repo,RRPONTSYD,Overnight reverse repo,published,daily,billion_USD,2026-11-30,0.242,2,ok,,-0.108,,2026-12-01T17:02:08+00:00
-us_unemployment,UNRATE,Tỷ lệ thất nghiệp Mỹ,published,monthly,percent,2026-10-01,4.1,62,ok,,-0.1,-10.0,2026-12-01T17:02:10+00:00
-us_payrolls,PAYEMS,Việc làm phi nông nghiệp Mỹ,published,monthly,thousand_persons,2026-10-01,159293.0,62,ok,,165.0,,2026-12-01T17:02:10+00:00
-us_hourly_earnings,CES0500000003,Thu nhập bình quân mỗi giờ Mỹ,published,monthly,USD_per_hour,2026-10-01,38.0,62,ok,,0.14,,2026-12-01T17:02:10+00:00
-us_industrial_production,INDPRO,Sản xuất công nghiệp Mỹ,published,monthly,index_2017_100,2026-10-01,102.2421,62,ok,,-0.4364,,2026-12-01T17:02:12+00:00
-us_real_gdp,GDPC1,GDP thực Mỹ,published,quarterly,billion_chained_2017_USD_SAAR,2026-07-01,24665.201,154,ok,,257.19,,2026-12-01T17:02:11+00:00
-usd_broad,DTWEXBGS,Chỉ số USD rộng của Fed,published,daily,index_Jan_2006_100,2026-11-27,123.9881,5,ok,,-0.1153,,2026-12-01T17:02:12+00:00
-vix,VIXCLS,VIX: biến động kỳ vọng S&P 500,published,daily,index,2026-11-30,21.96,2,ok,,-1.85,,2026-12-01T17:02:14+00:00
-gold_volatility,GVZCLS,GVZ: biến động kỳ vọng vàng,published,daily,index,2026-11-30,30.34,2,ok,,-1.44,,2026-12-01T17:02:15+00:00
-oil_volatility,OVXCLS,OVX: biến động kỳ vọng dầu,published,daily,index,2026-11-30,43.45,2,ok,,-2.41,,2026-12-01T17:02:15+00:00
-financial_stress,STLFSI4,Chỉ số stress tài chính St. Louis Fed,published,weekly,index,2026-11-20,-0.0697,12,ok,,0.7961,,2026-12-01T17:02:16+00:00
-financial_conditions,NFCI,Điều kiện tài chính Chicago Fed,published,weekly,index,2026-11-20,-0.444,12,ok,,0.006,,2026-12-01T17:02:17+00:00
-us_hy_oas,BAMLH0A0HYM2,Chênh lệch tín dụng HY Mỹ,published,daily,percent,2026-11-30,3.6,2,ok,,-0.08,-8.0,2026-12-01T17:02:17+00:00
-eurusd,DEXUSEU,USD mỗi EUR (Fed H.10),published,daily,USD_per_EUR,2026-11-23,1.0894,9,ok,,-0.0087,,2026-12-01T17:02:18+00:00
-usdjpy,DEXJPUS,JPY mỗi USD (Fed H.10),published,daily,JPY_per_USD,2026-11-23,159.28,9,ok,,0.52,,2026-12-01T17:02:19+00:00
-gbpusd,DEXUSUK,USD mỗi GBP (Fed H.10),published,daily,USD_per_GBP,2026-11-23,1.3023,9,ok,,-0.0081,,2026-12-01T17:02:19+00:00
-usdcad,DEXCAUS,CAD mỗi USD (Fed H.10),published,daily,CAD_per_USD,2026-11-23,1.4367,9,ok,,0.0044,,2026-12-01T17:02:20+00:00
-usdsek,DEXSDUS,SEK mỗi USD (Fed H.10),published,daily,SEK_per_USD,2026-11-23,10.2961,9,ok,,0.0847,,2026-12-01T17:02:21+00:00
-usdchf,DEXSZUS,CHF mỗi USD (Fed H.10),published,daily,CHF_per_USD,2026-11-23,0.8426,9,ok,,0.0032,,2026-12-01T17:02:22+00:00
+us_3m_yield,DGS3MO,Lợi suất Treasury 3 tháng,published,daily,percent,2026-11-27,4.35,5,ok,,0.01,1.0,2026-12-01T17:14:08+00:00
+us_2y_yield,DGS2,Lợi suất Treasury 2 năm,published,daily,percent,2026-11-27,4.69,5,ok,,0.08,8.0,2026-12-01T17:14:08+00:00
+us_10y_yield,DGS10,Lợi suất Treasury 10 năm,published,daily,percent,2026-11-27,4.94,5,ok,,0.09,9.0,2026-12-01T17:14:08+00:00
+us_10y_real_yield,DFII10,Lợi suất thực TIPS 10 năm,published,daily,percent,2026-11-27,2.79,5,ok,,0.06,6.0,2026-12-01T17:14:09+00:00
+fed_funds,DFF,Lãi suất Fed funds hiệu dụng,published,daily,percent,2026-11-27,3.88,5,ok,,0.0,0.0,2026-12-01T17:14:09+00:00
+ecb_deposit_rate,ECBDFR,Lãi suất tiền gửi ECB,published,daily,percent,2026-12-01,2.5,1,ok,,0.0,0.0,2026-12-01T17:14:10+00:00
+us_cpi,CPIAUCSL,CPI Mỹ,published,monthly,index_1982_1984_100,2026-10-01,337.476,62,ok,,1.178,,2026-12-01T17:14:09+00:00
+us_core_cpi,CPILFESL,CPI lõi Mỹ,published,monthly,index_1982_1984_100,2026-10-01,339.9,62,ok,,1.004,,2026-12-01T17:14:10+00:00
+us_pce,PCEPI,Chỉ số giá PCE Mỹ,published,monthly,index_2017_100,2026-10-01,132.703,62,ok,,0.42,,2026-12-01T17:14:10+00:00
+us_core_pce,PCEPILFE,Chỉ số giá PCE lõi Mỹ,published,monthly,index_2017_100,2026-10-01,131.312,62,ok,,0.383,,2026-12-01T17:14:10+00:00
+us_m2,M2SL,Cung tiền M2 Mỹ,published,monthly,billion_USD,2026-10-01,23532.8,62,ok,,118.5,,2026-12-01T17:14:10+00:00
+fed_assets,WALCL,Tổng tài sản Fed (thứ Tư),published,weekly,million_USD,2026-11-25,6732044.0,7,ok,,-9408.0,,2026-12-01T17:14:11+00:00
+us_tga,WDTGAL,Treasury General Account (thứ Tư),published,weekly,million_USD,2026-11-25,923563.0,7,ok,,31253.0,,2026-12-01T17:14:11+00:00
+us_reverse_repo,RRPONTSYD,Overnight reverse repo,published,daily,billion_USD,2026-11-30,0.242,2,ok,,-0.108,,2026-12-01T17:14:12+00:00
+us_unemployment,UNRATE,Tỷ lệ thất nghiệp Mỹ,published,monthly,percent,2026-10-01,4.1,62,ok,,-0.1,-10.0,2026-12-01T17:14:11+00:00
+us_payrolls,PAYEMS,Việc làm phi nông nghiệp Mỹ,published,monthly,thousand_persons,2026-10-01,159293.0,62,ok,,165.0,,2026-12-01T17:14:11+00:00
+us_hourly_earnings,CES0500000003,Thu nhập bình quân mỗi giờ Mỹ,published,monthly,USD_per_hour,2026-10-01,38.0,62,ok,,0.14,,2026-12-01T17:14:12+00:00
+us_industrial_production,INDPRO,Sản xuất công nghiệp Mỹ,published,monthly,index_2017_100,2026-10-01,102.2421,62,ok,,-0.4364,,2026-12-01T17:14:12+00:00
+us_real_gdp,GDPC1,GDP thực Mỹ,published,quarterly,billion_chained_2017_USD_SAAR,2026-07-01,24665.201,154,ok,,257.19,,2026-12-01T17:14:12+00:00
+usd_broad,DTWEXBGS,Chỉ số USD rộng của Fed,published,daily,index_Jan_2006_100,2026-11-27,123.9881,5,ok,,-0.1153,,2026-12-01T17:14:14+00:00
+vix,VIXCLS,VIX: biến động kỳ vọng S&P 500,published,daily,index,2026-11-30,21.96,2,ok,,-1.85,,2026-12-01T17:14:13+00:00
+gold_volatility,GVZCLS,GVZ: biến động kỳ vọng vàng,published,daily,index,2026-11-30,30.34,2,ok,,-1.44,,2026-12-01T17:14:14+00:00
+oil_volatility,OVXCLS,OVX: biến động kỳ vọng dầu,published,daily,index,2026-11-30,43.45,2,ok,,-2.41,,2026-12-01T17:14:14+00:00
+financial_stress,STLFSI4,Chỉ số stress tài chính St. Louis Fed,published,weekly,index,2026-11-20,-0.0697,12,ok,,0.7961,,2026-12-01T17:14:14+00:00
+financial_conditions,NFCI,Điều kiện tài chính Chicago Fed,published,weekly,index,2026-11-20,-0.444,12,ok,,0.006,,2026-12-01T17:14:15+00:00
+us_hy_oas,BAMLH0A0HYM2,Chênh lệch tín dụng HY Mỹ,published,daily,percent,2026-11-30,3.6,2,ok,,-0.08,-8.0,2026-12-01T17:14:15+00:00
+eurusd,DEXUSEU,USD mỗi EUR (Fed H.10),published,daily,USD_per_EUR,2026-11-23,1.0894,9,ok,,-0.0087,,2026-12-01T17:14:16+00:00
+usdjpy,DEXJPUS,JPY mỗi USD (Fed H.10),published,daily,JPY_per_USD,2026-11-23,159.28,9,ok,,0.52,,2026-12-01T17:14:16+00:00
+gbpusd,DEXUSUK,USD mỗi GBP (Fed H.10),published,daily,USD_per_GBP,2026-11-23,1.3023,9,ok,,-0.0081,,2026-12-01T17:14:17+00:00
+usdcad,DEXCAUS,CAD mỗi USD (Fed H.10),published,daily,CAD_per_USD,2026-11-23,1.4367,9,ok,,0.0044,,2026-12-01T17:14:17+00:00
+usdsek,DEXSDUS,SEK mỗi USD (Fed H.10),published,daily,SEK_per_USD,2026-11-23,10.2961,9,ok,,0.0847,,2026-12-01T17:14:17+00:00
+usdchf,DEXSZUS,CHF mỗi USD (Fed H.10),published,daily,CHF_per_USD,2026-11-23,0.8426,9,ok,,0.0032,,2026-12-01T17:14:18+00:00
 us_cpi_mom_pct,,CPI Mỹ · MoM,computed,monthly,percent,2026-10-01,0.350284569043,62,ok,,-0.298263455534,-29.8263455534,
 us_cpi_yoy_pct,,CPI Mỹ · YoY,computed,monthly,percent,2026-09-01,3.71725084427,92,incomplete,latest_input_period_not_computable;stale_observation_period,0.364234521513,36.4234521513,
 us_cpi_3m_annualized_pct,,CPI Mỹ · 3 tháng năm hóa,computed,monthly,percent,2026-10-01,5.72323510341,62,ok,,1.1608927822,116.08927822,

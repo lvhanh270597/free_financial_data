@@ -4,7 +4,7 @@
   "source": {
     "repository": "lvhanh270597/financial_data",
     "ref": "main",
-    "commit": "c6b7826eb6997104f5143d5cb5c584f5b306e477",
+    "commit": "6bff724f7e0e67872d401df2d4e97b0af502b8a5",
     "working_tree_dirty": false
   },
   "status": "incomplete",
@@ -276,7 +276,7 @@
       },
       "provenance": {
         "status": "ok",
-        "last_successful_fetch_at": "2026-12-01T17:02:03+00:00",
+        "last_successful_fetch_at": "2026-12-01T17:14:08+00:00",
         "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS3MO&cosd=2010-01-01&coed=2026-12-02",
         "source_url": "https://fred.stlouisfed.org/series/DGS3MO",
         "sha256": "fae93235c3e798f66f7550594a506701efd6fe9a0b5482d2b49496363a4d1e6d",
@@ -540,7 +540,7 @@
       },
       "provenance": {
         "status": "ok",
-        "last_successful_fetch_at": "2026-12-01T17:02:01+00:00",
+        "last_successful_fetch_at": "2026-12-01T17:14:08+00:00",
         "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS2&cosd=2010-01-01&coed=2026-12-02",
         "source_url": "https://fred.stlouisfed.org/series/DGS2",
         "sha256": "c2f6a9458413c7eedcadbabaab71faaa0e3d4f9c34465d01d882a5d8a30f35fa",
@@ -804,7 +804,7 @@
       },
       "provenance": {
         "status": "ok",
-        "last_successful_fetch_at": "2026-12-01T17:02:03+00:00",
+        "last_successful_fetch_at": "2026-12-01T17:14:08+00:00",
         "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS10&cosd=2010-01-01&coed=2026-12-02",
         "source_url": "https://fred.stlouisfed.org/series/DGS10",
         "sha256": "2707550189963bdadc1ddc90d904c4c5e3d6cec5fadb0bd822854ae4b0da339f",
@@ -1068,7 +1068,7 @@
       },
       "provenance": {
         "status": "ok",
-        "last_successful_fetch_at": "2026-12-01T17:02:03+00:00",
+        "last_successful_fetch_at": "2026-12-01T17:14:09+00:00",
         "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DFII10&cosd=2010-01-01&coed=2026-12-02",
         "source_url": "https://fred.stlouisfed.org/series/DFII10",
         "sha256": "788e16d94431de9e364b9a8f1fbdcfe5054a6e2b7e75edb73180db70660d2c8f",
@@ -1332,7 +1332,7 @@
       },
       "provenance": {
         "status": "ok",
-        "last_successful_fetch_at": "2026-12-01T17:02:06+00:00",
+        "last_successful_fetch_at": "2026-12-01T17:14:09+00:00",
         "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DFF&cosd=2010-01-01&coed=2026-12-02",
         "source_url": "https://fred.stlouisfed.org/series/DFF",
         "sha256": "c6eb5b8a138a8d1741f8270c2447c3ea95b6f97693fb64511846fd56887b601c",
@@ -1596,7 +1596,7 @@
       },
       "provenance": {
         "status": "ok",
-        "last_successful_fetch_at": "2026-12-01T17:02:05+00:00",
+        "last_successful_fetch_at": "2026-12-01T17:14:10+00:00",
         "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=ECBDFR&cosd=2010-01-01&coed=2026-12-02",
         "source_url": "https://fred.stlouisfed.org/series/ECBDFR",
         "sha256": "1b7c9326b375451c46d3aaa45dc99cdad54a651051aade38cffaa660bae20e72",
@@ -1860,7 +1860,7 @@
       },
       "provenance": {
         "status": "ok",
-        "last_successful_fetch_at": "2026-12-01T17:02:04+00:00",
+        "last_successful_fetch_at": "2026-12-01T17:14:09+00:00",
         "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCSL&cosd=2010-01-01&coed=2026-12-02",
         "source_url": "https://fred.stlouisfed.org/series/CPIAUCSL",
         "sha256": "687466e18b25bf9a76aa9c5363c65f6b82908d5dcb2e5b6722bb0d5e1625208c",
@@ -2124,7 +2124,7 @@
       },
       "provenance": {
         "status": "ok",
-        "last_successful_fetch_at": "2026-12-01T17:02:06+00:00",
+        "last_successful_fetch_at": "2026-12-01T17:14:10+00:00",
         "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPILFESL&cosd=2010-01-01&coed=2026-12-02",
         "source_url": "https://fred.stlouisfed.org/series/CPILFESL",
         "sha256": "47357090180594dede7efead4378c179a24c30c9dc4d0bfdd7722cf8eba8d94a",
@@ -2388,7 +2388,7 @@
       },
       "provenance": {
         "status": "ok",
-        "last_successful_fetch_at": "2026-12-01T17:02:07+00:00",
+        "last_successful_fetch_at": "2026-12-01T17:14:10+00:00",
         "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=PCEPI&cosd=2010-01-01&coed=2026-12-02",
         "source_url": "https://fred.stlouisfed.org/series/PCEPI",
         "sha256": "d81f0713fa2725f4ab9429d05e7a786cd5a92ddb66aa1208a93e8047cf1ee027",
@@ -2652,7 +2652,7 @@
       },
       "provenance": {
         "status": "ok",
-        "last_successful_fetch_at": "2026-12-01T17:02:07+00:00",
+        "last_successful_fetch_at": "2026-12-01T17:14:10+00:00",
         "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=PCEPILFE&cosd=2010-01-01&coed=2026-12-02",
         "source_url": "https://fred.stlouisfed.org/series/PCEPILFE",
         "sha256": "519db15f9f6636c7684376e691ecbefbd9e92242612a29d6f5ca8d372b2d6b08",
@@ -2916,7 +2916,7 @@
       },
       "provenance": {
         "status": "ok",
-        "last_successful_fetch_at": "2026-12-01T17:02:07+00:00",
+        "last_successful_fetch_at": "2026-12-01T17:14:10+00:00",
         "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=M2SL&cosd=2010-01-01&coed=2026-12-02",
         "source_url": "https://fred.stlouisfed.org/series/M2SL",
         "sha256": "fe7c12f9d950369f9acf0c717a5f52feb205428f0036925732dec798ebf0d3e3",
@@ -3180,7 +3180,7 @@
       },
       "provenance": {
         "status": "ok",
-        "last_successful_fetch_at": "2026-12-01T17:02:08+00:00",
+        "last_successful_fetch_at": "2026-12-01T17:14:11+00:00",
         "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=WALCL&cosd=2010-01-01&coed=2026-12-02",
         "source_url": "https://fred.stlouisfed.org/series/WALCL",
         "sha256": "8b63b3d4027bd84aed69e60462cfb1278f79a483a219bf6c4db6c29e2636a128",
@@ -3444,7 +3444,7 @@
       },
       "provenance": {
         "status": "ok",
-        "last_successful_fetch_at": "2026-12-01T17:02:09+00:00",
+        "last_successful_fetch_at": "2026-12-01T17:14:11+00:00",
         "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=WDTGAL&cosd=2010-01-01&coed=2026-12-02",
         "source_url": "https://fred.stlouisfed.org/series/WDTGAL",
         "sha256": "4813d6fac14e8fb3a989a2e3e3d7222c99e5417e1571e2e46e7b79cd5970ca1d",
@@ -3708,7 +3708,7 @@
       },
       "provenance": {
         "status": "ok",
-        "last_successful_fetch_at": "2026-12-01T17:02:08+00:00",
+        "last_successful_fetch_at": "2026-12-01T17:14:12+00:00",
         "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=RRPONTSYD&cosd=2010-01-01&coed=2026-12-02",
         "source_url": "https://fred.stlouisfed.org/series/RRPONTSYD",
         "sha256": "2784910c82b4595e59675e7eddda55be2af7da07cba3257d2d28ad59f0325a6d",
@@ -3972,7 +3972,7 @@
       },
       "provenance": {
         "status": "ok",
-        "last_successful_fetch_at": "2026-12-01T17:02:10+00:00",
+        "last_successful_fetch_at": "2026-12-01T17:14:11+00:00",
         "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=UNRATE&cosd=2010-01-01&coed=2026-12-02",
         "source_url": "https://fred.stlouisfed.org/series/UNRATE",
         "sha256": "264db38e4b5ea5f83b5112e6227bd7b8c2801e292efd9686f587f4312e0fc630",
@@ -4236,7 +4236,7 @@
       },
       "provenance": {
         "status": "ok",
-        "last_successful_fetch_at": "2026-12-01T17:02:10+00:00",
+        "last_successful_fetch_at": "2026-12-01T17:14:11+00:00",
         "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=PAYEMS&cosd=2010-01-01&coed=2026-12-02",
         "source_url": "https://fred.stlouisfed.org/series/PAYEMS",
         "sha256": "f8c3fc19c947a6e86b01179dc8514281b7d93a53b4c872c142f818fa5559d7f7",
@@ -4500,7 +4500,7 @@
       },
       "provenance": {
         "status": "ok",
-        "last_successful_fetch_at": "2026-12-01T17:02:10+00:00",
+        "last_successful_fetch_at": "2026-12-01T17:14:12+00:00",
         "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CES0500000003&cosd=2010-01-01&coed=2026-12-02",
         "source_url": "https://fred.stlouisfed.org/series/CES0500000003",
         "sha256": "a01a1b0705109971a4fb79205e04709906c5751b8f8bcb837ea13a2142f2259a",
@@ -4764,7 +4764,7 @@
       },
       "provenance": {
         "status": "ok",
-        "last_successful_fetch_at": "2026-12-01T17:02:12+00:00",
+        "last_successful_fetch_at": "2026-12-01T17:14:12+00:00",
         "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=INDPRO&cosd=2010-01-01&coed=2026-12-02",
         "source_url": "https://fred.stlouisfed.org/series/INDPRO",
         "sha256": "9445a4c23e45510248d772ed6dfde2d44e90ba6aa51016358fb6d8ef550f6142",
@@ -5028,7 +5028,7 @@
       },
       "provenance": {
         "status": "ok",
-        "last_successful_fetch_at": "2026-12-01T17:02:11+00:00",
+        "last_successful_fetch_at": "2026-12-01T17:14:12+00:00",
         "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=GDPC1&cosd=2010-01-01&coed=2026-12-02",
         "source_url": "https://fred.stlouisfed.org/series/GDPC1",
         "sha256": "3d3db8a517e30b7ee6a156100d6e12b535d8c3529765787d039b294906b603e1",
@@ -5292,7 +5292,7 @@
       },
       "provenance": {
         "status": "ok",
-        "last_successful_fetch_at": "2026-12-01T17:02:12+00:00",
+        "last_successful_fetch_at": "2026-12-01T17:14:14+00:00",
         "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DTWEXBGS&cosd=2010-01-01&coed=2026-12-02",
         "source_url": "https://fred.stlouisfed.org/series/DTWEXBGS",
         "sha256": "bea3bc25eda2e0a53659f2846726fa771efff2f5eb405974cac06dc3f968eef0",
@@ -5556,7 +5556,7 @@
       },
       "provenance": {
         "status": "ok",
-        "last_successful_fetch_at": "2026-12-01T17:02:14+00:00",
+        "last_successful_fetch_at": "2026-12-01T17:14:13+00:00",
         "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=VIXCLS&cosd=2010-01-01&coed=2026-12-02",
         "source_url": "https://fred.stlouisfed.org/series/VIXCLS",
         "sha256": "7e8dc184142b6959bc186e5dab5b28f8f756b61b84b968be3376e64dcee06102",
@@ -5820,7 +5820,7 @@
       },
       "provenance": {
         "status": "ok",
-        "last_successful_fetch_at": "2026-12-01T17:02:15+00:00",
+        "last_successful_fetch_at": "2026-12-01T17:14:14+00:00",
         "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=GVZCLS&cosd=2010-01-01&coed=2026-12-02",
         "source_url": "https://fred.stlouisfed.org/series/GVZCLS",
         "sha256": "49d07653cf8d7d7d323ea1e6c53d884e5f70d86d431e56ffbe1898d3e0279544",
@@ -6084,7 +6084,7 @@
       },
       "provenance": {
         "status": "ok",
-        "last_successful_fetch_at": "2026-12-01T17:02:15+00:00",
+        "last_successful_fetch_at": "2026-12-01T17:14:14+00:00",
         "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=OVXCLS&cosd=2010-01-01&coed=2026-12-02",
         "source_url": "https://fred.stlouisfed.org/series/OVXCLS",
         "sha256": "00a8767df73533531cf1f9d8ef4d40ff0957508a25ea55a38427d9eac5a86d14",
@@ -6348,7 +6348,7 @@
       },
       "provenance": {
         "status": "ok",
-        "last_successful_fetch_at": "2026-12-01T17:02:16+00:00",
+        "last_successful_fetch_at": "2026-12-01T17:14:14+00:00",
         "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=STLFSI4&cosd=2010-01-01&coed=2026-12-02",
         "source_url": "https://fred.stlouisfed.org/series/STLFSI4",
         "sha256": "27546c2d981f9a2fa968f3c9fdcafe37318ad22993feff0d065c7fbe83c517b1",
@@ -6612,7 +6612,7 @@
       },
       "provenance": {
         "status": "ok",
-        "last_successful_fetch_at": "2026-12-01T17:02:17+00:00",
+        "last_successful_fetch_at": "2026-12-01T17:14:15+00:00",
         "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=NFCI&cosd=2010-01-01&coed=2026-12-02",
         "source_url": "https://fred.stlouisfed.org/series/NFCI",
         "sha256": "b576eef3417174c35cc1a7a629f6cbe3151ce19c2cb482fa7e3d748df8592bff",
@@ -6876,7 +6876,7 @@
       },
       "provenance": {
         "status": "ok",
-        "last_successful_fetch_at": "2026-12-01T17:02:17+00:00",
+        "last_successful_fetch_at": "2026-12-01T17:14:15+00:00",
         "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=BAMLH0A0HYM2&cosd=2010-01-01&coed=2026-12-02",
         "source_url": "https://fred.stlouisfed.org/series/BAMLH0A0HYM2",
         "sha256": "d5b52fc384f2190304adf8e73477fa3d051696e46d694422a9d764adf8694c05",
@@ -7140,7 +7140,7 @@
       },
       "provenance": {
         "status": "ok",
-        "last_successful_fetch_at": "2026-12-01T17:02:18+00:00",
+        "last_successful_fetch_at": "2026-12-01T17:14:16+00:00",
         "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DEXUSEU&cosd=2010-01-01&coed=2026-12-02",
         "source_url": "https://fred.stlouisfed.org/series/DEXUSEU",
         "sha256": "fe19955eb264cf07301b9cb5be47366db9a1083a36c080c995deb356a0a80f91",
@@ -7404,7 +7404,7 @@
       },
       "provenance": {
         "status": "ok",
-        "last_successful_fetch_at": "2026-12-01T17:02:19+00:00",
+        "last_successful_fetch_at": "2026-12-01T17:14:16+00:00",
         "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DEXJPUS&cosd=2010-01-01&coed=2026-12-02",
         "source_url": "https://fred.stlouisfed.org/series/DEXJPUS",
         "sha256": "ed631458058d88e1d6908465883ab3825ba15c6d5e2c2e94b1266d4dc6a07d03",
@@ -7668,7 +7668,7 @@
       },
       "provenance": {
         "status": "ok",
-        "last_successful_fetch_at": "2026-12-01T17:02:19+00:00",
+        "last_successful_fetch_at": "2026-12-01T17:14:17+00:00",
         "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DEXUSUK&cosd=2010-01-01&coed=2026-12-02",
         "source_url": "https://fred.stlouisfed.org/series/DEXUSUK",
         "sha256": "14a44f09016ed998c2358e91b485b0258c5232e3035597a7a5d03410f3bd96cc",
@@ -7932,7 +7932,7 @@
       },
       "provenance": {
         "status": "ok",
-        "last_successful_fetch_at": "2026-12-01T17:02:20+00:00",
+        "last_successful_fetch_at": "2026-12-01T17:14:17+00:00",
         "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DEXCAUS&cosd=2010-01-01&coed=2026-12-02",
         "source_url": "https://fred.stlouisfed.org/series/DEXCAUS",
         "sha256": "c5435063951bdb8cb125bcd7f9dc56244bb9b59bccb8849028ca9474ecfde1cb",
@@ -8196,7 +8196,7 @@
       },
       "provenance": {
         "status": "ok",
-        "last_successful_fetch_at": "2026-12-01T17:02:21+00:00",
+        "last_successful_fetch_at": "2026-12-01T17:14:17+00:00",
         "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DEXSDUS&cosd=2010-01-01&coed=2026-12-02",
         "source_url": "https://fred.stlouisfed.org/series/DEXSDUS",
         "sha256": "ff7ace70d542f041ff50d7aa5bcc7c64246632b92953363e12293203f44d96cc",
@@ -8460,7 +8460,7 @@
       },
       "provenance": {
         "status": "ok",
-        "last_successful_fetch_at": "2026-12-01T17:02:22+00:00",
+        "last_successful_fetch_at": "2026-12-01T17:14:18+00:00",
         "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DEXSZUS&cosd=2010-01-01&coed=2026-12-02",
         "source_url": "https://fred.stlouisfed.org/series/DEXSZUS",
         "sha256": "2089fd82d9d871d7c997e655a9d342bf920217c53fe3efd4ccb869e89d42e0eb",
@@ -8726,7 +8726,7 @@
         "components": {
           "us_cpi": {
             "status": "ok",
-            "last_successful_fetch_at": "2026-12-01T17:02:04+00:00",
+            "last_successful_fetch_at": "2026-12-01T17:14:09+00:00",
             "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCSL&cosd=2010-01-01&coed=2026-12-02",
             "source_url": "https://fred.stlouisfed.org/series/CPIAUCSL",
             "sha256": "687466e18b25bf9a76aa9c5363c65f6b82908d5dcb2e5b6722bb0d5e1625208c",
@@ -8998,7 +8998,7 @@
         "components": {
           "us_cpi": {
             "status": "ok",
-            "last_successful_fetch_at": "2026-12-01T17:02:04+00:00",
+            "last_successful_fetch_at": "2026-12-01T17:14:09+00:00",
             "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCSL&cosd=2010-01-01&coed=2026-12-02",
             "source_url": "https://fred.stlouisfed.org/series/CPIAUCSL",
             "sha256": "687466e18b25bf9a76aa9c5363c65f6b82908d5dcb2e5b6722bb0d5e1625208c",
@@ -9267,7 +9267,7 @@
         "components": {
           "us_cpi": {
             "status": "ok",
-            "last_successful_fetch_at": "2026-12-01T17:02:04+00:00",
+            "last_successful_fetch_at": "2026-12-01T17:14:09+00:00",
             "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCSL&cosd=2010-01-01&coed=2026-12-02",
             "source_url": "https://fred.stlouisfed.org/series/CPIAUCSL",
             "sha256": "687466e18b25bf9a76aa9c5363c65f6b82908d5dcb2e5b6722bb0d5e1625208c",
@@ -9536,7 +9536,7 @@
         "components": {
           "us_core_cpi": {
             "status": "ok",
-            "last_successful_fetch_at": "2026-12-01T17:02:06+00:00",
+            "last_successful_fetch_at": "2026-12-01T17:14:10+00:00",
             "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPILFESL&cosd=2010-01-01&coed=2026-12-02",
             "source_url": "https://fred.stlouisfed.org/series/CPILFESL",
             "sha256": "47357090180594dede7efead4378c179a24c30c9dc4d0bfdd7722cf8eba8d94a",
@@ -9808,7 +9808,7 @@
         "components": {
           "us_core_cpi": {
             "status": "ok",
-            "last_successful_fetch_at": "2026-12-01T17:02:06+00:00",
+            "last_successful_fetch_at": "2026-12-01T17:14:10+00:00",
             "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPILFESL&cosd=2010-01-01&coed=2026-12-02",
             "source_url": "https://fred.stlouisfed.org/series/CPILFESL",
             "sha256": "47357090180594dede7efead4378c179a24c30c9dc4d0bfdd7722cf8eba8d94a",
@@ -10077,7 +10077,7 @@
         "components": {
           "us_core_cpi": {
             "status": "ok",
-            "last_successful_fetch_at": "2026-12-01T17:02:06+00:00",
+            "last_successful_fetch_at": "2026-12-01T17:14:10+00:00",
             "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPILFESL&cosd=2010-01-01&coed=2026-12-02",
             "source_url": "https://fred.stlouisfed.org/series/CPILFESL",
             "sha256": "47357090180594dede7efead4378c179a24c30c9dc4d0bfdd7722cf8eba8d94a",
@@ -10346,7 +10346,7 @@
         "components": {
           "us_pce": {
             "status": "ok",
-            "last_successful_fetch_at": "2026-12-01T17:02:07+00:00",
+            "last_successful_fetch_at": "2026-12-01T17:14:10+00:00",
             "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=PCEPI&cosd=2010-01-01&coed=2026-12-02",
             "source_url": "https://fred.stlouisfed.org/series/PCEPI",
             "sha256": "d81f0713fa2725f4ab9429d05e7a786cd5a92ddb66aa1208a93e8047cf1ee027",
@@ -10615,7 +10615,7 @@
         "components": {
           "us_pce": {
             "status": "ok",
-            "last_successful_fetch_at": "2026-12-01T17:02:07+00:00",
+            "last_successful_fetch_at": "2026-12-01T17:14:10+00:00",
             "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=PCEPI&cosd=2010-01-01&coed=2026-12-02",
             "source_url": "https://fred.stlouisfed.org/series/PCEPI",
             "sha256": "d81f0713fa2725f4ab9429d05e7a786cd5a92ddb66aa1208a93e8047cf1ee027",
@@ -10884,7 +10884,7 @@
         "components": {
           "us_pce": {
             "status": "ok",
-            "last_successful_fetch_at": "2026-12-01T17:02:07+00:00",
+            "last_successful_fetch_at": "2026-12-01T17:14:10+00:00",
             "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=PCEPI&cosd=2010-01-01&coed=2026-12-02",
             "source_url": "https://fred.stlouisfed.org/series/PCEPI",
             "sha256": "d81f0713fa2725f4ab9429d05e7a786cd5a92ddb66aa1208a93e8047cf1ee027",
@@ -11153,7 +11153,7 @@
         "components": {
           "us_core_pce": {
             "status": "ok",
-            "last_successful_fetch_at": "2026-12-01T17:02:07+00:00",
+            "last_successful_fetch_at": "2026-12-01T17:14:10+00:00",
             "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=PCEPILFE&cosd=2010-01-01&coed=2026-12-02",
             "source_url": "https://fred.stlouisfed.org/series/PCEPILFE",
             "sha256": "519db15f9f6636c7684376e691ecbefbd9e92242612a29d6f5ca8d372b2d6b08",
@@ -11422,7 +11422,7 @@
         "components": {
           "us_core_pce": {
             "status": "ok",
-            "last_successful_fetch_at": "2026-12-01T17:02:07+00:00",
+            "last_successful_fetch_at": "2026-12-01T17:14:10+00:00",
             "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=PCEPILFE&cosd=2010-01-01&coed=2026-12-02",
             "source_url": "https://fred.stlouisfed.org/series/PCEPILFE",
             "sha256": "519db15f9f6636c7684376e691ecbefbd9e92242612a29d6f5ca8d372b2d6b08",
@@ -11691,7 +11691,7 @@
         "components": {
           "us_core_pce": {
             "status": "ok",
-            "last_successful_fetch_at": "2026-12-01T17:02:07+00:00",
+            "last_successful_fetch_at": "2026-12-01T17:14:10+00:00",
             "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=PCEPILFE&cosd=2010-01-01&coed=2026-12-02",
             "source_url": "https://fred.stlouisfed.org/series/PCEPILFE",
             "sha256": "519db15f9f6636c7684376e691ecbefbd9e92242612a29d6f5ca8d372b2d6b08",
@@ -11960,7 +11960,7 @@
         "components": {
           "us_m2": {
             "status": "ok",
-            "last_successful_fetch_at": "2026-12-01T17:02:07+00:00",
+            "last_successful_fetch_at": "2026-12-01T17:14:10+00:00",
             "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=M2SL&cosd=2010-01-01&coed=2026-12-02",
             "source_url": "https://fred.stlouisfed.org/series/M2SL",
             "sha256": "fe7c12f9d950369f9acf0c717a5f52feb205428f0036925732dec798ebf0d3e3",
@@ -12229,7 +12229,7 @@
         "components": {
           "us_m2": {
             "status": "ok",
-            "last_successful_fetch_at": "2026-12-01T17:02:07+00:00",
+            "last_successful_fetch_at": "2026-12-01T17:14:10+00:00",
             "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=M2SL&cosd=2010-01-01&coed=2026-12-02",
             "source_url": "https://fred.stlouisfed.org/series/M2SL",
             "sha256": "fe7c12f9d950369f9acf0c717a5f52feb205428f0036925732dec798ebf0d3e3",
@@ -12498,7 +12498,7 @@
         "components": {
           "us_m2": {
             "status": "ok",
-            "last_successful_fetch_at": "2026-12-01T17:02:07+00:00",
+            "last_successful_fetch_at": "2026-12-01T17:14:10+00:00",
             "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=M2SL&cosd=2010-01-01&coed=2026-12-02",
             "source_url": "https://fred.stlouisfed.org/series/M2SL",
             "sha256": "fe7c12f9d950369f9acf0c717a5f52feb205428f0036925732dec798ebf0d3e3",
@@ -12767,7 +12767,7 @@
         "components": {
           "us_hourly_earnings": {
             "status": "ok",
-            "last_successful_fetch_at": "2026-12-01T17:02:10+00:00",
+            "last_successful_fetch_at": "2026-12-01T17:14:12+00:00",
             "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CES0500000003&cosd=2010-01-01&coed=2026-12-02",
             "source_url": "https://fred.stlouisfed.org/series/CES0500000003",
             "sha256": "a01a1b0705109971a4fb79205e04709906c5751b8f8bcb837ea13a2142f2259a",
@@ -13036,7 +13036,7 @@
         "components": {
           "us_hourly_earnings": {
             "status": "ok",
-            "last_successful_fetch_at": "2026-12-01T17:02:10+00:00",
+            "last_successful_fetch_at": "2026-12-01T17:14:12+00:00",
             "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CES0500000003&cosd=2010-01-01&coed=2026-12-02",
             "source_url": "https://fred.stlouisfed.org/series/CES0500000003",
             "sha256": "a01a1b0705109971a4fb79205e04709906c5751b8f8bcb837ea13a2142f2259a",
@@ -13305,7 +13305,7 @@
         "components": {
           "us_hourly_earnings": {
             "status": "ok",
-            "last_successful_fetch_at": "2026-12-01T17:02:10+00:00",
+            "last_successful_fetch_at": "2026-12-01T17:14:12+00:00",
             "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CES0500000003&cosd=2010-01-01&coed=2026-12-02",
             "source_url": "https://fred.stlouisfed.org/series/CES0500000003",
             "sha256": "a01a1b0705109971a4fb79205e04709906c5751b8f8bcb837ea13a2142f2259a",
@@ -13574,7 +13574,7 @@
         "components": {
           "us_industrial_production": {
             "status": "ok",
-            "last_successful_fetch_at": "2026-12-01T17:02:12+00:00",
+            "last_successful_fetch_at": "2026-12-01T17:14:12+00:00",
             "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=INDPRO&cosd=2010-01-01&coed=2026-12-02",
             "source_url": "https://fred.stlouisfed.org/series/INDPRO",
             "sha256": "9445a4c23e45510248d772ed6dfde2d44e90ba6aa51016358fb6d8ef550f6142",
@@ -13843,7 +13843,7 @@
         "components": {
           "us_industrial_production": {
             "status": "ok",
-            "last_successful_fetch_at": "2026-12-01T17:02:12+00:00",
+            "last_successful_fetch_at": "2026-12-01T17:14:12+00:00",
             "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=INDPRO&cosd=2010-01-01&coed=2026-12-02",
             "source_url": "https://fred.stlouisfed.org/series/INDPRO",
             "sha256": "9445a4c23e45510248d772ed6dfde2d44e90ba6aa51016358fb6d8ef550f6142",
@@ -14112,7 +14112,7 @@
         "components": {
           "us_industrial_production": {
             "status": "ok",
-            "last_successful_fetch_at": "2026-12-01T17:02:12+00:00",
+            "last_successful_fetch_at": "2026-12-01T17:14:12+00:00",
             "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=INDPRO&cosd=2010-01-01&coed=2026-12-02",
             "source_url": "https://fred.stlouisfed.org/series/INDPRO",
             "sha256": "9445a4c23e45510248d772ed6dfde2d44e90ba6aa51016358fb6d8ef550f6142",
@@ -14381,7 +14381,7 @@
         "components": {
           "us_payrolls": {
             "status": "ok",
-            "last_successful_fetch_at": "2026-12-01T17:02:10+00:00",
+            "last_successful_fetch_at": "2026-12-01T17:14:11+00:00",
             "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=PAYEMS&cosd=2010-01-01&coed=2026-12-02",
             "source_url": "https://fred.stlouisfed.org/series/PAYEMS",
             "sha256": "f8c3fc19c947a6e86b01179dc8514281b7d93a53b4c872c142f818fa5559d7f7",
@@ -14650,7 +14650,7 @@
         "components": {
           "us_real_gdp": {
             "status": "ok",
-            "last_successful_fetch_at": "2026-12-01T17:02:11+00:00",
+            "last_successful_fetch_at": "2026-12-01T17:14:12+00:00",
             "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=GDPC1&cosd=2010-01-01&coed=2026-12-02",
             "source_url": "https://fred.stlouisfed.org/series/GDPC1",
             "sha256": "3d3db8a517e30b7ee6a156100d6e12b535d8c3529765787d039b294906b603e1",
@@ -14919,7 +14919,7 @@
         "components": {
           "us_real_gdp": {
             "status": "ok",
-            "last_successful_fetch_at": "2026-12-01T17:02:11+00:00",
+            "last_successful_fetch_at": "2026-12-01T17:14:12+00:00",
             "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=GDPC1&cosd=2010-01-01&coed=2026-12-02",
             "source_url": "https://fred.stlouisfed.org/series/GDPC1",
             "sha256": "3d3db8a517e30b7ee6a156100d6e12b535d8c3529765787d039b294906b603e1",
@@ -15189,7 +15189,7 @@
         "components": {
           "us_10y_yield": {
             "status": "ok",
-            "last_successful_fetch_at": "2026-12-01T17:02:03+00:00",
+            "last_successful_fetch_at": "2026-12-01T17:14:08+00:00",
             "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS10&cosd=2010-01-01&coed=2026-12-02",
             "source_url": "https://fred.stlouisfed.org/series/DGS10",
             "sha256": "2707550189963bdadc1ddc90d904c4c5e3d6cec5fadb0bd822854ae4b0da339f",
@@ -15200,7 +15200,7 @@
           },
           "us_2y_yield": {
             "status": "ok",
-            "last_successful_fetch_at": "2026-12-01T17:02:01+00:00",
+            "last_successful_fetch_at": "2026-12-01T17:14:08+00:00",
             "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS2&cosd=2010-01-01&coed=2026-12-02",
             "source_url": "https://fred.stlouisfed.org/series/DGS2",
             "sha256": "c2f6a9458413c7eedcadbabaab71faaa0e3d4f9c34465d01d882a5d8a30f35fa",
@@ -15470,7 +15470,7 @@
         "components": {
           "us_10y_yield": {
             "status": "ok",
-            "last_successful_fetch_at": "2026-12-01T17:02:03+00:00",
+            "last_successful_fetch_at": "2026-12-01T17:14:08+00:00",
             "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS10&cosd=2010-01-01&coed=2026-12-02",
             "source_url": "https://fred.stlouisfed.org/series/DGS10",
             "sha256": "2707550189963bdadc1ddc90d904c4c5e3d6cec5fadb0bd822854ae4b0da339f",
@@ -15481,7 +15481,7 @@
           },
           "us_3m_yield": {
             "status": "ok",
-            "last_successful_fetch_at": "2026-12-01T17:02:03+00:00",
+            "last_successful_fetch_at": "2026-12-01T17:14:08+00:00",
             "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS3MO&cosd=2010-01-01&coed=2026-12-02",
             "source_url": "https://fred.stlouisfed.org/series/DGS3MO",
             "sha256": "fae93235c3e798f66f7550594a506701efd6fe9a0b5482d2b49496363a4d1e6d",
@@ -15751,7 +15751,7 @@
         "components": {
           "us_10y_yield": {
             "status": "ok",
-            "last_successful_fetch_at": "2026-12-01T17:02:03+00:00",
+            "last_successful_fetch_at": "2026-12-01T17:14:08+00:00",
             "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS10&cosd=2010-01-01&coed=2026-12-02",
             "source_url": "https://fred.stlouisfed.org/series/DGS10",
             "sha256": "2707550189963bdadc1ddc90d904c4c5e3d6cec5fadb0bd822854ae4b0da339f",
@@ -15762,7 +15762,7 @@
           },
           "us_10y_real_yield": {
             "status": "ok",
-            "last_successful_fetch_at": "2026-12-01T17:02:03+00:00",
+            "last_successful_fetch_at": "2026-12-01T17:14:09+00:00",
             "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DFII10&cosd=2010-01-01&coed=2026-12-02",
             "source_url": "https://fred.stlouisfed.org/series/DFII10",
             "sha256": "788e16d94431de9e364b9a8f1fbdcfe5054a6e2b7e75edb73180db70660d2c8f",
@@ -16033,7 +16033,7 @@
         "components": {
           "fed_assets": {
             "status": "ok",
-            "last_successful_fetch_at": "2026-12-01T17:02:08+00:00",
+            "last_successful_fetch_at": "2026-12-01T17:14:11+00:00",
             "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=WALCL&cosd=2010-01-01&coed=2026-12-02",
             "source_url": "https://fred.stlouisfed.org/series/WALCL",
             "sha256": "8b63b3d4027bd84aed69e60462cfb1278f79a483a219bf6c4db6c29e2636a128",
@@ -16044,7 +16044,7 @@
           },
           "us_tga": {
             "status": "ok",
-            "last_successful_fetch_at": "2026-12-01T17:02:09+00:00",
+            "last_successful_fetch_at": "2026-12-01T17:14:11+00:00",
             "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=WDTGAL&cosd=2010-01-01&coed=2026-12-02",
             "source_url": "https://fred.stlouisfed.org/series/WDTGAL",
             "sha256": "4813d6fac14e8fb3a989a2e3e3d7222c99e5417e1571e2e46e7b79cd5970ca1d",
@@ -16055,7 +16055,7 @@
           },
           "us_reverse_repo": {
             "status": "ok",
-            "last_successful_fetch_at": "2026-12-01T17:02:08+00:00",
+            "last_successful_fetch_at": "2026-12-01T17:14:12+00:00",
             "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=RRPONTSYD&cosd=2010-01-01&coed=2026-12-02",
             "source_url": "https://fred.stlouisfed.org/series/RRPONTSYD",
             "sha256": "2784910c82b4595e59675e7eddda55be2af7da07cba3257d2d28ad59f0325a6d",
@@ -16329,7 +16329,7 @@
         "components": {
           "eurusd": {
             "status": "ok",
-            "last_successful_fetch_at": "2026-12-01T17:02:18+00:00",
+            "last_successful_fetch_at": "2026-12-01T17:14:16+00:00",
             "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DEXUSEU&cosd=2010-01-01&coed=2026-12-02",
             "source_url": "https://fred.stlouisfed.org/series/DEXUSEU",
             "sha256": "fe19955eb264cf07301b9cb5be47366db9a1083a36c080c995deb356a0a80f91",
@@ -16340,7 +16340,7 @@
           },
           "usdjpy": {
             "status": "ok",
-            "last_successful_fetch_at": "2026-12-01T17:02:19+00:00",
+            "last_successful_fetch_at": "2026-12-01T17:14:16+00:00",
             "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DEXJPUS&cosd=2010-01-01&coed=2026-12-02",
             "source_url": "https://fred.stlouisfed.org/series/DEXJPUS",
             "sha256": "ed631458058d88e1d6908465883ab3825ba15c6d5e2c2e94b1266d4dc6a07d03",
@@ -16351,7 +16351,7 @@
           },
           "gbpusd": {
             "status": "ok",
-            "last_successful_fetch_at": "2026-12-01T17:02:19+00:00",
+            "last_successful_fetch_at": "2026-12-01T17:14:17+00:00",
             "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DEXUSUK&cosd=2010-01-01&coed=2026-12-02",
             "source_url": "https://fred.stlouisfed.org/series/DEXUSUK",
             "sha256": "14a44f09016ed998c2358e91b485b0258c5232e3035597a7a5d03410f3bd96cc",
@@ -16362,7 +16362,7 @@
           },
           "usdcad": {
             "status": "ok",
-            "last_successful_fetch_at": "2026-12-01T17:02:20+00:00",
+            "last_successful_fetch_at": "2026-12-01T17:14:17+00:00",
             "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DEXCAUS&cosd=2010-01-01&coed=2026-12-02",
             "source_url": "https://fred.stlouisfed.org/series/DEXCAUS",
             "sha256": "c5435063951bdb8cb125bcd7f9dc56244bb9b59bccb8849028ca9474ecfde1cb",
@@ -16373,7 +16373,7 @@
           },
           "usdsek": {
             "status": "ok",
-            "last_successful_fetch_at": "2026-12-01T17:02:21+00:00",
+            "last_successful_fetch_at": "2026-12-01T17:14:17+00:00",
             "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DEXSDUS&cosd=2010-01-01&coed=2026-12-02",
             "source_url": "https://fred.stlouisfed.org/series/DEXSDUS",
             "sha256": "ff7ace70d542f041ff50d7aa5bcc7c64246632b92953363e12293203f44d96cc",
@@ -16384,7 +16384,7 @@
           },
           "usdchf": {
             "status": "ok",
-            "last_successful_fetch_at": "2026-12-01T17:02:22+00:00",
+            "last_successful_fetch_at": "2026-12-01T17:14:18+00:00",
             "request_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DEXSZUS&cosd=2010-01-01&coed=2026-12-02",
             "source_url": "https://fred.stlouisfed.org/series/DEXSZUS",
             "sha256": "2089fd82d9d871d7c997e655a9d342bf920217c53fe3efd4ccb869e89d42e0eb",
