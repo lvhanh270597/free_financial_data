@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#142033">
+  <meta name="description" content="Giá tài sản, thống kê lịch sử, phân tích vàng và ma trận tương quan từ dữ liệu tài chính công khai.">
+  <title>Vàng · Financial Atlas</title>
+  <link rel="stylesheet" href="assets/styles.css">
+  <script src="assets/data.js" defer></script>
+  <script src="assets/app.js" defer></script>
+</head>
+<body data-page="gold">
+  <a href="#main" class="skip-link">Đến nội dung chính</a>
+  <aside class="sidebar">
+    <a class="brand" href="index.html" aria-label="Financial Atlas, trang tổng quan">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>Financial Atlas<small>GÓC NHÌN TÀI SẢN</small></span>
+    </a>
+    <div class="nav-caption">KHÁM PHÁ DỮ LIỆU</div>
+    <nav class="main-nav" aria-label="Điều hướng chính"><a href="index.html" class="nav-link"><span class="nav-icon" aria-hidden="true">◫</span>Tổng quan</a>
+<a href="gold.html" class="nav-link active" aria-current="page"><span class="nav-icon" aria-hidden="true">◇</span>Vàng</a>
+<a href="statistics.html" class="nav-link"><span class="nav-icon" aria-hidden="true">▥</span>Thống kê</a>
+<a href="correlations.html" class="nav-link"><span class="nav-icon" aria-hidden="true">▦</span>Tương quan</a></nav>
+    <div class="sidebar-bottom">
+      <div class="source-badge">D1 <span>Dữ liệu theo ngày</span></div>
+      <p>Quan sát thị trường.<br>Hiểu bối cảnh lịch sử.</p>
+      <a href="https://github.com/lvhanh270597/free_financial_data" target="_blank" rel="noopener noreferrer">Mã nguồn trên GitHub</a>
+    </div>
+  </aside>
+  <div class="workspace">
+    <header class="topbar">
+      <div class="breadcrumbs">Nghiên cứu thị trường <span aria-hidden="true">/</span> <strong>Vàng</strong></div>
+      <div class="topbar-right"><span id="data-status" class="status-pill">Đang đọc dữ liệu</span><span class="asof-label">Ngày tính <strong id="asof-date">—</strong></span></div>
+    </header>
+    <main id="main" tabindex="-1"><section class="page-heading"><div><div class="eyebrow gold-text">CHUYÊN ĐỀ KIM LOẠI QUÝ</div><h1>Vàng, nhìn từ nhiều phía</h1><p>Đặt giá SJC, giá quốc tế quy đổi và premium vào cùng một bối cảnh.</p></div><a class="button secondary" href="statistics.html?asset=gold_world">Thống kê vàng</a></section>
+<div id="gold-banner" class="notice" hidden></div>
+<section id="gold-cards" class="metric-grid" aria-label="Các chỉ số vàng"></section>
+<section class="panel chart-panel">
+  <div class="panel-heading"><div><div class="eyebrow">VND / LƯỢNG</div><h2>SJC và giá quốc tế quy đổi</h2></div><div class="range-control" data-for="gold-comparison" aria-label="Khoảng lịch sử so sánh vàng"></div></div>
+  <div class="legend"><span><i style="--swatch:#bc8728"></i>SJC giá giữa</span><span><i style="--swatch:#4775c4"></i>Quốc tế quy đổi</span><span><i style="--swatch:#bdc8d6"></i>Giá mua / bán SJC</span></div>
+  <div id="gold-comparison-chart" class="chart"></div><p class="chart-note">Ghép <strong>available</strong>: dùng nến vàng và USD/VND đã hoàn tất trước mốc báo giá SJC. Mốc quốc tế là futures COMEX và FX tham chiếu.</p>
+</section>
+<div class="two-column">
+  <section class="panel chart-panel"><div class="panel-heading"><div><div class="eyebrow">PHẦN TRĂM</div><h2>Premium SJC giá giữa</h2></div><div class="range-control compact" data-for="gold-premium" aria-label="Khoảng lịch sử premium"></div></div><div class="legend"><span><i style="--swatch:#bc8728"></i>Premium</span><span><i style="--swatch:#4775c4"></i>Mean 30 ngày lịch</span></div><div id="gold-premium-chart" class="chart"></div><div id="premium-summary" class="chart-note"></div></section>
+  <section class="panel chart-panel"><div class="panel-heading"><div><div class="eyebrow">TỶ LỆ FUTURES VÀNG / BẠC</div><h2>Gold–Silver Ratio</h2></div><div class="range-control compact" data-for="gold-ratio" aria-label="Khoảng lịch sử tỷ lệ vàng bạc"></div></div><div class="legend"><span><i style="--swatch:#4775c4"></i>GC=F / SI=F</span><span><i style="--swatch:#bc8728"></i>SMA 200 quan sát</span></div><div id="gold-ratio-chart" class="chart"></div><p class="chart-note">Giá futures cùng USD/troy ounce và cùng nhãn ngày; giữ khác biệt giờ đóng cửa của nguồn.</p></section>
+</div>
+<section class="panel"><div class="panel-heading"><div><div class="eyebrow">NHỊP ĐIỆU THEO LỊCH</div><h2>Hiệu suất từng tháng của vàng</h2></div><label class="sr-only" for="gold-seasonality-asset">Chuỗi giá vàng theo tháng</label><select id="gold-seasonality-asset"><option value="gold_world">Vàng COMEX</option><option value="sjc_mid">SJC giá giữa</option></select></div><div class="table-scroll" id="gold-monthly-heatmap"></div><p class="panel-footnote">Lợi suất giá tháng, nối từ giá cuối kỳ trước. Dấu * chỉ kỳ chưa hoàn tất; ô trống thể hiện thiếu dữ liệu.</p></section>
+</main>
+    <footer class="footer"><span>Financial Atlas · Dữ liệu có nguồn, thống kê có ngữ cảnh.</span><span id="source-summary"></span></footer>
+  </div>
+  <noscript><div class="noscript">Bật JavaScript để xem biểu đồ và bộ lọc. Bạn vẫn có thể tải <a href="data/latest.csv">bảng CSV</a>.</div></noscript>
+</body>
+</html>

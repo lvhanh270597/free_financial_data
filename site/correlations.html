@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#142033">
+  <meta name="description" content="Giá tài sản, thống kê lịch sử, phân tích vàng và ma trận tương quan từ dữ liệu tài chính công khai.">
+  <title>Tương quan · Financial Atlas</title>
+  <link rel="stylesheet" href="assets/styles.css">
+  <script src="assets/data.js" defer></script>
+  <script src="assets/app.js" defer></script>
+</head>
+<body data-page="correlations">
+  <a href="#main" class="skip-link">Đến nội dung chính</a>
+  <aside class="sidebar">
+    <a class="brand" href="index.html" aria-label="Financial Atlas, trang tổng quan">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>Financial Atlas<small>GÓC NHÌN TÀI SẢN</small></span>
+    </a>
+    <div class="nav-caption">KHÁM PHÁ DỮ LIỆU</div>
+    <nav class="main-nav" aria-label="Điều hướng chính"><a href="index.html" class="nav-link"><span class="nav-icon" aria-hidden="true">◫</span>Tổng quan</a>
+<a href="gold.html" class="nav-link"><span class="nav-icon" aria-hidden="true">◇</span>Vàng</a>
+<a href="statistics.html" class="nav-link"><span class="nav-icon" aria-hidden="true">▥</span>Thống kê</a>
+<a href="correlations.html" class="nav-link active" aria-current="page"><span class="nav-icon" aria-hidden="true">▦</span>Tương quan</a></nav>
+    <div class="sidebar-bottom">
+      <div class="source-badge">D1 <span>Dữ liệu theo ngày</span></div>
+      <p>Quan sát thị trường.<br>Hiểu bối cảnh lịch sử.</p>
+      <a href="https://github.com/lvhanh270597/free_financial_data" target="_blank" rel="noopener noreferrer">Mã nguồn trên GitHub</a>
+    </div>
+  </aside>
+  <div class="workspace">
+    <header class="topbar">
+      <div class="breadcrumbs">Nghiên cứu thị trường <span aria-hidden="true">/</span> <strong>Tương quan</strong></div>
+      <div class="topbar-right"><span id="data-status" class="status-pill">Đang đọc dữ liệu</span><span class="asof-label">Ngày tính <strong id="asof-date">—</strong></span></div>
+    </header>
+    <main id="main" tabindex="-1"><section class="page-heading"><div><div class="eyebrow">CÁC TÀI SẢN CHUYỂN ĐỘNG CÙNG NHAU THẾ NÀO?</div><h1>Ma trận tương quan</h1><p>So sánh lợi suất trên đúng các khoảng ngày chung, rồi khám phá từng cặp tài sản.</p></div><a class="button secondary" href="data/correlations.csv" download>Tải ma trận CSV</a></section>
+<section class="panel">
+  <div class="panel-heading"><div class="segmented" id="corr-window-control" role="group" aria-label="Cửa sổ tương quan"></div><div class="correlation-legend"><span>−1</span><i aria-hidden="true"></i><span>+1</span><span class="muted">Tương quan Pearson</span></div></div>
+  <details class="asset-picker"><summary>Chọn tài sản trong ma trận <span id="corr-selection-count"></span></summary><div class="picker-actions"><button id="corr-default" class="text-button" type="button">Danh sách mặc định</button><button id="corr-all" class="text-button" type="button">Chọn tất cả</button></div><div id="corr-assets" class="checkbox-grid"></div></details>
+  <div class="table-scroll matrix-scroll" id="correlation-matrix" aria-live="polite"></div>
+  <p id="corr-window-note" class="panel-footnote"></p>
+</section>
+<div class="two-column">
+  <section class="panel"><div class="panel-heading"><div><div class="eyebrow">KHÁM PHÁ MỘT CẶP</div><h2 id="pair-title">Chọn một ô trong ma trận</h2></div></div><div id="pair-metrics" class="pair-metrics"></div><div id="pair-scatter" class="chart"></div><p class="chart-note">Mỗi điểm là hai lợi suất có cùng ngày bắt đầu và kết thúc. Nhãn ngày giống nhau vẫn có thể khác giờ đóng cửa.</p></section>
+  <section class="panel"><div class="panel-heading"><div><div class="eyebrow">NHỮNG MỐI LIÊN HỆ NỔI BẬT</div><h2>Các cặp tương quan mạnh</h2></div></div><div id="correlation-ranking" class="correlation-ranking"></div><p class="panel-footnote">Xếp theo trị tuyệt đối của hệ số, trong các tài sản đang chọn. Tương quan lịch sử không hàm ý quan hệ nhân quả hay bảo đảm phòng hộ.</p></section>
+</div>
+</main>
+    <footer class="footer"><span>Financial Atlas · Dữ liệu có nguồn, thống kê có ngữ cảnh.</span><span id="source-summary"></span></footer>
+  </div>
+  <noscript><div class="noscript">Bật JavaScript để xem biểu đồ và bộ lọc. Bạn vẫn có thể tải <a href="data/latest.csv">bảng CSV</a>.</div></noscript>
+</body>
+</html>

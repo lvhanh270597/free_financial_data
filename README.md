@@ -2,6 +2,34 @@
 
 Tính thống kê từ CSV của repo [`lvhanh270597/financial_data`](https://github.com/lvhanh270597/financial_data), lưu kết quả JSON/CSV phục vụ nghiên cứu và các skill đầu tư. Repo nguồn phụ trách lấy giá; repo này phụ trách tính toán. Python 3.10+, runtime chỉ dùng thư viện chuẩn.
 
+## Dashboard HTML và GitHub Pages
+
+Mở dashboard tại **[lvhanh270597.github.io/free_financial_data](https://lvhanh270597.github.io/free_financial_data/)** sau khi triển khai Pages, hoặc mở trực tiếp [`site/index.html`](site/index.html) trên máy. Trang dùng HTML/CSS/JavaScript và dữ liệu đóng gói cùng repo; không cần server, CDN hay API khi xem local.
+
+| Trang | Nội dung |
+| --- | --- |
+| [`Tổng quan`](site/index.html) | Giá mới nhất, đồ thị tài sản theo thời gian, mean rolling 30 ngày, so sánh hiệu suất và bảng theo dõi |
+| [`Vàng`](site/gold.html) | SJC mua/giữa/bán so với quốc tế quy đổi, premium, GSR futures/SMA200 và heatmap hiệu suất tháng |
+| [`Thống kê`](site/statistics.html) | Bộ lọc ngày lịch/số quan sát, mean/min/max/std, volatility, drawdown, kỹ thuật, phân vị, VaR/ES và tải JSON từng tài sản |
+| [`Tương quan`](site/correlations.html) | Ma trận 90/365 ngày, chọn tài sản, bấm từng cặp để xem số quan sát, beta và scatter plot lợi suất |
+
+Biểu đồ giữ khoảng trống của dữ liệu bị loại và giữ cả giá âm WTI. Ma trận không biến giá trị thiếu thành 0; đường chéo chỉ có 1 khi đủ mẫu và variance khác 0. Trạng thái cập nhật và tuổi giá được kiểm tra lại theo ngày hiện tại khi mở trang.
+
+Tạo lại trang sau khi tính thống kê:
+
+```powershell
+py -3 -m asset_stats
+py -3 -m asset_stats.site
+# Mở site/index.html bằng trình duyệt; có thể dùng server local nếu muốn
+py -3 -m http.server 8000 --directory site
+```
+
+Mã giao diện nằm trong [`web/`](web/), bộ xuất trang ở [`asset_stats/site.py`](asset_stats/site.py); thư mục `site/` là kết quả được tạo lại và commit. Các đường dẫn đều tương đối, phù hợp cả project Pages dưới `/free_financial_data/` lẫn mở file trên máy. [`data/chart_series.json`](data/chart_series.json) chứa lịch sử để vẽ, được xuất từ cùng các quan sát đã kiểm tra dùng tính thống kê.
+
+Workflow [`Deploy dashboard to GitHub Pages`](.github/workflows/deploy-pages.yml) kiểm thử, build và triển khai từ nhánh mặc định. Nó chạy khi push thay đổi giao diện/dữ liệu, chạy tay, hoặc sau lịch cập nhật thống kê hằng ngày. Hook `workflow_run` đảm bảo các commit dữ liệu do `GITHUB_TOKEN` tạo cũng được xuất bản. Pull request chỉ kiểm thử/build, không deploy. Nếu lần cập nhật dữ liệu thất bại, trang vẫn công bố rõ trạng thái chưa hoàn tất và ngày của dữ liệu đang có.
+
+Cấu hình Pages của repo dùng **Settings → Pages → Source: GitHub Actions**. Có thể chạy tay **Actions → Deploy dashboard to GitHub Pages → Run workflow**. Thiết lập này phục vụ website tĩnh; tác vụ lấy giá và thống kê vẫn chạy trong các workflow dữ liệu. [Tài liệu Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages), [custom workflow Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
+
 ## Đọc kết quả
 
 | File | Nội dung |
@@ -14,6 +42,7 @@ Tính thống kê từ CSV của repo [`lvhanh270597/financial_data`](https://gi
 | [`data/correlations.csv`](data/correlations.csv) | Tương quan và beta giữa các chuỗi giá gốc trong 90/365 ngày |
 | [`data/skill_inputs.json`](data/skill_inputs.json) | Đầu vào gọn để skill đọc giá/ngày/đơn vị, EMA, SMA, RSI, ATR và thống kê rủi ro |
 | [`data/source_manifest.json`](data/source_manifest.json) | Commit nguồn, trạng thái working tree và SHA-256 của từng file đầu vào |
+| [`data/chart_series.json`](data/chart_series.json) | Lịch sử từng chuỗi và các quan sát ghép vàng `available` để dựng biểu đồ |
 | [`reports/build_report.json`](reports/build_report.json) | Thời điểm chạy, kết quả từng chuỗi, lỗi hoặc dữ liệu quá cũ |
 
 Các file rolling là **ảnh chụp các cửa sổ tại ngày nguồn mới nhất**, được tính lại khi chạy. Lịch sử giá thô vẫn ở repo `financial_data`; thống kê đã commit được giữ trong lịch sử Git của repo này.
@@ -74,8 +103,8 @@ Workflow [`Update asset statistics`](.github/workflows/update-statistics.yml) ch
 
 1. Chạy kiểm thử và validate config.
 2. Đọc `upstream.repository`/`upstream.ref` từ `statistics_config.json`, checkout nguồn vào `_source/`.
-3. Tính lại thống kê trên dữ liệu nguồn mới nhất đã commit; ghi riêng ngày quan sát và commit nguồn.
-4. Tự commit/push `data/` khi kết quả thay đổi; report có timestamp chỉ commit kèm khi có thay đổi dữ liệu thống kê.
+3. Tính lại thống kê và lịch sử dùng vẽ trên dữ liệu nguồn mới nhất đã commit; ghi riêng ngày quan sát và commit nguồn.
+4. Tạo lại `site/`, tự commit/push dữ liệu và trang khi kết quả thay đổi; report có timestamp chỉ commit kèm khi có thay đổi dữ liệu/trang. Workflow Pages tiếp tục xuất bản bản mới.
 5. Khi có tài sản lỗi/quá cũ, vẫn lưu những kết quả tính được, trả trạng thái `incomplete` và lưu artifact chẩn đoán.
 
 Push/PR sửa code/config chỉ chạy kiểm thử. Chạy tay: **Actions → Update asset statistics → Run workflow** trên nhánh mặc định. Workflow chỉ ghi repo này, không cập nhật hay push repo giá nguồn.

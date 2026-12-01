@@ -8,6 +8,7 @@ on:
   push:
     paths:
       - 'asset_stats/**'
+      - 'web/**'
       - 'tests/**'
       - 'statistics_config.json'
       - 'requirements.txt'
@@ -15,6 +16,7 @@ on:
   pull_request:
     paths:
       - 'asset_stats/**'
+      - 'web/**'
       - 'tests/**'
       - 'statistics_config.json'
       - 'requirements.txt'
@@ -82,10 +84,15 @@ jobs:
         id: statistics
         continue-on-error: true
         run: python -m asset_stats --source-dir _source
+      - name: Build the dashboard from updated statistics
+        id: dashboard
+        continue-on-error: true
+        run: python -m asset_stats.site
       - name: Commit changed statistics
         shell: bash
         env:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          DASHBOARD_OUTCOME: ${{ steps.dashboard.outcome }}
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
@@ -94,6 +101,9 @@ jobs:
             exit 0
           fi
           git add -- data/
+          if [[ "$DASHBOARD_OUTCOME" == 'success' ]]; then
+            git add -- site/
+          fi
           if git diff --cached --quiet; then
             echo 'Statistics unchanged.'
             exit 0
@@ -101,12 +111,12 @@ jobs:
           if [[ -f reports/build_report.json ]]; then
             git add -- reports/build_report.json
           fi
-          git commit -m 'data: update asset statistics'
+          git commit -m 'data: update asset statistics and dashboard'
           git push origin "HEAD:$DEFAULT_BRANCH"
       - name: Report incomplete statistics
-        if: steps.statistics.outcome == 'failure'
+        if: steps.statistics.outcome == 'failure' || steps.dashboard.outcome == 'failure'
         run: |
-          echo 'Statistics are incomplete or stale; see reports/build_report.json and the diagnostics artifact.'
+          echo 'Statistics or dashboard update failed; see reports/build_report.json and the diagnostics artifact.'
           exit 1
       - name: Preserve statistics diagnostics
         if: failure()

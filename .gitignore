@@ -1,6 +1,7 @@
 __pycache__/
 *.py[cod]
 .venv/
+.preview/
 _source/
 *.tmp
 reports/*.tmp

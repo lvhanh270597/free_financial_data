@@ -15,6 +15,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from .metrics import asset_statistics, pairwise_correlations
+from .charts import chart_series
 from .sources import Reader, build_specs, derive_series, git_metadata, load_config, read_series, require
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -218,6 +219,8 @@ def build(cfg, config_path, source_dir, output_dir, as_of):
                                      generated_precision="12 significant decimal digits; null means unavailable, never NaN"))
     correlations = pairwise_correlations(series, cfg["defaults"], as_of)
     write_outputs(output_dir, assets, correlations, metadata)
+    atomic_text(output_dir / "chart_series.json", json.dumps(clean(chart_series(series, reader, specs, as_of)),
+                                                            ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n")
     return dict(schema_version=1, generated_at=datetime.now(timezone.utc).isoformat(timespec="seconds"), **metadata,
                 errors=errors, assets={pid: dict(status=item["status"], latest_date=item.get("latest", {}).get("date"),
                                                latest_value=item.get("latest", {}).get("value")) for pid, item in sorted(assets.items())})

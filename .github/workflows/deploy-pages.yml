@@ -1,0 +1,85 @@
+name: Deploy dashboard to GitHub Pages
+
+on:
+  push:
+    paths:
+      - 'web/**'
+      - 'site/**'
+      - 'data/**'
+      - 'reports/build_report.json'
+      - 'asset_stats/**'
+      - 'statistics_config.json'
+      - 'tests/**'
+      - '.github/workflows/deploy-pages.yml'
+  pull_request:
+    paths:
+      - 'web/**'
+      - 'asset_stats/**'
+      - 'tests/**'
+      - 'statistics_config.json'
+      - '.github/workflows/deploy-pages.yml'
+  workflow_run:
+    # GITHUB_TOKEN commits do not trigger push workflows; publish after the data job.
+    workflows: ['Update asset statistics']
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.head_branch == github.event.repository.default_branch &&
+      (github.event.workflow_run.event == 'schedule' || github.event.workflow_run.event == 'workflow_dispatch') &&
+      (github.event.workflow_run.conclusion == 'success' || github.event.workflow_run.conclusion == 'failure'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The data workflow may have committed newer data after its triggering SHA.
+          ref: ${{ github.event_name == 'workflow_run' && github.event.repository.default_branch || github.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -v
+      - name: Build portable HTML pages
+        shell: bash
+        env:
+          UPSTREAM_RESULT: ${{ github.event.workflow_run.conclusion }}
+        run: |
+          if [[ "$UPSTREAM_RESULT" == 'failure' ]]; then
+            python -m asset_stats.site --pipeline-status incomplete
+          else
+            python -m asset_stats.site
+          fi
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    if: >-
+      github.event_name != 'pull_request' &&
+      github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Deploy GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,11 @@
+<section class="page-heading"><div><div class="eyebrow">CÁC TÀI SẢN CHUYỂN ĐỘNG CÙNG NHAU THẾ NÀO?</div><h1>Ma trận tương quan</h1><p>So sánh lợi suất trên đúng các khoảng ngày chung, rồi khám phá từng cặp tài sản.</p></div><a class="button secondary" href="data/correlations.csv" download>Tải ma trận CSV</a></section>
+<section class="panel">
+  <div class="panel-heading"><div class="segmented" id="corr-window-control" role="group" aria-label="Cửa sổ tương quan"></div><div class="correlation-legend"><span>−1</span><i aria-hidden="true"></i><span>+1</span><span class="muted">Tương quan Pearson</span></div></div>
+  <details class="asset-picker"><summary>Chọn tài sản trong ma trận <span id="corr-selection-count"></span></summary><div class="picker-actions"><button id="corr-default" class="text-button" type="button">Danh sách mặc định</button><button id="corr-all" class="text-button" type="button">Chọn tất cả</button></div><div id="corr-assets" class="checkbox-grid"></div></details>
+  <div class="table-scroll matrix-scroll" id="correlation-matrix" aria-live="polite"></div>
+  <p id="corr-window-note" class="panel-footnote"></p>
+</section>
+<div class="two-column">
+  <section class="panel"><div class="panel-heading"><div><div class="eyebrow">KHÁM PHÁ MỘT CẶP</div><h2 id="pair-title">Chọn một ô trong ma trận</h2></div></div><div id="pair-metrics" class="pair-metrics"></div><div id="pair-scatter" class="chart"></div><p class="chart-note">Mỗi điểm là hai lợi suất có cùng ngày bắt đầu và kết thúc. Nhãn ngày giống nhau vẫn có thể khác giờ đóng cửa.</p></section>
+  <section class="panel"><div class="panel-heading"><div><div class="eyebrow">NHỮNG MỐI LIÊN HỆ NỔI BẬT</div><h2>Các cặp tương quan mạnh</h2></div></div><div id="correlation-ranking" class="correlation-ranking"></div><p class="panel-footnote">Xếp theo trị tuyệt đối của hệ số, trong các tài sản đang chọn. Tương quan lịch sử không hàm ý quan hệ nhân quả hay bảo đảm phòng hộ.</p></section>
+</div>

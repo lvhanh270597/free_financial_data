@@ -1,0 +1,23 @@
+<section class="page-heading">
+  <div><div class="eyebrow">BỨC TRANH TOÀN CẢNH</div><h1>Tổng quan thị trường</h1><p>Giá gần nhất và bối cảnh lịch sử của các tài sản bạn theo dõi.</p></div>
+  <a class="button secondary" href="data/latest.csv" download>Tải bảng giá CSV</a>
+</section>
+<div id="freshness-banner" class="notice" hidden></div>
+<section id="headline-cards" class="metric-grid" aria-label="Các tài sản nổi bật"></section>
+<div class="overview-grid">
+  <section class="panel chart-panel">
+    <div class="panel-heading"><div><div class="eyebrow">LỊCH SỬ GIÁ</div><h2 id="overview-chart-title">Diễn biến tài sản</h2></div><label class="sr-only" for="overview-asset">Chọn tài sản</label><select id="overview-asset"></select></div>
+    <div class="chart-toolbar"><div class="range-control" data-for="overview" aria-label="Khoảng lịch sử giá"></div><label class="check-control"><input type="checkbox" id="overview-ma" checked>Mean 30 ngày lịch</label></div>
+    <div id="overview-chart" class="chart" aria-live="polite"></div>
+    <div id="overview-chart-note" class="chart-note"></div>
+  </section>
+  <section class="panel ranking-panel">
+    <div class="panel-heading"><div><div class="eyebrow">SO SÁNH HIỆU SUẤT</div><h2>Biến động giá</h2></div><label class="sr-only" for="ranking-period">Kỳ so sánh hiệu suất</label><select id="ranking-period"><option value="1_month">1 tháng</option><option value="3_months" selected>3 tháng</option><option value="1_year">1 năm</option></select></div>
+    <div id="performance-ranking" class="ranking"></div><p class="panel-footnote">Lợi suất giá theo kỳ lịch. Mỗi tài sản giữ ngày tham chiếu thực tế.</p>
+  </section>
+</div>
+<section class="panel">
+  <div class="panel-heading"><div><div class="eyebrow">DANH MỤC THEO DÕI</div><h2>Tất cả tài sản và chuỗi tham chiếu</h2></div><a class="text-link" href="statistics.html">Xem thống kê chi tiết</a></div>
+  <div class="table-scroll"><table class="data-table"><caption class="sr-only">Giá nguồn mới nhất của từng tài sản</caption><thead><tr><th scope="col">Tài sản</th><th scope="col">Giá gần nhất</th><th scope="col">Thay đổi / quan sát</th><th scope="col">3 tháng</th><th scope="col">Volatility 1 năm</th><th scope="col">Ngày giá</th><th scope="col">Trạng thái</th></tr></thead><tbody id="overview-table"></tbody></table></div>
+</section>
+<section class="context-strip"><div><strong>Biết rõ mình đang so sánh điều gì.</strong><p>Tiền tệ, đơn vị, benchmark và số quan sát đi cùng mọi phép tính. Cửa sổ ngày lịch được tách riêng với số phiên.</p></div><a class="button secondary" href="data/skill_inputs.json" download>Tải đầu vào cho skill</a></section>
