@@ -72,8 +72,8 @@
   "sources": [
     {
       "path": "gold/sjc_daily.csv",
-      "sha256": "55cd01c2ee503587cf4cb5728e4800acea7dd55e7d991d238381966dc481c888",
-      "bytes": 748690
+      "sha256": "8cf4f86f89267634e6d40accd8d011a2a5e26548462d31231d69a51ea5afc6cb",
+      "bytes": 742531
     }
   ],
   "normalized_latest": {

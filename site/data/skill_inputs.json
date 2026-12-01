@@ -4,8 +4,8 @@
   "source": {
     "repository": "lvhanh270597/financial_data",
     "ref": "main",
-    "commit": "cb8fbe74b85dce9cb2c0e964fbca9efc81008356",
-    "working_tree_dirty": true
+    "commit": "1e2d7f6ef124f0a089022bffe183eba8df48e28f",
+    "working_tree_dirty": false
   },
   "assets": {
     "bitcoin": {

@@ -65,8 +65,8 @@
   "sources": [
     {
       "path": "gold/gold_premium_daily.csv",
-      "sha256": "dcd55adaaeac5f5e49b9b9896a1fbfe427f369678e95af197bc909f9f2018f8a",
-      "bytes": 3086414
+      "sha256": "e44f2f5c0b9677cde3066a3fb6ca329326443926f8e540d2b42f7aabbf912322",
+      "bytes": 3080255
     }
   ],
   "normalized_latest": {

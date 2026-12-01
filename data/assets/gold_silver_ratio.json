@@ -69,8 +69,8 @@
   "sources": [
     {
       "path": "gold/world_daily.csv",
-      "sha256": "af3dcee5e5ac3bf7aaeb3e818cbaa0c2c8f159b24ce885ba108af433acb70a78",
-      "bytes": 605008
+      "sha256": "dea5a307b3647493b05217f601ef3cd41f9f5e533c05c8270d2347f4b122c727",
+      "bytes": 600754
     },
     {
       "path": "market_data/data/silver_daily.csv",
