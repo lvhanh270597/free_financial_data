@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-12-01T18:53:48+00:00",
+  "generated_at": "2026-12-01T18:56:06+00:00",
   "schema_version": 1,
   "schema_revision": "1.1",
-  "build_id": "20261201T185332Z-30ad26845b36",
-  "generated_at_utc": "2026-12-01T18:53:32+00:00",
+  "build_id": "20261201T185558Z-dcf25edc2862",
+  "generated_at_utc": "2026-12-01T18:55:58+00:00",
   "as_of_date": "2026-12-02",
   "as_of_timezone": "Asia/Saigon",
   "producer": {
-    "commit": "b0cf013dee5e301f53fabf300cfb778b87625b0a",
-    "working_tree_dirty": true,
+    "commit": "2d305c53d1b0f0884be17ad71e8fd90e0a62b186",
+    "working_tree_dirty": false,
     "code_sha256": "1e9e6408fdd2af7a27542711c73ca8682214402964ef7bb40d99b9c38099f622",
     "config_sha256": "76337c62252fef8d7e4eddc5b39f4be84dd5e9c2eab30b5658315c860f018fdc",
     "formula_version": "asset_stats/1.1"
@@ -25,28 +25,28 @@
   "inputs": [
     {
       "path": "gold/fetch_report.json",
-      "sha256": "1ffe29095e3385d2282cf227123eff909237d5afb9aac601664d318e044daa91",
-      "bytes": 1103
+      "sha256": "fdde4ea640a573c6ff339507eccb9984266515e0e33e491ba223ce8a12dd6630",
+      "bytes": 1069
     },
     {
       "path": "gold/gold_premium_daily.csv",
-      "sha256": "dcd55adaaeac5f5e49b9b9896a1fbfe427f369678e95af197bc909f9f2018f8a",
-      "bytes": 3086414
+      "sha256": "e44f2f5c0b9677cde3066a3fb6ca329326443926f8e540d2b42f7aabbf912322",
+      "bytes": 3080255
     },
     {
       "path": "gold/sjc_daily.csv",
-      "sha256": "55cd01c2ee503587cf4cb5728e4800acea7dd55e7d991d238381966dc481c888",
-      "bytes": 748690
+      "sha256": "8cf4f86f89267634e6d40accd8d011a2a5e26548462d31231d69a51ea5afc6cb",
+      "bytes": 742531
     },
     {
       "path": "gold/usdvnd_daily.csv",
-      "sha256": "196af9bb2d412e451eef1c2c11ea7f09fe034b6dc1944adfdc0bfc96ce3c09f7",
-      "bytes": 555347
+      "sha256": "e8e402774c8b9f74be49f410e504598b8c7faf828a1a5eb399b9184547dc6b4f",
+      "bytes": 550941
     },
     {
       "path": "gold/world_daily.csv",
-      "sha256": "af3dcee5e5ac3bf7aaeb3e818cbaa0c2c8f159b24ce885ba108af433acb70a78",
-      "bytes": 605008
+      "sha256": "dea5a307b3647493b05217f601ef3cd41f9f5e533c05c8270d2347f4b122c727",
+      "bytes": 600754
     },
     {
       "path": "macro_data/data/ecb_deposit_rate.csv",
@@ -70,8 +70,8 @@
     },
     {
       "path": "macro_data/data/fetch_manifest.json",
-      "sha256": "850e286ec660a81c604fdb144b540237993a0cf31fa5f74cf1270a9dc0b711c8",
-      "bytes": 15786
+      "sha256": "0f63aafb0aa12630367144cbf4159b51c71dfb9f0996e7e3b167d833bf9483a1",
+      "bytes": 15458
     },
     {
       "path": "macro_data/data/financial_conditions.csv",
@@ -215,8 +215,8 @@
     },
     {
       "path": "macro_data/series.json",
-      "sha256": "05843068ff800e6a4f67700a1c62e61039c12131c4ae30c4b6551d3f973c9095",
-      "bytes": 9655
+      "sha256": "93ef6b35454fbc261f4ee63666e1ffa33475a77d6d0e49c81680e9aec57ba209",
+      "bytes": 9297
     },
     {
       "path": "market_data/data/bitcoin_daily.csv",
