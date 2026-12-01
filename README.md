@@ -132,3 +132,5 @@ Xem [trang vĩ mô](https://lvhanh270597.github.io/free_financial_data/macro.htm
 Đọc [current.json](https://lvhanh270597.github.io/free_financial_data/data/current.json) để chọn một snapshot cố định. Mọi JSON/CSV trong build có cùng build_id; manifest đầu ra giữ hash/dung lượng. Pages xuất bản cả manifest nguồn, lịch sử biểu đồ và OHLCV theo tài sản. Workflow kiểm tra endpoint sau deploy.
 
 Xem [hợp đồng dữ liệu và hướng dẫn chuyển consumer](docs/data-contract.md), [script đọc snapshot](examples/read_snapshot.py), [chỉ mục lịch sử](https://lvhanh270597.github.io/free_financial_data/data/history/index.json). Chất lượng được tách theo trường/mục đích; giữ cờ và schema cũ. Giữ ba build gần nhất. Thời điểm hoặc lịch phiên/công bố chưa có chứng cứ giữ null.
+
+[Kết quả bàn giao và kiểm chứng đợt 1](docs/build-handoff-report.md) ghi các workflow đã chạy, ví dụ JSON thực tế và phạm vi còn thiếu.
