@@ -1,0 +1,141 @@
+{
+  "version": 1,
+  "upstream": {
+    "repository": "lvhanh270597/financial_data",
+    "ref": "main"
+  },
+  "defaults": {
+    "calendar_windows": [7, 30, 60, 90, 180, 365, 1095, 1825],
+    "observation_windows": [20, 30, 60, 90, 120, 200, 252, 365],
+    "sma_periods": [20, 30, 50, 60, 100, 200, 252, 365],
+    "ema_periods": [20, 50, 200],
+    "max_age_days": 7,
+    "min_tail_returns": 20,
+    "min_correlation_pairs": 30,
+    "correlation_calendar_windows": [90, 365],
+    "exclude_quality_flags": ["suspect_close_scale_or_jump_over_20pct"]
+  },
+  "market_data": {
+    "enabled": true,
+    "config": "market_data/products.json",
+    "directory": "market_data/data"
+  },
+  "series": [
+    {
+      "id": "gold_world",
+      "name": "Vàng COMEX futures",
+      "path": "gold/world_daily.csv",
+      "symbol": "GC=F",
+      "instrument_type": "gold_futures",
+      "kind": "price",
+      "currency": "USD",
+      "unit": "troy_ounce",
+      "annualization_periods": 252,
+      "source_timezone": "America/New_York",
+      "fields": {"price": "close_usd_per_oz", "open": "open_usd_per_oz", "high": "high_usd_per_oz", "low": "low_usd_per_oz", "volume": "volume"}
+    },
+    {
+      "id": "usdvnd",
+      "name": "USD/VND tham chiếu Yahoo",
+      "path": "gold/usdvnd_daily.csv",
+      "symbol": "VND=X",
+      "instrument_type": "indicative_fx",
+      "kind": "price",
+      "currency": "VND",
+      "unit": "USD",
+      "annualization_periods": 252,
+      "source_timezone": "Europe/London",
+      "fields": {"price": "close_vnd_per_usd", "open": "open_vnd_per_usd", "high": "high_vnd_per_usd", "low": "low_vnd_per_usd"}
+    },
+    {
+      "id": "sjc_buy",
+      "name": "SJC giá mua",
+      "path": "gold/sjc_daily.csv",
+      "symbol": "SJC-BUY",
+      "instrument_type": "domestic_gold_bid",
+      "kind": "price",
+      "currency": "VND",
+      "unit": "luong",
+      "annualization_periods": 365,
+      "source_timezone": "Asia/Ho_Chi_Minh",
+      "fields": {"price": "buy_vnd_per_luong", "buy": "buy_vnd_per_luong", "sell": "sell_vnd_per_luong"}
+    },
+    {
+      "id": "sjc_sell",
+      "name": "SJC giá bán",
+      "path": "gold/sjc_daily.csv",
+      "symbol": "SJC-SELL",
+      "instrument_type": "domestic_gold_ask",
+      "kind": "price",
+      "currency": "VND",
+      "unit": "luong",
+      "annualization_periods": 365,
+      "source_timezone": "Asia/Ho_Chi_Minh",
+      "fields": {"price": "sell_vnd_per_luong", "buy": "buy_vnd_per_luong", "sell": "sell_vnd_per_luong"}
+    },
+    {
+      "id": "sjc_mid",
+      "name": "SJC giá giữa mua/bán",
+      "path": "gold/sjc_daily.csv",
+      "symbol": "SJC-MID",
+      "instrument_type": "domestic_gold_midpoint",
+      "kind": "price",
+      "currency": "VND",
+      "unit": "luong",
+      "annualization_periods": 365,
+      "source_timezone": "Asia/Ho_Chi_Minh",
+      "price_aggregation": "mean",
+      "price_fields": ["buy_vnd_per_luong", "sell_vnd_per_luong"],
+      "fields": {"buy": "buy_vnd_per_luong", "sell": "sell_vnd_per_luong"}
+    },
+    {
+      "id": "sjc_premium_mid_pct",
+      "name": "Premium SJC giữa so với futures quy đổi, available alignment",
+      "path": "gold/gold_premium_daily.csv",
+      "symbol": "SJC-PREMIUM-MID",
+      "instrument_type": "available_aligned_gold_premium",
+      "kind": "signed_metric",
+      "currency": "percentage_points",
+      "unit": "percentage_point",
+      "annualization_periods": 365,
+      "source_timezone": "Asia/Ho_Chi_Minh",
+      "fields": {"price": "premium_mid_pct"},
+      "required_values": {"alignment": "available", "comparison_status": "ok"}
+    }
+  ],
+  "derived_series": [
+    {
+      "id": "gold_silver_ratio",
+      "name": "Tỷ lệ futures vàng/bạc cùng nhãn ngày",
+      "left": "gold_world",
+      "right": "silver",
+      "operation": "ratio",
+      "kind": "price",
+      "currency": "ratio",
+      "unit": "silver_troy_ounces_per_gold_troy_ounce",
+      "annualization_periods": 252
+    },
+    {
+      "id": "brent_wti_spread",
+      "name": "Brent BZ=F trừ WTI CL=F cùng nhãn ngày",
+      "left": "brent",
+      "right": "wti",
+      "operation": "difference",
+      "kind": "signed_metric",
+      "currency": "USD",
+      "unit": "barrel",
+      "annualization_periods": 252
+    },
+    {
+      "id": "eth_btc_ratio",
+      "name": "Tỷ lệ ETH/BTC từ giá USD cùng nhãn ngày",
+      "left": "ethereum",
+      "right": "bitcoin",
+      "operation": "ratio",
+      "kind": "price",
+      "currency": "BTC",
+      "unit": "ETH",
+      "annualization_periods": 365
+    }
+  ]
+}

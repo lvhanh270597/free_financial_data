@@ -1,0 +1,121 @@
+name: Update asset statistics
+
+on:
+  schedule:
+    # 03:23 UTC = 10:23 Asia/Ho_Chi_Minh, after the upstream 06:23 data jobs.
+    - cron: '23 3 * * *'
+  workflow_dispatch:
+  push:
+    paths:
+      - 'asset_stats/**'
+      - 'tests/**'
+      - 'statistics_config.json'
+      - 'requirements.txt'
+      - '.github/workflows/update-statistics.yml'
+  pull_request:
+    paths:
+      - 'asset_stats/**'
+      - 'tests/**'
+      - 'statistics_config.json'
+      - 'requirements.txt'
+      - '.github/workflows/update-statistics.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: asset-statistics-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - run: python -m asset_stats --validate
+      - run: python -m unittest discover -s tests -v
+
+  update:
+    needs: test
+    if: >-
+      (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') &&
+      github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - name: Read upstream repository config
+        id: source
+        shell: bash
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          from asset_stats.sources import load_config
+          config = load_config(Path('statistics_config.json'))
+          with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
+              output.write(f"repository={config['upstream']['repository']}\n")
+              output.write(f"ref={config['upstream']['ref']}\n")
+          PY
+      - name: Check out the upstream price datasets
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ steps.source.outputs.repository }}
+          ref: ${{ steps.source.outputs.ref }}
+          path: _source
+          persist-credentials: false
+          token: ${{ secrets.FINANCIAL_DATA_READ_TOKEN || github.token }}
+      - name: Calculate statistics and preserve partial results
+        id: statistics
+        continue-on-error: true
+        run: python -m asset_stats --source-dir _source
+      - name: Commit changed statistics
+        shell: bash
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if [[ ! -d data ]]; then
+            echo 'No statistics were generated.'
+            exit 0
+          fi
+          git add -- data/
+          if git diff --cached --quiet; then
+            echo 'Statistics unchanged.'
+            exit 0
+          fi
+          if [[ -f reports/build_report.json ]]; then
+            git add -- reports/build_report.json
+          fi
+          git commit -m 'data: update asset statistics'
+          git push origin "HEAD:$DEFAULT_BRANCH"
+      - name: Report incomplete statistics
+        if: steps.statistics.outcome == 'failure'
+        run: |
+          echo 'Statistics are incomplete or stale; see reports/build_report.json and the diagnostics artifact.'
+          exit 1
+      - name: Preserve statistics diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: asset-statistics-diagnostics
+          path: |
+            reports/build_report.json
+            data/index.json
+            data/source_manifest.json
+            data/assets/*.json
+          retention-days: 7

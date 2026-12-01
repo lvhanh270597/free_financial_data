@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "as_of_date": "2026-12-01",
+  "status": "ok",
+  "asset_count": 16,
+  "upstream": {
+    "repository": "lvhanh270597/financial_data",
+    "ref": "main",
+    "commit": "cb8fbe74b85dce9cb2c0e964fbca9efc81008356",
+    "working_tree_dirty": true
+  },
+  "statistics_config_sha256": "d84cf3d515a8334e2393b823edefa757779d06f7e694c0376389e36c6533a2f9",
+  "inputs": [
+    {
+      "path": "gold/gold_premium_daily.csv",
+      "sha256": "dcd55adaaeac5f5e49b9b9896a1fbfe427f369678e95af197bc909f9f2018f8a",
+      "bytes": 3086414
+    },
+    {
+      "path": "gold/sjc_daily.csv",
+      "sha256": "55cd01c2ee503587cf4cb5728e4800acea7dd55e7d991d238381966dc481c888",
+      "bytes": 748690
+    },
+    {
+      "path": "gold/usdvnd_daily.csv",
+      "sha256": "196af9bb2d412e451eef1c2c11ea7f09fe034b6dc1944adfdc0bfc96ce3c09f7",
+      "bytes": 555347
+    },
+    {
+      "path": "gold/world_daily.csv",
+      "sha256": "af3dcee5e5ac3bf7aaeb3e818cbaa0c2c8f159b24ce885ba108af433acb70a78",
+      "bytes": 605008
+    },
+    {
+      "path": "market_data/data/bitcoin_daily.csv",
+      "sha256": "840feab5a51c5b4bdb812df035777ab9927a93d087752207c418465f05ac6080",
+      "bytes": 824031
+    },
+    {
+      "path": "market_data/data/brent_daily.csv",
+      "sha256": "f04b633cdc1fe5eb46217fd089867760680ea759238c0fd51cd7435d48d01a8e",
+      "bytes": 954978
+    },
+    {
+      "path": "market_data/data/copper_daily.csv",
+      "sha256": "0c56a488def5cf74875339579894d26cb0ce1d84576b0f42360517d5694fc7a4",
+      "bytes": 847998
+    },
+    {
+      "path": "market_data/data/ethereum_daily.csv",
+      "sha256": "1978b04fe54aa3e0845ae16c4c4870acdb09274900d47e991d3717a8929b9b6a",
+      "bytes": 645506
+    },
+    {
+      "path": "market_data/data/natural_gas_daily.csv",
+      "sha256": "28ee3e47e6691ade0844f6f7f98a4c19da16cecec922b9dac93dd94f32c5b0d8",
+      "bytes": 902186
+    },
+    {
+      "path": "market_data/data/silver_daily.csv",
+      "sha256": "28d9409e993ca137ca6f35b73e5cecdc111f102258286e0c0e62e8dc5bf83175",
+      "bytes": 863762
+    },
+    {
+      "path": "market_data/data/wti_daily.csv",
+      "sha256": "4f01dc3aabfc03b2ec658bd347c511fdcae4d2d669fee2ee6d63b9092808e7e4",
+      "bytes": 867891
+    },
+    {
+      "path": "market_data/products.json",
+      "sha256": "f60c7641718da1cad8caf417f8771094d28d3b8cdf9fac101db16390909f2560",
+      "bytes": 2152
+    }
+  ],
+  "conventions": {
+    "price_std": "sample standard deviation, ddof=1; native price unit",
+    "calendar_window": "[last_source_date - (N-1) days, last_source_date], inclusive",
+    "observation_window": "Last N source rows, with exclusion counts and no fill",
+    "returns": "Adjacent original source rows only; exclude either invalid or nonpositive endpoint; never bridge exclusions",
+    "annualization": "365 observations/year for crypto and SJC daily snapshots; 252 for market/FX daily bars",
+    "risk": "Historical price changes; Sharpe explicitly assumes zero risk-free rate; Sortino target=0",
+    "generated_precision": "12 significant decimal digits; null means unavailable, never NaN"
+  }
+}

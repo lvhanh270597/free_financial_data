@@ -1,0 +1,95 @@
+# Free financial data — thống kê tài sản hằng ngày
+
+Tính thống kê từ CSV của repo [`lvhanh270597/financial_data`](https://github.com/lvhanh270597/financial_data), lưu kết quả JSON/CSV phục vụ nghiên cứu và các skill đầu tư. Repo nguồn phụ trách lấy giá; repo này phụ trách tính toán. Python 3.10+, runtime chỉ dùng thư viện chuẩn.
+
+## Đọc kết quả
+
+| File | Nội dung |
+| --- | --- |
+| [`data/latest.csv`](data/latest.csv) | Mỗi chuỗi một dòng: giá gần nhất, ngày quan sát, tiền tệ/đơn vị, độ mới, biến động gần nhất, thống kê 30/60/365 ngày, chỉ báo kỹ thuật |
+| [`data/index.json`](data/index.json) | Danh mục chuỗi, giá mới nhất, trạng thái và đường dẫn file riêng |
+| [`data/assets/bitcoin.json`](data/assets/bitcoin.json) | Ví dụ thống kê đầy đủ của một tài sản; mỗi chuỗi có file `data/assets/<id>.json` riêng |
+| [`data/statistics.json`](data/statistics.json) | Toàn bộ thống kê của tất cả các chuỗi trong một JSON |
+| [`data/rolling.csv`](data/rolling.csv) | Mỗi tài sản/cửa sổ một dòng; dễ lọc, ghép bảng hoặc đọc bằng Excel |
+| [`data/correlations.csv`](data/correlations.csv) | Tương quan và beta giữa các chuỗi giá gốc trong 90/365 ngày |
+| [`data/skill_inputs.json`](data/skill_inputs.json) | Đầu vào gọn để skill đọc giá/ngày/đơn vị, EMA, SMA, RSI, ATR và thống kê rủi ro |
+| [`data/source_manifest.json`](data/source_manifest.json) | Commit nguồn, trạng thái working tree và SHA-256 của từng file đầu vào |
+| [`reports/build_report.json`](reports/build_report.json) | Thời điểm chạy, kết quả từng chuỗi, lỗi hoặc dữ liệu quá cũ |
+
+Các file rolling là **ảnh chụp các cửa sổ tại ngày nguồn mới nhất**, được tính lại khi chạy. Lịch sử giá thô vẫn ở repo `financial_data`; thống kê đã commit được giữ trong lịch sử Git của repo này.
+
+## Các chuỗi đang có
+
+- Vàng COMEX `GC=F`; USD/VND `VND=X`; SJC giá mua, giá bán, giá giữa và premium giữa theo cách ghép `available` của pipeline vàng.
+- Tự nhận tất cả sản phẩm đang bật trong `financial_data/market_data/products.json`: hiện là đồng, bạc, Bitcoin, ETH, khí tự nhiên Henry Hub, dầu WTI và Brent NYMEX Last Day Financial.
+- Tính thêm tỷ lệ vàng/bạc futures, ETH/BTC và chênh lệch Brent–WTI trên các ngày cùng có dữ liệu, không điền giá cho ngày thiếu.
+
+Hiện có **16 chuỗi**, gồm cả tỷ lệ/chênh lệch và các phía báo giá. Khi thêm sản phẩm vào config nguồn và nguồn đã có CSV, lần chạy tiếp theo tự tính thống kê cho sản phẩm mới. Các file cổ phiếu `.xlsx` trong repo nguồn có schema riêng; muốn có thống kê giá cổ phiếu và giá cuối cùng theo pipeline này, khai báo mã Yahoo tương ứng trong config sản phẩm nguồn.
+
+## Những thống kê được tính
+
+| Nhóm | Giá trị |
+| --- | --- |
+| Giá và dữ liệu | Giá cuối cùng, ngày/giờ báo giá nếu nguồn có, ngày quan sát trước, thay đổi tuyệt đối và %, số ngày giữa hai báo giá, volume, spread mua/bán, số dòng/cờ chất lượng |
+| Thống kê giá | Mean, median, min, max, sample/population standard deviation, sample variance, MAD, IQR, coefficient of variation, skewness, excess kurtosis |
+| Phân phối | P01/P05/P25/P50/P75/P95/P99, z-score và empirical percentile của giá cuối cùng |
+| Cửa sổ | Toàn lịch sử; **7/30/60/90/180/365/1095/1825 ngày lịch**; **20/30/60/90/120/200/252/365 quan sát** |
+| Biến động và rủi ro | Mean/std lợi suất, realized volatility năm hóa, downside deviation, Sharpe với risk-free=0, Sortino với target=0, tần suất tăng/giảm/không đổi, historical VaR95/ES95 |
+| Drawdown | Max/current drawdown %, mức giảm tuyệt đối, ngày đỉnh/đáy/hồi phục, thời gian dưới đỉnh dài nhất |
+| Kỹ thuật | SMA20/30/50/60/100/200/252/365; EMA20/50/200; khoảng cách đến MA; RSI14 Wilder; ATR14 Wilder; MACD12/26/9; Bollinger20; min/max **giá đóng cửa** 52 tuần; thống kê volume 20 quan sát |
+| Thời gian nắm giữ | Lợi suất thực tế 1 tuần, 1/3/6 tháng, 1/3/5 năm và YTD; CAGR khi đường giá hợp lệ; phân phối các kỳ nắm giữ lịch sử 3/6/12 tháng |
+| Theo lịch | Lợi suất từng tháng/năm và seasonality theo tháng, chỉ tổng hợp các tháng đã hoàn tất |
+| Liên tài sản | Pearson correlation và beta từ các lợi suất có cùng cặp ngày bắt đầu/kết thúc |
+| Quy đổi | Đồng USD/pound sang USD/tấn mét; vàng/bạc theo ounce và SJC theo lượng sang giá/gram |
+
+`sample_std` của giá có cùng đơn vị với giá, còn `simple_return_pct.sample_std` là độ lệch chuẩn lợi suất theo điểm phần trăm. Ví dụ 30 ngày lịch có thể chỉ có khoảng 20–22 báo giá của hàng hóa, trong khi crypto có thể có 30 báo giá. Mỗi cửa sổ ghi số quan sát thật, số dòng loại và `full_history_available`.
+
+Xem [định nghĩa/công thức](docs/metrics.md) và [đối chiếu với các skill](docs/skill-mapping.md).
+
+## Chạy local
+
+Với hai repo cùng nằm trong `D:\Coding\forex`:
+
+```powershell
+cd D:\Coding\forex\free_financial_data
+
+# Kiểm tra cấu hình, không đọc dữ liệu giá hoặc ghi đầu ra
+py -3 -m asset_stats --validate
+
+# Mặc định đọc ../financial_data, ghi data/ và reports/
+py -3 -m asset_stats
+
+# Chỉ định đường dẫn nguồn hoặc ngày tính để tái lập kết quả
+py -3 -m asset_stats --source-dir D:/Coding/forex/financial_data --as-of 2026-12-01
+
+# Chạy kiểm thử offline
+py -3 -m unittest discover -s tests -v
+```
+
+`--as-of` mặc định là ngày hiện tại tại Việt Nam và không được là ngày tương lai. Chỉ đọc các dòng có ngày không sau mốc này. `--output-dir` đổi thư mục dữ liệu; báo cáo được ghi ở `reports/build_report.json` cạnh thư mục đầu ra. Tên file nguồn và metadata được cấu hình tại [`statistics_config.json`](statistics_config.json).
+
+## GitHub Actions
+
+Workflow [`Update asset statistics`](.github/workflows/update-statistics.yml) chạy theo lịch **10:23 giờ Việt Nam mỗi ngày** (`23 3 * * *` UTC), sau lịch lấy giá 06:23 của repo nguồn. GitHub có thể xếp lịch trễ.
+
+1. Chạy kiểm thử và validate config.
+2. Đọc `upstream.repository`/`upstream.ref` từ `statistics_config.json`, checkout nguồn vào `_source/`.
+3. Tính lại thống kê trên dữ liệu nguồn mới nhất đã commit; ghi riêng ngày quan sát và commit nguồn.
+4. Tự commit/push `data/` khi kết quả thay đổi; report có timestamp chỉ commit kèm khi có thay đổi dữ liệu thống kê.
+5. Khi có tài sản lỗi/quá cũ, vẫn lưu những kết quả tính được, trả trạng thái `incomplete` và lưu artifact chẩn đoán.
+
+Push/PR sửa code/config chỉ chạy kiểm thử. Chạy tay: **Actions → Update asset statistics → Run workflow** trên nhánh mặc định. Workflow chỉ ghi repo này, không cập nhật hay push repo giá nguồn.
+
+Để lịch hoạt động, đưa thay đổi của **cả repo nguồn lẫn repo này** lên nhánh mặc định trên GitHub và bật Actions. Dữ liệu/config sản phẩm còn ở local chưa thể được workflow trên GitHub đọc. Với repo nguồn public không cần secret bổ sung; nếu nguồn private, thêm secret `FINANCIAL_DATA_READ_TOKEN` có quyền đọc repo nguồn. Token mặc định của workflow dùng để ghi repo thống kê.
+
+## Quy tắc chất lượng và cách sử dụng
+
+Giữ nguyên metadata về futures, FX tham chiếu, giá mua/bán và đơn vị. Giá cuối cùng là giá nguồn gần nhất tại ngày tính; thời điểm chạy không biến nó thành báo giá live. `latest` giữ báo giá nguồn kể cả bị nghi ngờ, còn `latest_usable` ghi báo giá gần nhất vượt qua bộ lọc; hãy đọc cả trạng thái và ngày của từng trường.
+
+`latest_age_calendar_days` được tính tại `as_of_date` của snapshot. Khi đọc file ở một ngày khác, cần so lại ngày quan sát với đồng hồ hiện tại; một file cũ không tự cập nhật tuổi dữ liệu nếu workflow chưa chạy thành công.
+
+FX bị gắn `suspect_close_scale_or_jump_over_20pct` được loại khỏi các phép tính nhưng vẫn có trong thông tin giá cuối cùng. Giá WTI âm được giữ trong thống kê mức giá; các phép lợi suất %/log cần giá dương nên báo rõ các cặp/path bị loại. Nến Brent có lỗi high/low vẫn có thống kê close, nhưng không dùng để tính ATR. Giá SJC mang từ ngày trước được giữ, có cờ `carried_quote`; số quan sát và việc năm hóa phản ánh chuỗi snapshot ngày của SJC.
+
+Thiếu dữ liệu thì trả `null` và trạng thái cụ thể. Không thay số thiếu bằng 0, không điền giá qua ngày nghỉ, không nối lợi suất qua một dòng đã bị loại. Các tỷ lệ cùng nhãn ngày chưa đồng bộ giờ đóng cửa giữa thị trường.
+
+Đây là các thống kê lịch sử của benchmark giá. Realized volatility, VaR/ES và tần suất lỗ lịch sử khác σ/xác suất của kịch bản dự báo trong skill; biến động giá futures chưa bao gồm roll, collateral, phí hay tracking của sản phẩm đầu tư. `skill_inputs.json` cung cấp đầu vào lịch sử để nghiên cứu tiếp với benchmark và độ mới phù hợp.
