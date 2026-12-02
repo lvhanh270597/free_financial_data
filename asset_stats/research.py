@@ -201,13 +201,14 @@ def assess_field(document,field,now,policy=None,calendars=None):
     default_kinds=['published_level','stock','flow','ratio','price_index','reported_statement_sample']
     if kind not in policy.get('allowed_data_kinds',default_kinds):reasons.append('data_kind_requires_explicit_acceptance')
     if selected:
+        field_period=selected.get('field_periods',{}).get(field) or selected['period']
         if selected.get('is_preliminary') and not policy.get('allow_preliminary'):reasons.append('preliminary_or_estimated_value_requires_acceptance')
         if selected.get('field_issues',{}).get(field):reasons.extend(selected['field_issues'][field])
         if selected.get('observation_kind')=='forecast' and not policy.get('allow_forecast'):reasons.append('forecast_not_allowed')
-        age=(now.date()-date.fromisoformat(selected['period'][:10])).days
+        age=(now.date()-date.fromisoformat(field_period[:10])).days
         if age<0 and not policy.get('allow_forecast'):reasons.append('future_observation')
         if age>policy.get('max_observation_age_days',spec['max_observation_age_days']):reasons.append('observation_stale')
-    else:age=None
+    else:age=None;field_period=None
     fetch=document.get('source_fetch',{});fetched=fetch.get('last_successful_fetch_at')
     fetch_age=(now-instant(fetched)).total_seconds()/86400 if fetched else None
     if fetch.get('last_attempt_status')=='error' or fetch.get('status')=='error':reasons.append('latest_source_fetch_failed')
@@ -226,7 +227,7 @@ def assess_field(document,field,now,policy=None,calendars=None):
     effective.update(policy)
     policy_hash=hashlib.sha256(json.dumps(effective,sort_keys=True,separators=(',',':')).encode()).hexdigest()
     return dict(ready=not reasons,reasons=reasons,value=value if not reasons else None,raw_value=value,field=field,unit=unit,
-        period=selected['period'] if selected else None,observation_age_days=age,source_fetch_age_days=fetch_age,
+        period=field_period,source_row_period=selected['period'] if selected else None,observation_age_days=age,source_fetch_age_days=fetch_age,
         expected_context_sessions=expected,source_publication_deadline='unknown unless explicitly supplied by source',
         evaluated_at=now.isoformat(),policy_id='research_field/1',policy_sha256=policy_hash,policy=effective)
 

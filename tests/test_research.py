@@ -23,6 +23,13 @@ def document():
 
 
 class FieldPolicy(unittest.TestCase):
+    def test_delayed_field_uses_its_own_period(self):
+        doc=document();doc['observations'][0]['field_periods']={'price':'2026-11-28T23:00:00+00:00'}
+        result=assess_field(doc,'price',NOW,{'max_observation_age_days':3})
+        self.assertIn('observation_stale',result['reasons'])
+        self.assertEqual(result['period'],'2026-11-28T23:00:00+00:00')
+        self.assertEqual(result['source_row_period'],'2026-12-01')
+
     def test_re_evaluate_at_consumer_clock_and_hash_effective_policy(self):
         doc=document();good=assess_field(doc,'price',NOW)
         self.assertTrue(good['ready']);self.assertEqual(good['value'],10);self.assertEqual(len(good['policy_sha256']),64)
