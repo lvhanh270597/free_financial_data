@@ -15,6 +15,7 @@ from .sources import git_metadata, require
 
 BASE_URL = "https://lvhanh270597.github.io/free_financial_data/data/"
 RETAIN_BUILDS = 3
+RETAIN_HOURS = 24
 BUILD_ID = re.compile(r"[0-9]{8}T[0-9]{6}Z-[a-f0-9]{12}")
 IDENTITY_FIELDS = ("schema_version", "schema_revision", "build_id", "generated_at_utc", "as_of_date", "as_of_timezone", "producer")
 
@@ -28,10 +29,10 @@ def new_build(root, config_path, as_of):
     digest = hashlib.sha256()
     for path in sorted((root / "asset_stats").glob("*.py")):
         digest.update(path.name.encode() + b"\0" + path.read_bytes().replace(b"\r\n", b"\n"))
-    return dict(schema_version=1, schema_revision="1.1", build_id=now.strftime("%Y%m%dT%H%M%SZ-") + uuid.uuid4().hex[:12],
+    return dict(schema_version=1, schema_revision="1.2", build_id=now.strftime("%Y%m%dT%H%M%SZ-") + uuid.uuid4().hex[:12],
                 generated_at_utc=now.isoformat(timespec="seconds"), as_of_date=as_of.isoformat(), as_of_timezone="Asia/Saigon",
                 producer=dict(**git_metadata(root), code_sha256=digest.hexdigest(),
-                              config_sha256=hashlib.sha256(config_path.read_bytes()).hexdigest(), formula_version="asset_stats/1.1"))
+                              config_sha256=hashlib.sha256(config_path.read_bytes()).hexdigest(), formula_version="asset_stats/1.2"))
 
 
 def safe_path(root, relative):
@@ -83,7 +84,7 @@ def manifest_for(stage, context):
                               media_type="application/json" if path.suffix == ".json" else "text/csv"))
     return dict(**context, manifest_kind="output_artifacts", files=files,
                 manifest_self_hash="Excluded to avoid circular hashes; current.json pins this manifest's bytes/hash",
-                retention=dict(builds=RETAIN_BUILDS, availability="Only retained builds are served; Git commit history preserves older artifacts"))
+                retention=dict(builds=RETAIN_BUILDS,minimum_hours=RETAIN_HOURS,availability="At least 3 builds plus all builds younger than 24 hours; Git history preserves older artifacts"))
 
 
 def verify_payload(payload, entry, expected_id, context=None):
@@ -96,6 +97,9 @@ def verify_payload(payload, entry, expected_id, context=None):
         for key in ("as_of_date", "as_of_timezone", "generated_at_utc", "schema_revision"):
             if context:
                 require(document.get(key) == context[key], f"Build metadata mismatch ({key}): {entry['path']}")
+        if document.get('schema_revision')=='1.2':
+            from .validation import validate_document
+            validate_document(document,entry['path'])
     else:
         reader = csv.DictReader(io.StringIO(payload.decode("utf-8")))
         require("build_id" in (reader.fieldnames or []), f"CSV lacks build_id: {entry['path']}")
@@ -119,6 +123,9 @@ def verify_snapshot(folder, expected_id=None):
         verify_payload(safe_path(folder, entry["path"]).read_bytes(), entry, build_id, manifest)
     require({"statistics.json", "skill_inputs.json", "chart_series.json", "source_manifest.json", "history/index.json"} <= seen,
             "Required endpoint missing from manifest")
+    if manifest.get('schema_revision')=='1.2':
+        from .validation import validate_cross_files
+        validate_cross_files(folder)
     return manifest
 
 
@@ -145,6 +152,12 @@ def prune_snapshots(root, current_id, keep_count=RETAIN_BUILDS):
     folders = sorted((p for p in root.iterdir() if p.is_dir() and BUILD_ID.fullmatch(p.name)), key=lambda p: p.name, reverse=True)
     keep = {current_id}
     keep.update(p.name for p in [p for p in folders if p.name != current_id][:keep_count - 1])
+    if keep_count==RETAIN_BUILDS:
+        now=datetime.now(timezone.utc)
+        for folder in folders:
+            created=datetime.strptime(folder.name[:16],'%Y%m%dT%H%M%SZ').replace(tzinfo=timezone.utc)
+            if 0<=(now-created).total_seconds()<=RETAIN_HOURS*3600:
+                keep.add(folder.name)
     for folder in folders:
         if folder.name not in keep:
             # Recursive removal is limited to validated snapshot IDs directly under the explicit snapshot root.

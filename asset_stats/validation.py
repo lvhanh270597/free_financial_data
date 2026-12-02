@@ -1,0 +1,129 @@
+"""State-aware schema/invariant validation; economic correctness requires separate evidence."""
+import hashlib
+import csv
+import json
+import math
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
+
+from .sources import require
+
+
+def iso_day(value,nullable=False):
+    if value is None and nullable:return
+    require(isinstance(value,str) and date.fromisoformat(value).isoformat()==value,'Invalid ISO date')
+
+
+def utc_time(value,nullable=False):
+    if value is None and nullable:return
+    require(isinstance(value,str),'Timestamp must be a string')
+    require(datetime.fromisoformat(value.replace('Z','+00:00')).tzinfo is not None,'Timestamp requires timezone')
+
+
+def numeric(value):
+    require(value is None or type(value) in (float,int) and math.isfinite(value),'Invalid number/nullability')
+
+
+def price_snapshot(item):
+    if item.get('status')=='error':
+        require(item.get('quality',{}).get('usability',{}).get('daily_price') is False,'Failed asset cannot be ready')
+        return
+    source=item['latest_source_observation']
+    iso_day(source['date'])
+    numeric(source['value'])
+    require(source['value'] is not None or not source['eligible_for_statistics'],'Null price cannot be eligible')
+    q=item['quality']
+    require(q['scope']=='latest_source_observation' and q['observation_date']==source['date'],'Price quality scope/date mismatch')
+    for key in ('latest_quoted_observation','latest_usable'):
+        retained=item.get(key)
+        if retained:
+            iso_day(retained['date'])
+            require(retained['date']<=source['date'],'Retained quote is after source period')
+    if 'technical' in item:
+        require(item['technical']['observation_date']==source['date'],'Technical/source period mismatch')
+        if q['usability'].get('atr'):
+            require(item['technical']['atr14_wilder'] is not None,'ATR readiness without computed ATR')
+
+
+def macro_item(item):
+    if item.get('status')=='error':return
+    meta=item['indicator']
+    require(meta['frequency'] in ('daily','weekly','monthly','quarterly'),'Unknown macro frequency')
+    require(meta['unit'],'Macro unit is required')
+    iso_day(item['coverage']['last_source_period'])
+    last=item.get('latest')
+    if last:
+        iso_day(last.get('date'),nullable=last.get('value') is None)
+        numeric(last.get('value'))
+        for key in ('released_at','first_seen_at','vintage_at','value_first_seen_at','initial_import_at','tracking_started_at','last_successful_fetch_at'):
+            utc_time(last.get('time',{}).get(key),nullable=True)
+    if meta.get('source_type')=='computed':
+        iso_day(item['target_period'])
+        if item['target_value'] is None:
+            require(not item['quality']['usability']['latest_input_period'],'Unavailable target cannot be approved')
+        for dependency in item['missing_dependencies']:
+            iso_day(dependency['period'],nullable=True)
+            require(dependency['role'] and dependency['series'],'Missing dependency identity/role')
+
+
+def validate_document(value,path):
+    require(value.get('schema_version')==1,'Unsupported document schema')
+    iso_day(value['as_of_date'])
+    utc_time(value['generated_at_utc'])
+    ZoneInfo(value['as_of_timezone'])
+    if value.get('schema_revision')!='1.2':return
+    if path.startswith('assets/'):
+        price_snapshot(value)
+    elif path=='statistics.json':
+        for item in value['assets'].values():price_snapshot(item)
+    elif path=='skill_inputs.json':
+        for item in value['assets'].values():
+            if item.get('status')=='error':continue
+            require(item['observation_date']==item['latest_source_observation']['date'],'Skill/source date mismatch')
+            if not item['quality']['usability']['daily_price']:
+                require(item['price'] is None,'Unready current skill price must be null')
+    elif path in ('macro.json','macro_skill_inputs.json'):
+        for item in value['indicators'].values():macro_item(item)
+    elif path=='source_manifest.json':
+        require(value.get('manifest_kind')=='input_sources','Wrong input manifest role')
+    elif path.startswith('source_evidence/'):
+        raw=value['original_utf8_text'].encode('utf-8')
+        require(hashlib.sha256(raw).hexdigest()==value['source_payload_sha256'],'Original provider evidence hash mismatch')
+        json.loads(raw)
+    elif path.startswith('history/') and path!='history/index.json':
+        for row in value['observations']:
+            iso_day(row['date'])
+            require(row['session_date']==row['date'],'History session/date mismatch')
+            numeric(row['close'])
+            require(row['close'] is not None or not row['eligible_for_statistics'],'Missing history value cannot be eligible')
+            for key in ('quote_at','bar_start_utc','bar_end_utc'):utc_time(row.get(key),nullable=True)
+            require(row.get('is_closed') is None or type(row['is_closed']) is bool,'Invalid closed-bar enum')
+
+
+def validate_cross_files(folder):
+    stats=json.loads((folder/'statistics.json').read_text(encoding='utf-8'))
+    if stats.get('schema_revision')!='1.2':return
+    skill=json.loads((folder/'skill_inputs.json').read_text(encoding='utf-8'))
+    with (folder/'latest.csv').open(encoding='utf-8',newline='') as stream:
+        latest={row['asset_id']:row for row in csv.DictReader(stream)}
+    for pid,item in stats['assets'].items():
+        if item['status']=='error':continue
+        history=json.loads((folder/f'history/{pid}.json').read_text(encoding='utf-8'))
+        source=item['latest_source_observation']
+        last=history['observations'][-1]
+        require((last['date'],last['close'])==(source['date'],source['value']),f'History/source mismatch: {pid}')
+        require(history['asset']['benchmark']==item['asset']['benchmark'],f'Benchmark mismatch: {pid}')
+        require(skill['assets'][pid]['observation_date']==last['date'],f'Skill/history period mismatch: {pid}')
+        exported=skill['assets'][pid]
+        require(exported['raw_latest_value']==last['close'],f'Skill/history value mismatch: {pid}')
+        require(exported['quality']==item['quality'] and exported['benchmark']==item['asset']['benchmark'],f'Skill quality/benchmark mismatch: {pid}')
+        require(exported['price']==(source['value'] if item['quality']['readiness']['daily_price']['ready_for_use'] else None),f'Skill current price/readiness mismatch: {pid}')
+        require(latest[pid]['date']==last['date'],f'Latest CSV/history date mismatch: {pid}')
+        csv_value=float(latest[pid]['latest_value']) if latest[pid]['latest_value'] else None
+        require(csv_value==last['close'],f'Latest CSV/history value mismatch: {pid}')
+        asset=json.loads((folder/f'assets/{pid}.json').read_text(encoding='utf-8'))
+        require(all(asset.get(key)==value for key,value in item.items()) and asset.get('upstream')==stats.get('upstream'),f'Asset/statistics mismatch: {pid}')
+        require(last['quality_flags']==source['quality_flags'],f'Flags mismatch: {pid}')
+        for days,window in item['calendar_windows'].items():
+            count=sum(row['eligible_for_statistics'] and row['date']>=window['requested_start'] for row in history['observations'])
+            require(count==window['price']['count'],f'Rolling sample count mismatch: {pid}/{days}')

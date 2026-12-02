@@ -1,5 +1,7 @@
 """Per-asset native daily history, including invalid values and explicit eligibility."""
 from .quality import bar_timing, issue
+from .metrics import return_pairs
+from .sampling import calendar_for
 
 
 def export_history(series, snapshots, output, context):
@@ -9,7 +11,9 @@ def export_history(series, snapshots, output, context):
     for pid, item in sorted(series.items()):
         snapshot = snapshots[pid]
         rows = []
-        for row in item.rows:
+        pairs,_ = return_pairs(item.rows,item.metadata['kind'],calendar_for(item.metadata['annualization_periods'],item.metadata.get('observation_calendar')))
+        pairs_by_date = {p['date']:dict(previous_date=p['previous_date'].isoformat(), simple_return_pct=p['simple']*100, **p['sampling']) for p in pairs}
+        for index,row in enumerate(item.rows):
             times = bar_timing(row)
             rows.append(dict(date=row["date"].isoformat(), **{key: times[key] for key in (
                              "session_date", "source_timezone", "bar_start_utc", "bar_end_utc", "quote_at", "is_closed")},
@@ -18,6 +22,14 @@ def export_history(series, snapshots, output, context):
                              eligible_for_statistics=row["eligible"], ohlc_eligible=row.get("ohlc_eligible", False),
                              exclusion_reasons=row["exclusion_reasons"],
                              component_values=row.get("component_values")))
+            rows[-1]['return_pair'] = pairs_by_date.get(row['date'])
+            if index and rows[-1]['return_pair'] is None:
+                previous=item.rows[index-1]
+                reason='not_applicable_signed_metric' if item.metadata['kind']!='price' else 'excluded_or_missing_endpoint' if not row['eligible'] or not previous['eligible'] else 'nonpositive_endpoint'
+                rows[-1]['return_pair']=dict(previous_date=previous['date'].isoformat(),simple_return_pct=None,
+                    eligible_for_daily_annualization=False,reason=reason,gap_calendar_days=(row['date']-previous['date']).days)
+            if row.get('source_time_evidence'):
+                rows[-1]['source_time_evidence']=row['source_time_evidence']
             if "component_observations" in row:
                 rows[-1].update(component_observations=row["component_observations"], comparison_cutoff=row.get("comparison_cutoff"))
         flags = sorted({flag for row in item.rows for flag in row["flags"]})

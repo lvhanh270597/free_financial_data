@@ -110,8 +110,8 @@ class MacroIntegrationTests(unittest.TestCase):
             self.assertIsNone(yoy['coverage']['latest_source_period_value'])
             self.assertIn('latest_input_period_not_computable', yoy['issues'])
             self.assertEqual(yoy['target_period'], '2025-02-01')
-            self.assertEqual(yoy['missing_dependencies'], [dict(series='CPIAUCSL', series_id='cpi', period='2024-02-01',
-                                                              role='year_ago_denominator', reason='missing_observation')])
+            self.assertEqual({key:value for key,value in yoy['missing_dependencies'][0].items() if key not in ('missing_reason','explanation_source_url')},
+                             dict(series='CPIAUCSL', series_id='cpi', period='2024-02-01', role='year_ago_denominator', reason='missing_observation'))
             from asset_stats.quality import enrich_macro
             enrich_macro(result)
             self.assertTrue(result['indicators']['cpi']['quality']['usability']['level'])

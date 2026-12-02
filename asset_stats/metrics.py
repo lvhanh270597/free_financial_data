@@ -7,6 +7,8 @@ from bisect import bisect_right
 from collections import Counter, defaultdict
 from datetime import date, timedelta
 from statistics import fmean, median, pstdev, stdev, variance
+from .sampling import calendar_for, pair_sampling
+from .availability import available, trailing_count
 
 
 def quantile(values, probability):
@@ -48,7 +50,7 @@ def describe(values, current=None):
                 skewness=skew, excess_kurtosis=kurt)
 
 
-def return_pairs(rows, kind="price"):
+def return_pairs(rows, kind="price", calendar=None):
     pairs = []
     rejected = Counter()
     if kind != "price":
@@ -61,7 +63,8 @@ def return_pairs(rows, kind="price"):
         else:
             ratio = current["value"] / previous["value"]
             pairs.append(dict(previous_date=previous["date"], date=current["date"], simple=ratio - 1,
-                              log=math.log(ratio), gap_calendar_days=(current["date"] - previous["date"]).days))
+                              log=math.log(ratio), gap_calendar_days=(current["date"] - previous["date"]).days,
+                              sampling=pair_sampling(previous["date"],current["date"],calendar)))
     return pairs, dict(rejected)
 
 
@@ -80,7 +83,8 @@ def lower_tail_mean(values, probability=.05):
 
 
 def return_risk(rows, annualization, defaults, kind):
-    pairs, rejected = return_pairs(rows, kind)
+    calendar = calendar_for(annualization, defaults.get('return_calendar'))
+    pairs, rejected = return_pairs(rows, kind, calendar)
     values = [pair["simple"] * 100 for pair in pairs]
     logs = [pair["log"] for pair in pairs]
     stats = describe(values)
@@ -89,26 +93,43 @@ def return_risk(rows, annualization, defaults, kind):
     down = math.sqrt(fmean(min(value, 0) ** 2 for value in values)) if values else None
     tail_ready = n >= defaults["min_tail_returns"]
     mean = stats["mean"]
+    daily = [pair for pair in pairs if pair['sampling']['eligible_for_daily_annualization']]
+    annual_ready = n >= 2 and len(daily) == n and not rejected
+    unavailable = Counter(pair['sampling']['reason'] for pair in pairs if not pair['sampling']['eligible_for_daily_annualization'])
+    interval_checks=[pair_sampling(a['date'],b['date'],calendar) for a,b in zip(rows,rows[1:])]
     status = ("not_applicable_signed_metric" if kind != "price" else "insufficient_returns" if n < 2
-              else "partial_returns" if rejected else "ok")
+              else "sampling_not_eligible_for_daily_annualization" if unavailable else "partial_returns" if rejected else "ok")
     return dict(status=status,
                 simple_return_pct=stats, valid_pairs=n, excluded_pairs=rejected,
                 max_gap_calendar_days=max((pair["gap_calendar_days"] for pair in pairs), default=None),
                 annualization_periods=annualization,
-                annualized_simple_volatility_pct=sd * math.sqrt(annualization) if sd is not None else None,
-                annualized_log_volatility_pct=stdev(logs) * math.sqrt(annualization) * 100 if n > 1 else None,
-                historical_arithmetic_mean_annualized_pct=mean * annualization if mean is not None else None,
-                historical_sharpe_zero_risk_free=mean / sd * math.sqrt(annualization) if sd else None,
-                downside_deviation_zero_target_annualized_pct=down * math.sqrt(annualization) if down is not None else None,
-                historical_sortino_zero_target=mean / down * math.sqrt(annualization) if down else None,
+                sampling=dict(calendar=calendar, daily_eligible_pairs=len(daily), ineligible_reasons=dict(unavailable),
+                              observed_adjacent_intervals=n, expected_pair_slots=max(0,len(rows)-1),
+                              eligible_pair_coverage_pct=len(daily)/max(1,len(rows)-1)*100,
+                              missing_expected_sessions=None if any(p['missing_expected_sessions'] is None for p in interval_checks) else sum(p['missing_expected_sessions'] for p in interval_checks),
+                              unknown_calendar_intervals=sum(p['missing_expected_sessions'] is None for p in interval_checks),
+                              full_calendar_coverage_verified=calendar.get('verification') != 'unverified' and not unavailable and not rejected,
+                              annualization_status='eligible' if annual_ready else 'not_eligible',
+                              per_pair_details='history/<asset_id>.json: observations[].return_pair'),
+                annualized_simple_volatility_pct=sd * math.sqrt(annualization) if annual_ready else None,
+                annualized_log_volatility_pct=stdev(logs) * math.sqrt(annualization) * 100 if annual_ready else None,
+                historical_arithmetic_mean_annualized_pct=mean * annualization if annual_ready else None,
+                historical_sharpe_zero_risk_free=mean / sd * math.sqrt(annualization) if annual_ready and sd else None,
+                downside_deviation_zero_target_annualized_pct=down * math.sqrt(annualization) if annual_ready else None,
+                historical_sortino_zero_target=mean / down * math.sqrt(annualization) if annual_ready and down else None,
                 positive_return_frequency_pct=sum(v > 0 for v in values) / n * 100 if n else None,
                 negative_return_frequency_pct=sum(v < 0 for v in values) / n * 100 if n else None,
                 unchanged_return_frequency_pct=sum(v == 0 for v in values) / n * 100 if n else None,
                 historical_var95_loss_pct=max(0, -quantile(values, .05)) if tail_ready else None,
                 historical_es95_loss_pct=max(0, -lower_tail_mean(values)) if tail_ready else None,
                 tail_effective_observations=n * .05 if tail_ready else None,
-                tail_status="partial_returns" if tail_ready and rejected else "ok" if tail_ready else "insufficient_returns",
-                risk_basis="Observed adjacent price changes, not a strategy, implied volatility or forecast")
+                tail_status="mixed_interval_returns" if tail_ready and unavailable else "partial_returns" if tail_ready and rejected else "ok" if tail_ready else "insufficient_returns",
+                availability=dict(annualized_daily_risk=dict(status='available' if annual_ready else 'unavailable',
+                    reason=None if annual_ready else 'insufficient_returns' if n<2 else 'sampling_or_coverage_ineligible',
+                    samples_required=2,samples_available=len(daily),scope='observed_window_intervals',end_date=rows[-1]['date'].isoformat() if rows else None),
+                    tail95=dict(status='available_for_observed_intervals' if tail_ready else 'insufficient_observed_intervals',
+                    samples_required=defaults['min_tail_returns'],samples_available=n,sampling='mixed_intervals' if unavailable else 'daily_eligible_intervals')),
+                risk_basis="Observed adjacent interval changes; annualized daily metrics require all pairs to pass sampling/coverage; no interpolation or multi-day return splitting")
 
 
 def drawdowns(rows, kind):
@@ -152,10 +173,12 @@ def drawdowns(rows, kind):
     return result
 
 
-def ema_sequence(values, period, *, wilder=False):
+def ema_sequence(values, period, *, wilder=False, reset_before=()):
     result, seed, previous = [], [], None
     alpha = 1 / period if wilder else 2 / (period + 1)
-    for value in values:
+    for index,value in enumerate(values):
+        if index in reset_before:
+            seed,previous=[],None
         if value is None:
             seed, previous = [], None
         elif previous is None:
@@ -170,16 +193,20 @@ def ema_sequence(values, period, *, wilder=False):
 
 def technicals(rows, defaults, kind):
     prices = [row["value"] if row["eligible"] else None for row in rows]
+    calendar=defaults.get('return_calendar')
+    resets={i for i in range(1,len(rows)) if pair_sampling(rows[i-1]['date'],rows[i]['date'],calendar)['reason'] in ('missing_expected_calendar_days','missing_expected_sessions')}
     current = prices[-1]
     segment = []
-    for value in reversed(prices):
+    for index in range(len(prices)-1,-1,-1):
+        value=prices[index]
         if value is None:
             break
         segment.append(value)
+        if index in resets:break
     segment.reverse()
     smas = {str(n): fmean(segment[-n:]) if len(segment) >= n else None for n in defaults["sma_periods"]}
-    emas = {str(n): ema_sequence(prices, n)[-1] for n in defaults["ema_periods"]}
-    changes = [None] + [None if a is None or b is None else b - a for a, b in zip(prices, prices[1:])]
+    emas = {str(n): ema_sequence(prices, n,reset_before=resets)[-1] for n in defaults["ema_periods"]}
+    changes = [None] + [None if a is None or b is None or i in resets else b - a for i,(a,b) in enumerate(zip(prices,prices[1:]),1)]
     gains = ema_sequence([max(v, 0) if v is not None else None for v in changes], 14, wilder=True)
     losses = ema_sequence([max(-v, 0) if v is not None else None for v in changes], 14, wilder=True)
     gain, loss = gains[-1], losses[-1]
@@ -188,14 +215,14 @@ def technicals(rows, defaults, kind):
         rsi = 50.0 if gain == loss == 0 else 100.0 if loss == 0 else 100 - 100 / (1 + gain / loss)
     true_ranges = []
     for index, row in enumerate(rows):
-        if not row["ohlc_eligible"]:
+        if not row["ohlc_eligible"] or not row['eligible']:
             true_ranges.append(None)
             continue
         high, low = row["high"], row["low"]
-        previous = prices[index - 1] if index else None
+        previous = prices[index - 1] if index and index not in resets else None
         true_ranges.append(max(high - low, abs(high - previous), abs(low - previous)) if previous is not None else high - low)
-    atr = ema_sequence(true_ranges, 14, wilder=True)[-1]
-    fast, slow = ema_sequence(prices, 12), ema_sequence(prices, 26)
+    atr = ema_sequence(true_ranges, 14, wilder=True,reset_before=resets)[-1]
+    fast, slow = ema_sequence(prices, 12,reset_before=resets), ema_sequence(prices, 26,reset_before=resets)
     macd = [a - b if a is not None and b is not None else None for a, b in zip(fast, slow)]
     signal = ema_sequence(macd, 9)[-1]
     band_mid = fmean(segment[-20:]) if len(segment) >= 20 else None
@@ -207,9 +234,33 @@ def technicals(rows, defaults, kind):
     volumes = [row.get("volume") for row in rows[-20:] if row["eligible"] and row.get("volume") is not None]
     latest_volume = rows[-1].get("volume") if rows[-1]["eligible"] else None
     volume_mean = fmean(volumes) if volumes else None
+    day = rows[-1]['date'].isoformat()
+    count = len(segment)
+    reset = any(value is None for value in prices) or bool(resets)
+    availability = dict(
+        sma={str(n):available(smas[str(n)],n,count,day,latest_valid=current is not None,reset=reset) for n in defaults['sma_periods']},
+        ema={str(n):available(emas[str(n)],n,count,day,latest_valid=current is not None,reset=reset) for n in defaults['ema_periods']},
+        rsi14_wilder=available(rsi,14,max(0,count-1),day,latest_valid=current is not None,reset=reset,sample_unit='price_changes'),
+        atr14_wilder=available(atr,14,min(trailing_count(true_ranges),len(rows)-max(resets) if resets else len(rows)),day,latest_valid=rows[-1]['ohlc_eligible'] and rows[-1]['eligible'],
+                               reset=any(v is None for v in true_ranges) or bool(resets),sample_unit='valid_true_ranges'),
+        macd_12_26=available(macd[-1],26,count,day,latest_valid=current is not None,reset=reset),
+        macd_signal9=available(signal,9,trailing_count(macd),day,latest_valid=current is not None,reset=reset,sample_unit='MACD_observations'),
+        bollinger20=available(band_mid,20,count,day,latest_valid=current is not None,reset=reset))
+    availability['macd_signal9']['source_observations_required']=34
+    def sampling_state(state):
+        needed=state.get('source_observations_required',state['samples_required']+1)
+        subset=rows[-needed:]
+        checks=[pair_sampling(a['date'],b['date'],calendar) for a,b in zip(subset,subset[1:])]
+        state['daily_sampling_eligible']=bool(checks) and all(check['eligible_for_daily_annualization'] for check in checks)
+        state['sampling_issues']=sorted({check['reason'] for check in checks if not check['eligible_for_daily_annualization']})
+    for state in availability.values():
+        if 'status' in state:sampling_state(state)
+        else:
+            for nested in state.values():sampling_state(nested)
     distance = lambda ma: (current / ma - 1) * 100 if current is not None and current > 0 and ma is not None and ma > 0 and kind == "price" else None
     return dict(status="ok" if current is not None else "latest_value_excluded",
                 observation_basis="Source daily rows; excluded values reset EMA/RSI; no forward fill",
+                observation_date=day, availability=availability,
                 sma=smas, ema=emas,
                 distance_to_sma_pct={key: distance(value) for key, value in smas.items()},
                 distance_to_ema_pct={key: distance(value) for key, value in emas.items()},
@@ -222,6 +273,7 @@ def technicals(rows, defaults, kind):
                 close_52_week_low=low52, close_52_week_high=high52,
                 close_52_week_range_position_pct=(current - low52) / (high52 - low52) * 100 if current is not None and high52 is not None and high52 > low52 else None,
                 volume=dict(latest=latest_volume, mean_last20_observations=volume_mean, available_observations=len(volumes),
+                            unit='provider_reported_units_unverified',
                             latest_to_mean_ratio=latest_volume / volume_mean if latest_volume is not None and volume_mean else None))
 
 
@@ -331,6 +383,7 @@ def window_statistics(rows, annualization, defaults, kind, current, *, label, st
 
 def latest_quote(row):
     result = dict(date=row["date"].isoformat(), value=row["value"], eligible_for_statistics=row["eligible"],
+                  status='missing_value' if row['value'] is None else 'eligible' if row['eligible'] else 'excluded',
                   quality_flags=row["flags"], exclusion_reasons=row["exclusion_reasons"],
                   source_timezone=row.get("source_timezone"), source_url=row.get("source_url"), quote_at=row.get("quote_at"))
     for field in ("open", "high", "low", "buy", "sell", "volume"):
@@ -348,14 +401,16 @@ def latest_quote(row):
 
 
 def asset_statistics(series, defaults, as_of):
+    defaults = dict(defaults,return_calendar=calendar_for(series.metadata['annualization_periods'],series.metadata.get('observation_calendar')))
+    series.metadata['observation_calendar'] = defaults['return_calendar']
     rows = series.rows
     quoted = [row for row in rows if row["value"] is not None]
-    newest = quoted[-1]
+    newest = quoted[-1] if quoted else rows[-1]
     # A missing/excluded newest source row remains visible; indicators never backfill it.
     anchor = rows[-1]["date"]
     current = rows[-1]["value"] if rows[-1]["eligible"] else None
     kind, annual = series.metadata["kind"], series.metadata["annualization_periods"]
-    valid = [row for row in rows if row["eligible"]]
+    valid = [row for row in rows if row["eligible"] and row["value"] is not None]
     latest_valid = valid[-1] if valid else None
     age = (as_of - newest["date"]).days
     flags = Counter(flag for row in rows for flag in row["flags"])
@@ -379,7 +434,7 @@ def asset_statistics(series, defaults, as_of):
                         "5_years": month_offset(anchor, 60), "year_to_date": date(anchor.year, 1, 1) - timedelta(days=1)}
     momentum = {key: point_return(rows, target, kind) for key, target in momentum_targets.items()}
     normalized = {}
-    if newest["eligible"]:
+    if newest is rows[-1] and newest["eligible"]:
         unit = series.metadata["unit"]
         if unit == "pound":
             normalized["price_per_metric_tonne"] = newest["value"] * 1000 / .45359237
@@ -396,8 +451,16 @@ def asset_statistics(series, defaults, as_of):
                  return_from_previous_observation_pct=(newest["value"] / previous["value"] - 1) * 100
                  if comparable and kind == "price" and newest["value"] > 0 and previous["value"] > 0 else None,
                  return_gap_calendar_days=(newest["date"] - previous["date"]).days if previous else None)
+    source_quote = latest_quote(rows[-1])
+    source_quote.update(previous_observation_date=rows[-2]["date"].isoformat() if len(rows) > 1 else None,
+                        return_from_previous_observation_pct=quote["return_from_previous_observation_pct"] if newest is rows[-1] else None,
+                        return_gap_calendar_days=quote["return_gap_calendar_days"] if newest is rows[-1] else None)
     return dict(schema_version=1, asset=series.metadata, as_of_date=as_of.isoformat(), calculated_through=anchor.isoformat(),
                 status=status, latest=quote, latest_usable=latest_quote(latest_valid) if latest_valid else None,
+                latest_source_observation=source_quote, latest_quoted_observation=dict(quote) if quoted else None,
+                retained_previous_observation=dict(reason="latest_source_observation_missing_or_excluded", observation=latest_quote(latest_valid))
+                    if latest_valid is not None and latest_valid is not rows[-1] else None,
+                latest_scope="legacy_last_nonnull_quote; latest_source_observation is authoritative for current-period use",
                 last_source_observation_date=anchor.isoformat(), latest_age_calendar_days=age,
                 coverage=dict(first_date=rows[0]["date"].isoformat(), last_date=anchor.isoformat(), source_rows=len(rows),
                               usable_price_rows=len(valid), excluded_rows=len(rows) - len(valid),

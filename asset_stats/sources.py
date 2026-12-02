@@ -174,12 +174,15 @@ def build_specs(cfg, reader):
                                   product["instrument_type"] == "cryptocurrency" or product["source"].get("instrument_type") == "CRYPTOCURRENCY") else 252,
                               fields=dict(price="close", open="open", high="high", low="low", volume="volume", buy="buy", sell="sell"),
                               auto_price=True, expected_identity=expected))
+            specs[-1]['provider_instrument_type']=product['source'].get('instrument_type')
     ids = [item["id"] for item in specs] + [item["id"] for item in cfg["derived_series"]]
     require(len(ids) == len(set(ids)), "Static, automatic and derived series IDs must be unique")
     return specs
 
 
 def read_series(spec, reader, defaults, as_of):
+    from .evidence import load_price_evidence
+    provider_evidence=load_price_evidence(spec,reader)
     fields, raw_rows = reader.csv(spec["path"])
     required = set(spec["fields"].values()) | set(spec.get("price_fields", [])) | set(spec.get("required_values", {}))
     require(required <= set(fields), f"{spec['id']}: missing CSV columns {sorted(required - set(fields))}")
@@ -217,6 +220,16 @@ def read_series(spec, reader, defaults, as_of):
         ohlc_ok = eligible and all(v is not None for v in (low, high, close)) and low <= high and low <= close <= high
         if op is not None:
             ohlc_ok = ohlc_ok and low is not None and high is not None and low <= op <= high
+        if low is not None and high is not None:
+            if low > high:
+                flags.append('low_above_high')
+            else:
+                if close is not None and not low <= close <= high:
+                    flags.append('close_outside_daily_range')
+                if op is not None and not low <= op <= high:
+                    flags.append('open_outside_daily_range')
+        elif any(value is not None for value in (low,high,op)):
+            flags.append('incomplete_ohlc')
         source_timezone = raw.get("source_timezone") or spec.get("source_timezone")
         if source_timezone:
             ZoneInfo(source_timezone)
@@ -226,6 +239,10 @@ def read_series(spec, reader, defaults, as_of):
                          flags=sorted(set(flags)), ohlc_eligible=ohlc_ok, source_timezone=source_timezone,
                          source_url=raw.get("source_url") or raw.get("sjc_source_url"), quote_at=raw.get("quote_at") or raw.get("sjc_quote_at"),
                          **values))
+        if provider_evidence:
+            rows[-1]['source_time_evidence']=provider_evidence['observations'].get(day.isoformat())
+            if rows[-1]['source_time_evidence']:
+                require(rows[-1]['source_timezone']==rows[-1]['source_time_evidence']['source_timezone'],'CSV/evidence timezone mismatch')
         if spec["id"] == "sjc_premium_mid_pct":
             rows[-1]["component_observations"] = {
                 "gold_world": dict(date=raw.get("world_date") or None, symbol=raw.get("world_symbol"), value=numeric(raw.get("world_close_usd_per_oz")),
@@ -235,7 +252,7 @@ def read_series(spec, reader, defaults, as_of):
                 "sjc_mid": dict(date=day.isoformat(), value=numeric(raw.get("sjc_mid_vnd_per_luong")), unit="VND_per_luong", quote_at=raw.get("sjc_quote_at") or None)}
             rows[-1]["comparison_cutoff"] = raw.get("comparison_cutoff") or None
     rows.sort(key=lambda row: row["date"])
-    require(any(row["value"] is not None for row in rows), f"{spec['id']}: no values on/before {as_of}")
+    require(bool(rows), f"{spec['id']}: no observations on/before {as_of}")
     metadata = {key: spec.get(key) for key in ("id", "name", "symbol", "instrument_type", "currency", "unit", "kind", "annualization_periods")}
     metadata["price_basis"] = "bid_ask_midpoint" if "price_fields" in spec or spec.get("auto_price") and any(
         raw.get("close") in (None, "") for raw in raw_rows) else "source_field"
@@ -244,7 +261,12 @@ def read_series(spec, reader, defaults, as_of):
         metadata.update(components=["sjc_mid", "gold_world", "usdvnd"],
                         formula="100*(sjc_mid_vnd_per_luong/(world_close_usd_per_oz*usdvnd_close*37.5/31.1034768)-1)",
                         alignment_note="World/FX observations must have completed before comparison_cutoff; component dates and flags are preserved")
-    return Series(metadata, rows, [reader.manifest[spec["path"]]])
+    if provider_evidence:
+        metadata['provider_benchmark_evidence']={key:provider_evidence['provider_metadata'].get(key) for key in ('symbol','exchangeName','fullExchangeName','instrumentType','currency','exchangeTimezoneName','regularMarketTime','currentTradingPeriod','underlyingSymbol','expireDate')}
+        metadata['source_evidence_path']=provider_evidence['public_evidence_path']
+    item=Series(metadata, rows, [reader.manifest[spec["path"]]])
+    item.provider_evidence=provider_evidence
+    return item
 
 
 def derive_series(spec, series):

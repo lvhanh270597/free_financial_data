@@ -5,11 +5,12 @@ import json
 import tempfile
 import threading
 import unittest
+from datetime import datetime, timedelta, timezone
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from unittest.mock import patch
 
-from asset_stats.publication import copy_public_data, encode, publish, safe_path, verify_current, verify_payload
+from asset_stats.publication import copy_public_data, encode, publish, prune_snapshots, safe_path, verify_current, verify_payload
 from asset_stats.smoke import verify_remote
 
 
@@ -30,6 +31,16 @@ def stage(root, number):
 
 
 class SnapshotTests(unittest.TestCase):
+    def test_retention_keeps_all_recent_builds_beyond_count_floor(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp)
+            now=datetime.now(timezone.utc)
+            recent=[(now-timedelta(hours=n)).strftime('%Y%m%dT%H%M%SZ-')+f'{n:012x}' for n in range(5)]
+            old=(now-timedelta(hours=25)).strftime('%Y%m%dT%H%M%SZ-')+'f'*12
+            for build in recent+[old]:(root/build).mkdir()
+            prune_snapshots(root,recent[0])
+            self.assertEqual({p.name for p in root.iterdir()},set(recent))
+
     def test_files_and_csv_are_in_one_build_with_exact_hashes(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

@@ -1,3 +1,7 @@
+# Revision notice
+
+This document describes revision 1.1. Read [revision 1.2 and its compatibility table](data-contract-1.2.md) for current price scopes, readiness policies, sampling, source evidence, retention and consumer migration.
+
 # Hợp đồng dữ liệu 1.1 và cách chuyển consumer
 
 Schema gốc giữ `schema_version: 1`; các trường mới thuộc `schema_revision: "1.1"`, theo cách bổ sung để consumer hiện tại vẫn đọc các trường cũ. `status`, `issues` dạng chuỗi, `quality_flags`, `assets`, `indicators` và các URL cũ được giữ. Không tự nới chính sách chất lượng ở consumer.

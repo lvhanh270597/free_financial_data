@@ -18,7 +18,10 @@ from .metrics import asset_statistics, pairwise_correlations
 from .charts import chart_series
 from .macro import build_macro
 from .history import export_history
-from .quality import enrich_macro, enrich_price, failed_price_quality
+from .evidence import export_source_evidence
+from .health import health
+from .comparison import load_comparison
+from .quality import enrich_macro, enrich_price, failed_price_quality, apply_price_readiness, row_usability
 from .publication import new_build, publish
 from .sources import Reader, build_specs, derive_series, git_metadata, load_config, read_series, require
 
@@ -74,15 +77,19 @@ def csv_text(rows, fields):
 def skill_inputs(snapshot):
     if "latest" not in snapshot:
         return dict(status=snapshot["status"], error=snapshot.get("error"))
-    meta, latest, technical = snapshot["asset"], snapshot["latest"], snapshot["technical"]
+    meta, latest, technical = snapshot["asset"], snapshot.get("latest_source_observation", snapshot["latest"]), snapshot["technical"]
     calendar = snapshot["calendar_windows"]
     return dict(status=snapshot["status"], symbol=meta["symbol"], instrument_type=meta["instrument_type"],
                 benchmark=meta.get("benchmark"), quality=snapshot.get("quality"), time={key: latest.get(key) for key in (
                     "session_date", "bar_start_utc", "bar_end_utc", "quote_at", "is_closed", "closure_basis", "observation_period", "released_at", "first_seen_at", "vintage_at", "revision_status", "last_successful_fetch_at")},
                 currency=meta["currency"], unit=meta["unit"], price_basis=meta["price_basis"], kind=meta["kind"],
-                price=latest["value"], observation_date=latest["date"], as_of_date=snapshot["as_of_date"],
+                price=latest["value"] if snapshot.get('quality',{}).get('usability',{}).get('daily_price',latest['eligible_for_statistics']) else None, raw_latest_value=latest["value"],
+                latest_source_observation=latest, latest_quoted_observation=snapshot.get("latest_quoted_observation"),
+                latest_usable=snapshot.get("latest_usable"), retained_previous_observation=snapshot.get("retained_previous_observation"),
+                observation_date=latest["date"], as_of_date=snapshot["as_of_date"],
                 source_timezone=latest["source_timezone"], eligible_for_statistics=latest["eligible_for_statistics"],
-                quality_flags=latest["quality_flags"], latest_age_calendar_days=snapshot["latest_age_calendar_days"],
+                quality_flags=latest["quality_flags"], latest_age_calendar_days=(date.fromisoformat(snapshot['as_of_date'])-date.fromisoformat(latest['date'])).days,
+                latest_quoted_age_calendar_days=snapshot['latest_age_calendar_days'],
                 component_values=latest.get("component_values"),
                 return_from_previous_observation_pct=latest["return_from_previous_observation_pct"],
                 return_gap_calendar_days=latest["return_gap_calendar_days"],
@@ -105,10 +112,10 @@ def table_rows(assets):
         if "latest" not in snapshot:
             latest_rows.append(dict(asset_id=pid, status=snapshot["status"], error=snapshot.get("error")))
             continue
-        meta, last, overall, tech = snapshot["asset"], snapshot["latest"], snapshot["all_history"], snapshot["technical"]
+        meta, last, overall, tech = snapshot["asset"], snapshot.get('latest_source_observation',snapshot['latest']), snapshot["all_history"], snapshot["technical"]
         row = dict(asset_id=pid, name=meta["name"], symbol=meta["symbol"], kind=meta["kind"], currency=meta["currency"], unit=meta["unit"],
                    date=last["date"], latest_value=last["value"], latest_usable_date=snapshot["latest_usable"]["date"] if snapshot["latest_usable"] else None,
-                   status=snapshot["status"], age_calendar_days=snapshot["latest_age_calendar_days"],
+                   status=snapshot["status"], age_calendar_days=(date.fromisoformat(snapshot['as_of_date'])-date.fromisoformat(last['date'])).days,
                    latest_eligible=last["eligible_for_statistics"], latest_flags=";".join(last["quality_flags"]),
                    return_from_previous_observation_pct=last["return_from_previous_observation_pct"],
                    return_gap_calendar_days=last["return_gap_calendar_days"],
@@ -154,7 +161,7 @@ def write_outputs(output, assets, correlations, metadata):
     atomic_text(output / "statistics.json", json_text(dict(**metadata, assets=assets)))
     atomic_text(output / "index.json", json_text(dict(**metadata, assets=[
         dict(id=pid, name=item.get("asset", {}).get("name", pid), status=item["status"], path=f"assets/{pid}.json",
-             latest_date=item.get("latest", {}).get("date"), latest_value=item.get("latest", {}).get("value"))
+             latest_date=item.get('latest_source_observation',item.get("latest", {})).get("date"), latest_value=item.get('latest_source_observation',item.get("latest", {})).get("value"))
         for pid, item in sorted(assets.items())])))
     atomic_text(output / "skill_inputs.json", json_text(dict(schema_version=1, as_of_date=metadata["as_of_date"],
                                                               source=metadata["upstream"], assets={pid: skill_inputs(item) for pid, item in sorted(assets.items())})))
@@ -192,6 +199,10 @@ def build(cfg, config_path, source_dir, output_dir, as_of):
 
 def _build(cfg, config_path, source_dir, output_dir, as_of, context):
     reader = Reader(source_dir)
+    try:
+        comparison=load_comparison(reader)
+    except Exception as exc:
+        comparison=dict(status='evidence_error',error=str(exc),checks=[])
     series, assets, errors = {}, {}, []
     specs = build_specs(cfg, reader)
     for spec in specs:
@@ -229,14 +240,27 @@ def _build(cfg, config_path, source_dir, output_dir, as_of, context):
             item["quality"] = failed_price_quality(item.get("error", "Asset unavailable"))
         components = item.get("asset", {}).get("components", [])
         if components and "quality" in item:
-            item["quality"]["source_fetch"] = dict(status="see_components", components={
-                key: assets[key].get("quality", {}).get("source_fetch", {"status":"unknown"}) for key in components if key in assets})
+            from .readiness import normalize_fetch
+            item["quality"]["source_fetch"] = normalize_fetch(dict(components={
+                key: assets[key].get("quality", {}).get("source_fetch", {"status":"unknown"}) for key in components if key in assets}),as_of)
+            contexts={}
+            current=item['latest_source_observation']
+            for key in components:
+                component_day=current.get('component_observations',{}).get(key,{}).get('date') or current['date']
+                record=next((row for row in reversed(series[key].rows) if row['date'].isoformat()==component_day),None) if key in series else None
+                contexts[key]=dict(observation_date=component_day,eligible=bool(record and row_usability(record)['daily_price']),
+                    quality_flags=record['flags'] if record else [],max_age_days=cfg['defaults']['max_age_days'])
+            item['quality']['component_input_context']=contexts
+            apply_price_readiness(item,as_of)
         if item["status"] not in ("ok", "error"):
             errors.append(f"{pid}: {item['status']}")
     macro = None
     if cfg.get("macro_data", {}).get("enabled"):
         try:
             macro = build_macro(reader, cfg["macro_data"], as_of)
+            for indicator in macro['indicators'].values():
+                release=comparison.get('release_metadata',{}).get(indicator['indicator'].get('code'))
+                if release:indicator['release_evidence']=release
             enrich_macro(macro)
             for indicator in macro["indicators"].values():
                 indicator.update(context)
@@ -254,7 +278,7 @@ def _build(cfg, config_path, source_dir, output_dir, as_of, context):
                                      calendar_window="[last_source_date - (N-1) days, last_source_date], inclusive",
                                      observation_window="Last N source rows, with exclusion counts and no fill",
                                      returns="Adjacent original source rows only; exclude either invalid or nonpositive endpoint; never bridge exclusions",
-                                     annualization="365 observations/year for crypto and SJC daily snapshots; 252 for market/FX daily bars",
+                                     annualization="Declared 365 for crypto/SJC snapshots and 252 for market/FX; daily annualized risk requires verified eligible sampling in the selected window, otherwise null",
                                      risk="Historical price changes; Sharpe explicitly assumes zero risk-free rate; Sortino target=0",
                                      generated_precision="12 significant decimal digits; null means unavailable, never NaN"))
     correlations = pairwise_correlations(series, cfg["defaults"], as_of)
@@ -264,16 +288,24 @@ def _build(cfg, config_path, source_dir, output_dir, as_of, context):
     atomic_text(output_dir / "chart_series.json", json.dumps(clean(chart_series(series, reader, specs, as_of)),
                                                             ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n")
     export_history(series, assets, output_dir, context)
+    export_source_evidence(series, output_dir, context)
+    operational=health(assets,macro,context)
+    operational['independent_comparison']=dict(status=comparison['status'],checked_at=comparison.get('checked_at'),path='source_comparison.json')
+    atomic_text(output_dir/'health.json',json_text(operational))
+    atomic_text(output_dir/'source_comparison.json',json_text(comparison))
     return dict(generated_at=datetime.now(timezone.utc).isoformat(timespec="seconds"), **metadata,
                 macro_status=macro["status"] if macro is not None else "disabled",
                 macro_indicator_count=macro["indicator_count"] if macro is not None else 0,
                 macro_warnings=macro.get("warnings", []) if macro is not None else [],
-                errors=errors, assets={pid: dict(status=item["status"], latest_date=item.get("latest", {}).get("date"),
-                                               latest_value=item.get("latest", {}).get("value")) for pid, item in sorted(assets.items())})
+                errors=errors, assets={pid: dict(status=item["status"], latest_date=item.get("latest_source_observation", {}).get("date"),
+                                               latest_value=item.get("latest_source_observation", {}).get("value"),
+                                               latest_quoted_date=(item.get('latest_quoted_observation') or {}).get('date')) for pid, item in sorted(assets.items())})
 
 
 def write_macro_outputs(output, macro, metadata):
-    macro = dict(macro, upstream=metadata["upstream"])
+    observation_log=macro.get('_observation_log',{})
+    macro = dict({key:value for key,value in macro.items() if not key.startswith('_')}, upstream=metadata["upstream"])
+    atomic_text(output/'macro_observation_log.json',json_text(dict(schema_version=1,as_of_date=macro['as_of_date'],indicators=observation_log)))
     atomic_text(output / "macro.json", json.dumps(clean(macro), ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n")
     inputs, latest_rows, rolling_rows = {}, [], []
     for pid, item in macro["indicators"].items():
@@ -282,6 +314,9 @@ def write_macro_outputs(output, macro, metadata):
         last = item.get("latest", {})
         latest_rows.append(dict(id=pid, code=meta.get("code"), name=meta["name"], source_type=meta.get("source_type"),
                                 frequency=meta["frequency"], unit=meta["unit"], date=last.get("date"), value=last.get("value"),
+                                target_period=item.get('target_period') or item.get('coverage',{}).get('last_source_period'),
+                                target_value=item.get('target_value') if meta.get('source_type')=='computed' else item.get('coverage',{}).get('latest_source_period_value'),
+                                ready_for_use=item.get('quality',{}).get('readiness',{}).get('ready_for_use',False),
                                 age_calendar_days=last.get("age_calendar_days"), status=item["status"], issues=";".join(item["issues"]),
                                 change_from_previous_observation=last.get("change_from_previous_observation"),
                                 change_basis_points=last.get("change_basis_points"),
@@ -292,7 +327,7 @@ def write_macro_outputs(output, macro, metadata):
     atomic_text(output / "macro_skill_inputs.json", json_text(dict(schema_version=1, as_of_date=macro["as_of_date"],
                 source=metadata["upstream"], status=macro["status"], conventions=macro.get("conventions", {}), coverage_notes=macro.get("coverage_notes", []), indicators=inputs)))
     atomic_text(output / "macro_latest.csv", csv_text(latest_rows, ["id", "code", "name", "source_type", "frequency", "unit", "date", "value",
-                "age_calendar_days", "status", "issues", "change_from_previous_observation", "change_basis_points", "last_successful_fetch_at"]))
+                "target_period", "target_value", "ready_for_use", "age_calendar_days", "status", "issues", "change_from_previous_observation", "change_basis_points", "last_successful_fetch_at"]))
     atomic_text(output / "macro_rolling.csv", csv_text(rolling_rows, ["id", "unit", "calendar_days", "count", "start_date", "end_date", "mean", "median",
                 "min", "max", "sample_std", "current_zscore", "current_percentile_le"]))
 

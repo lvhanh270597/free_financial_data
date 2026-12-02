@@ -127,10 +127,10 @@ Thiếu dữ liệu thì trả `null` và trạng thái cụ thể. Không thay 
 
 Xem [trang vĩ mô](https://lvhanh270597.github.io/free_financial_data/macro.html) và [tài liệu macro](docs/macro.md): 32 chuỗi gốc, 29 chỉ báo tự tính, rolling thống kê và JSON/CSV cho skill. Dữ liệu gốc lấy lúc 08:43, thống kê tính cùng workflow hằng ngày lúc 10:23 giờ Việt Nam; cron có thể trễ. Không cần thêm secret ngoài token đọc repo nguồn đã cấu hình.
 
-## Snapshot và hợp đồng dữ liệu 1.1
+## Snapshot và hợp đồng dữ liệu 1.2
 
 Đọc [current.json](https://lvhanh270597.github.io/free_financial_data/data/current.json) để chọn một snapshot cố định. Mọi JSON/CSV trong build có cùng build_id; manifest đầu ra giữ hash/dung lượng. Pages xuất bản cả manifest nguồn, lịch sử biểu đồ và OHLCV theo tài sản. Workflow kiểm tra endpoint sau deploy.
 
-Xem [hợp đồng dữ liệu và hướng dẫn chuyển consumer](docs/data-contract.md), [script đọc snapshot](examples/read_snapshot.py), [chỉ mục lịch sử](https://lvhanh270597.github.io/free_financial_data/data/history/index.json). Chất lượng được tách theo trường/mục đích; giữ cờ và schema cũ. Giữ ba build gần nhất. Thời điểm hoặc lịch phiên/công bố chưa có chứng cứ giữ null.
+Xem [hợp đồng 1.2 và hướng dẫn chuyển consumer](docs/data-contract-1.2.md), [script đọc snapshot](examples/read_snapshot.py), [chỉ mục lịch sử](https://lvhanh270597.github.io/free_financial_data/data/history/index.json). Chất lượng có scope/kỳ rõ ràng, readiness theo policy, số mẫu và trạng thái warm-up. Giá đầu vào hiện tại là null nếu không đáp ứng policy; giá lịch sử/raw vẫn giữ đúng ngày. Giữ ít nhất ba build và mọi build chưa quá 24 giờ. Thời điểm hoặc lịch phiên/công bố chưa có chứng cứ giữ null.
 
 [Kết quả bàn giao và kiểm chứng đợt 1](docs/build-handoff-report.md) ghi các workflow đã chạy, ví dụ JSON thực tế và phạm vi còn thiếu.
