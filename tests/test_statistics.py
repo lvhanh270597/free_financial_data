@@ -340,6 +340,17 @@ class CrossAssetTests(unittest.TestCase):
 
 
 class BuildTests(unittest.TestCase):
+    def test_missing_specialist_manifest_preserves_independent_prices(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            args,source,output=self.fixture(Path(tmp))
+            (source/'research_data').mkdir()
+            (source/'research_data/catalog.json').write_text(json.dumps({'version':1,'datasets':[]}),encoding='utf-8')
+            self.assertEqual(main(args),1)
+            stats=json.loads((output/'statistics.json').read_text(encoding='utf-8'))
+            self.assertEqual(stats['assets']['good']['latest_source_observation']['value'],110)
+            health=json.loads((output/'health.json').read_text(encoding='utf-8'))
+            self.assertEqual(health['research']['verification_failures'][0]['id'],'research_manifest')
+
     def fixture(self, root, include_bad=False):
         cfg = copy.deepcopy(BASE)
         cfg["series"] = [spec("good", "good.csv")]

@@ -139,6 +139,8 @@ def unavailable_research(reader,error):
     try:specs=reader.json('research_data/catalog.json')['datasets']
     except Exception:specs=[]
     for spec in specs:
+        if not isinstance(spec,dict) or not {'id','fields','data_kind','max_observation_age_days','max_fetch_age_days','group','name','frequency','scope','urls'}<=set(spec):continue
+        if not isinstance(spec['fields'],dict) or not all(isinstance(v,dict) for v in spec['fields'].values()):continue
         if not re.fullmatch('[a-z][a-z0-9_]{1,100}',spec.get('id','')):continue
         datasets[spec['id']]=dict(dataset=spec,implementation_status='source_unavailable',observations=[],
             field_coverage={field:dict(definition,status='unavailable',latest_source_value=None,reason=error) for field,definition in spec['fields'].items()},
@@ -207,6 +209,8 @@ def assess_field(document,field,now,policy=None,calendars=None):
     if kind not in policy.get('allowed_data_kinds',default_kinds):reasons.append('data_kind_requires_explicit_acceptance')
     if selected:
         field_period=selected.get('field_periods',{}).get(field) or selected['period']
+        if spec.get('data_kind')=='flow' and spec.get('frequency')=='daily' and field_period[:10]>=now.date().isoformat() and not policy.get('allow_preliminary'):
+            reasons.append('current_native_day_flow_completion_unverified')
         fields=selected['fields']
         if field in ('total_assets','liabilities','equity') and selected.get('accounting_checks',{}).get('assets_equals_liabilities_plus_equity'):
             if fields['total_assets']!=fields['liabilities']+fields['equity']:reasons.append('accounting_identity_mismatch_after_normalization')
@@ -231,7 +235,7 @@ def assess_field(document,field,now,policy=None,calendars=None):
             if len(expected)<count or not set(expected)<=have:reasons.append('required_completed_context_sessions_missing')
         except (ValueError,KeyError):reasons.append('required_session_calendar_unverified_or_outside_coverage')
     effective=dict(max_observation_age_days=spec['max_observation_age_days'],max_fetch_age_days=spec['max_fetch_age_days'],
-        allowed_data_kinds=default_kinds,allow_forecast=False,**{k:v for k,v in policy.items() if k not in ('max_observation_age_days','max_fetch_age_days','allowed_data_kinds','allow_forecast')})
+        allowed_data_kinds=default_kinds,allow_forecast=False,allow_preliminary=False,**{k:v for k,v in policy.items() if k not in ('max_observation_age_days','max_fetch_age_days','allowed_data_kinds','allow_forecast','allow_preliminary')})
     effective.update(policy)
     policy_hash=hashlib.sha256(json.dumps(effective,sort_keys=True,separators=(',',':')).encode()).hexdigest()
     return dict(ready=not reasons,reasons=reasons,value=value if not reasons else None,raw_value=value,field=field,unit=unit,
@@ -297,6 +301,8 @@ def export_research(bundle,assets,macro,output,context):
         summaries.append({k:entry[k] for k in ('id','name','group','implementation_status','frequency','data_kind','output','coverage','purposes')})
         doc['field_coverage']=fields
         write(entry['output'],doc)
+    for failure in bundle['failures']:
+        if failure['id']=='research_manifest':blockers.append(dict(id='research_manifest',group='warehouse',implementation_status='source_unavailable',affected_fields=['specialist_group'],error=failure['error'],resolution_conditions='Restore a valid pinned source registry/manifest and its verified datasets; price/macro artifacts remain independent'))
     for pid,item in assets.items():
         currency=item['asset'].get('currency');quantity=item['asset'].get('unit')
         quote_unit=f'{currency}_per_{quantity}' if currency not in (None,'ratio','percentage_points') else quantity
