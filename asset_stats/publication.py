@@ -94,7 +94,7 @@ def verify_payload(payload, entry, expected_id, context=None):
         document = json.loads(payload)
         require(document.get("schema_version") == 1 and document.get("build_id") == expected_id,
                 f"Schema/build mismatch: {entry['path']}")
-        for key in ("as_of_date", "as_of_timezone", "generated_at_utc", "schema_revision"):
+        for key in IDENTITY_FIELDS:
             if context:
                 require(document.get(key) == context[key], f"Build metadata mismatch ({key}): {entry['path']}")
         if document.get('schema_revision')=='1.2':

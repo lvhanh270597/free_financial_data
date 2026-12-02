@@ -106,6 +106,13 @@ class SnapshotTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'metadata mismatch'):
             verify_payload(payload, entry, ctx['build_id'], ctx)
 
+    def test_wrong_producer_is_rejected_even_when_payload_hash_matches_manifest(self):
+        ctx=context(1)
+        payload=encode(dict(ctx,producer=dict(commit='different'))).encode()
+        entry=dict(path='example.json',bytes=len(payload),sha256=hashlib.sha256(payload).hexdigest(),media_type='application/json')
+        with self.assertRaisesRegex(ValueError,'metadata mismatch.*producer'):
+            verify_payload(payload,entry,ctx['build_id'],ctx)
+
     def test_obsolete_history_alias_is_removed_without_removing_immutable_history(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
