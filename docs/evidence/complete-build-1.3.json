@@ -1,0 +1,89 @@
+{
+  "status": "verified",
+  "build_id": "20261202T162537Z-0ec051429cfa",
+  "schema_revision": "1.3",
+  "source_run": {
+    "id": 46923912934,
+    "url": "https://github.com/lvhanh270597/financial_data/actions/runs/46923912934",
+    "conclusion": "success",
+    "receipt_status": "completed_with_gaps",
+    "component_errors": []
+  },
+  "statistics_run": {
+    "id": 46925261749,
+    "url": "https://github.com/lvhanh270597/free_financial_data/actions/runs/46925261749",
+    "conclusion": "success"
+  },
+  "reusable_publish_run": {
+    "id": 46927493213,
+    "url": "https://github.com/lvhanh270597/free_financial_data/actions/runs/46927493213",
+    "conclusion": "success",
+    "rebuild": false
+  },
+  "final_pages_run": {
+    "id": 46929943881,
+    "url": "https://github.com/lvhanh270597/free_financial_data/actions/runs/46929943881",
+    "conclusion": "success"
+  },
+  "producer": {
+    "commit": "6c245198d1655eab4cfc9fc96971c2108ca2c18b",
+    "working_tree_dirty": false,
+    "code_sha256": "ebfc96c0a385909ce61b7ee8bb9b4fca5477570f94515fd10d8cfa91efc444db",
+    "config_sha256": "76337c62252fef8d7e4eddc5b39f4be84dd5e9c2eab30b5658315c860f018fdc",
+    "formula_version": "asset_stats/1.3"
+  },
+  "upstream": {
+    "repository": "lvhanh270597/financial_data",
+    "ref": "main",
+    "commit": "358d0c69f0c9237471adad54729105bd3c525d24",
+    "working_tree_dirty": false
+  },
+  "catalog_entries": 194,
+  "specialist_datasets": 115,
+  "assets": 16,
+  "macro_indicators": 61,
+  "test_suites": {
+    "public": 114,
+    "research_collector": 20,
+    "gold": 33,
+    "market": 28,
+    "macro_collector": 7,
+    "total": 202
+  },
+  "endpoint_verification": {
+    "status": "ok",
+    "build_id": "20261202T162537Z-0ec051429cfa",
+    "endpoints_checked": 363,
+    "files": 180,
+    "base_url": "https://lvhanh270597.github.io/free_financial_data/data/"
+  },
+  "reader_proof": "reference-reader-1.3.json",
+  "browser": {
+    "pages": 6,
+    "widths": [
+      1440,
+      390
+    ],
+    "errors": 0,
+    "horizontal_overflow": false
+  },
+  "daily_schedule": {
+    "timezone": "Asia/Saigon",
+    "primary": "08:15",
+    "late_source_retry": "19:15",
+    "cron_observation": "Configured and active; future scheduled trigger not claimed by manual-run proof"
+  },
+  "scope": "Adapter coverage and field readiness are separate. Source restrictions and unavailable definitions remain explicit in blocked_sources.json.",
+  "reference_consumer": {
+    "commit": "c211f52ca3847443d815ceaa8f5f758349a259ec",
+    "policy_id": "research_field/2",
+    "immutable_build_assessment": "Original build-time policy is retained; the reference consumer reevaluates current-time field decisions with its own versioned policy."
+  },
+  "reader_checked_at": "2026-12-02T16:58:50.019491+00:00",
+  "specialist_adapter_status": {
+    "implemented": 72,
+    "partial": 31,
+    "source_restricted": 1,
+    "source_unavailable": 11
+  }
+}
