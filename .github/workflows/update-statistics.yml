@@ -6,6 +6,11 @@ on:
     - cron: '15 1 * * *'
     - cron: '15 12 * * *'
   workflow_dispatch:
+    inputs:
+      rebuild:
+        description: 'Recalculate data before publishing (disable to republish the verified snapshot)'
+        type: boolean
+        default: true
   push:
     paths:
       - 'asset_stats/**'
@@ -46,8 +51,8 @@ jobs:
   update:
     needs: test
     if: >-
-      (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') &&
-      github.ref_name == github.event.repository.default_branch
+      (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.rebuild)) &&
+      github.ref_name == (github.event.repository.default_branch || 'main')
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
@@ -137,3 +142,19 @@ jobs:
             data/source_manifest.json
             data/assets/*.json
           retention-days: 7
+
+  publish:
+    needs: [test, update]
+    if: >-
+      always() && needs.test.result == 'success' &&
+      (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') &&
+      github.ref_name == (github.event.repository.default_branch || 'main') &&
+      (needs.update.result == 'success' || needs.update.result == 'failure' ||
+      (github.event_name == 'workflow_dispatch' && !inputs.rebuild))
+    uses: ./.github/workflows/deploy-pages.yml
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    with:
+      pipeline_status: ${{ needs.update.result == 'failure' && 'incomplete' || 'ok' }}
