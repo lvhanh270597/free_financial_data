@@ -4,6 +4,7 @@ import copy
 import json
 import tempfile
 import unittest
+from unittest.mock import patch
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -14,6 +15,17 @@ from asset_stats.quality import enrich_price
 from asset_stats.sources import Reader, Series, load_config
 
 DEFAULTS = load_config(ROOT / 'statistics_config.json')['defaults']
+
+
+class SchemaTimezoneTests(unittest.TestCase):
+    def test_legacy_vietnam_timezone_identity_uses_canonical_tzdb_lookup(self):
+        from asset_stats.validation import validate_document
+        value=dict(schema_version=1,schema_revision='1.2',as_of_date='2026-12-02',
+                   generated_at_utc='2026-12-02T00:00:00+00:00',as_of_timezone='Asia/Saigon')
+        with patch('asset_stats.validation.ZoneInfo') as lookup:
+            validate_document(value,'current.json')
+        lookup.assert_called_once_with('Asia/Ho_Chi_Minh')
+        self.assertEqual(value['as_of_timezone'],'Asia/Saigon')
 
 
 def rows(values, start=date(2026, 11, 1), step=1):

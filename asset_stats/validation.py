@@ -70,7 +70,9 @@ def validate_document(value,path):
     require(value.get('schema_version')==1,'Unsupported document schema')
     iso_day(value['as_of_date'])
     utc_time(value['generated_at_utc'])
-    ZoneInfo(value['as_of_timezone'])
+    # Minimal Linux tzdb installations may omit backward aliases. Keep the
+    # published identity while validating the equivalent canonical IANA zone.
+    ZoneInfo('Asia/Ho_Chi_Minh' if value['as_of_timezone']=='Asia/Saigon' else value['as_of_timezone'])
     if value.get('schema_revision')!='1.2':return
     if path.startswith('assets/'):
         price_snapshot(value)
