@@ -10,6 +10,11 @@ from zoneinfo import ZoneInfo
 from .sources import require,git_metadata
 
 BASE='research_data/data/'
+PRECISION='parsed_source_precision_no_display_rounding/1'
+
+
+def encode_research(value):
+    return json.dumps(value,ensure_ascii=False,allow_nan=False,separators=(',',':'))+'\n'
 
 
 def instant(value):
@@ -202,6 +207,9 @@ def assess_field(document,field,now,policy=None,calendars=None):
     if kind not in policy.get('allowed_data_kinds',default_kinds):reasons.append('data_kind_requires_explicit_acceptance')
     if selected:
         field_period=selected.get('field_periods',{}).get(field) or selected['period']
+        fields=selected['fields']
+        if field in ('total_assets','liabilities','equity') and selected.get('accounting_checks',{}).get('assets_equals_liabilities_plus_equity'):
+            if fields['total_assets']!=fields['liabilities']+fields['equity']:reasons.append('accounting_identity_mismatch_after_normalization')
         if selected.get('is_preliminary') and not policy.get('allow_preliminary'):reasons.append('preliminary_or_estimated_value_requires_acceptance')
         if selected.get('field_issues',{}).get(field):reasons.extend(selected['field_issues'][field])
         if selected.get('observation_kind')=='forecast' and not policy.get('allow_forecast'):reasons.append('forecast_not_allowed')
@@ -237,7 +245,8 @@ def export_research(bundle,assets,macro,output,context):
     now=instant(context['generated_at_utc']);catalog=[];blockers=[];summaries=[]
     def write(name,value):
         value['upstream']=bundle['upstream']
-        atomic_text(output/name,json_text(value))
+        value['numeric_precision']=PRECISION
+        atomic_text(output/name,encode_research(value))
     from .models import mining_electricity_model,realized_metrics
     scenarios=[]
     dependencies=[('hashrate_th_s','btc_hashrate','value'),('efficiency_j_th','cambridge_mining_hardware_efficiency','estimated_hardware_efficiency_j_th'),

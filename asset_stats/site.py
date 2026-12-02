@@ -84,7 +84,9 @@ def build_site(data_dir, output_dir, web_dir, config_path, pipeline_status_overr
     if (data_dir/'research.json').exists():
         payload['research']=json.loads((data_dir/'research.json').read_text(encoding='utf-8'))
         payload['research_catalog']=json.loads((data_dir/'catalog.json').read_text(encoding='utf-8'))
-    encoded = json.dumps(clean(payload), ensure_ascii=False, allow_nan=False, separators=(",", ":"))
+    presented=clean(payload)
+    if 'research_catalog' in payload:presented['research_catalog']=payload['research_catalog']
+    encoded = json.dumps(presented, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
     for value, escaped in (("<", "\\u003c"), (">", "\\u003e"), ("&", "\\u0026"), ("\u2028", "\\u2028"), ("\u2029", "\\u2029")):
         encoded = encoded.replace(value, escaped)
     atomic_text(output_dir / "assets/data.js", "window.MARKET_DATA=" + encoded + ";\n")

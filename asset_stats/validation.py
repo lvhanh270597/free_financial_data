@@ -101,6 +101,9 @@ def validate_document(value,path):
             require(len(row['provenance']['payload_sha256'])==64,'Research observation lacks original hash')
             for number in row['fields'].values():
                 if type(number) in (float,int):numeric(number)
+            if value.get('numeric_precision')=='parsed_source_precision_no_display_rounding/1' and row.get('accounting_checks',{}).get('assets_equals_liabilities_plus_equity'):
+                fields=row['fields']
+                require(fields['total_assets']==fields['liabilities']+fields['equity'],'Statement identity changed during normalization')
         if value['implementation_status']=='source_restricted':require(not value['observations'],'Restricted source values leaked')
     elif path=='catalog.json':
         ids=[r['id'] for r in value['datasets']]

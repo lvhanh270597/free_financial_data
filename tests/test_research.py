@@ -7,7 +7,7 @@ from datetime import date,datetime,timezone,timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from asset_stats.research import assess_field,cboe_fallback,expected_context_sessions,redact
+from asset_stats.research import assess_field,cboe_fallback,expected_context_sessions,redact,encode_research
 from asset_stats.publication import verify_payload,safe_path
 from asset_stats.sampling import pair_sampling
 from asset_stats.upstream_wait import receipt_matches
@@ -23,6 +23,17 @@ def document():
 
 
 class FieldPolicy(unittest.TestCase):
+    def test_native_statement_precision_preserves_accounting_identity(self):
+        fields=dict(total_assets=283449770464603.0,liabilities=133881417845277.0,equity=149568352619326.0)
+        exported=json.loads(encode_research({'fields':fields}))['fields']
+        self.assertEqual(exported['total_assets'],exported['liabilities']+exported['equity'])
+        self.assertEqual(exported['total_assets'],283449770464603)
+        doc=document();doc['field_coverage']['total_assets']={'unit':'VND'}
+        doc['observations'][0].update(fields=fields,accounting_checks={'assets_equals_liabilities_plus_equity':True})
+        self.assertTrue(assess_field(doc,'total_assets',NOW)['ready'])
+        doc['observations'][0]['fields']['total_assets']+=1
+        self.assertIn('accounting_identity_mismatch_after_normalization',assess_field(doc,'total_assets',NOW)['reasons'])
+
     def test_delayed_field_uses_its_own_period(self):
         doc=document();doc['observations'][0]['field_periods']={'price':'2026-11-28T23:00:00+00:00'}
         result=assess_field(doc,'price',NOW,{'max_observation_age_days':3})
