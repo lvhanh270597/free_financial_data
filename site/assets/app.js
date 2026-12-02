@@ -24,7 +24,8 @@
   const ranges = {};
   const resizeCallbacks = [];
   const asset = id => D.assets[id];
-  const good = s => Boolean(s?.latest && s?.asset);
+  const latest = s => s?.latest_source_observation || s?.latest;
+  const good = s => Boolean(latest(s) && s?.asset);
   const name = id => names[id] || asset(id)?.asset?.name || id;
   const short = id => labels[id] || name(id);
   const points = id => D.charts?.series?.[id]?.points || [];
@@ -40,7 +41,7 @@
     const value = type => parts.find(p => p.type === type).value;
     return `${value("year")}-${value("month")}-${value("day")}`;
   };
-  const age = s => good(s) ? Math.max(0,Math.floor((stamp(todayVN())-stamp(s.latest.date))/86400000)) : null;
+  const age = s => good(s) ? Math.max(0,Math.floor((stamp(todayVN())-stamp(latest(s).date))/86400000)) : null;
   const state = s => !good(s) ? "error" : age(s) > (D.freshness_max_age_days ?? 7) ? "stale" : s.status;
   const stateLabel = value => ({ok:"Có dữ liệu",stale:"Giá đã cũ",latest_excluded:"Giá bị loại",no_usable_values:"Chưa đủ dữ liệu",error:"Lỗi nguồn"}[value] || value);
   const statusHtml = s => {const v=state(s);return `<span class="mini-status ${v === "ok" ? "" : v === "stale" ? "warn" : "bad"}">${esc(stateLabel(v))}</span>`;};
@@ -171,9 +172,9 @@
   }
   function card(id,title,gold=false){
     const s=asset(id);if(!good(s))return `<article class="metric-card"><div class="metric-card-top">${esc(title)}</div><div class="metric-value">—</div><div class="muted">Chưa có dữ liệu</div></article>`;
-    const change=s.latest.return_from_previous_observation_pct;
-    const move=finite(change)?pct(change):finite(s.latest.change_from_previous_observation)?`${s.latest.change_from_previous_observation>0?"+":""}${fmt(s.latest.change_from_previous_observation,2)} điểm %`:"—";
-    return `<article class="metric-card ${gold?"gold-accent":""}"><div class="metric-card-top"><a class="table-link" href="statistics.html?asset=${encodeURIComponent(id)}">${esc(title)}</a><span class="asset-badge">${esc(s.asset.symbol)}</span></div><div class="metric-value">${fmt(s.latest.value)}<small>${esc(unit(s))}</small></div><div class="metric-bottom"><span class="${tone(change ?? s.latest.change_from_previous_observation)}">${esc(move)}</span><span class="date">${dayText(s.latest.date)}</span></div>${sparkline(points(id),gold?palette.gold:palette.blue)}</article>`;
+    const change=latest(s).return_from_previous_observation_pct;
+    const move=finite(change)?pct(change):finite(latest(s).change_from_previous_observation)?`${latest(s).change_from_previous_observation>0?"+":""}${fmt(latest(s).change_from_previous_observation,2)} điểm %`:"—";
+    return `<article class="metric-card ${gold?"gold-accent":""}"><div class="metric-card-top"><a class="table-link" href="statistics.html?asset=${encodeURIComponent(id)}">${esc(title)}</a><span class="asset-badge">${esc(s.asset.symbol)}</span></div><div class="metric-value">${fmt(latest(s).value)}<small>${esc(unit(s))}</small></div><div class="metric-bottom"><span class="${tone(change ?? latest(s).change_from_previous_observation)}">${esc(move)}</span><span class="date">${dayText(latest(s).date)}</span></div>${sparkline(points(id),gold?palette.gold:palette.blue)}</article>`;
   }
   function initHeader(){
     $("asof-date").textContent=dayText(D.as_of_date);
@@ -189,11 +190,11 @@
   function initOverview(){
     $("headline-cards").innerHTML=card("gold_world","Vàng quốc tế",true)+card("sjc_mid","Vàng SJC giá giữa",true)+card("bitcoin","Bitcoin")+card("wti","Dầu WTI");
     optionAssets($("overview-asset"),good(asset("gold_world"))?"gold_world":null);
-    function renderChart(){const id=$("overview-asset").value,s=asset(id);if(!good(s))return;const data=points(id),sets=[{name:name(id),color:id.startsWith("gold") || id.startsWith("sjc")?palette.gold:palette.blue,points:data}];if($("overview-ma").checked)sets.push({name:"Mean 30 ngày lịch",color:palette.blue,dash:true,points:rollingMean(data,30)});$("overview-chart-title").textContent=`${name(id)} · ${unit(s)}`;lineChart("overview-chart",sets,{range:ranges.overview,label:`Lịch sử ${name(id)}`});$("overview-chart-note").textContent=`${s.asset.symbol} · ${s.coverage.source_rows.toLocaleString("vi-VN")} quan sát nguồn · Giá gần nhất ${dayText(s.latest.date)} · Khoảng trống được giữ nguyên.`;}
+    function renderChart(){const id=$("overview-asset").value,s=asset(id);if(!good(s))return;const data=points(id),sets=[{name:name(id),color:id.startsWith("gold") || id.startsWith("sjc")?palette.gold:palette.blue,points:data}];if($("overview-ma").checked)sets.push({name:"Mean 30 ngày lịch",color:palette.blue,dash:true,points:rollingMean(data,30)});$("overview-chart-title").textContent=`${name(id)} · ${unit(s)}`;lineChart("overview-chart",sets,{range:ranges.overview,label:`Lịch sử ${name(id)}`});$("overview-chart-note").textContent=`${s.asset.symbol} · ${s.coverage.source_rows.toLocaleString("vi-VN")} quan sát nguồn · Dòng nguồn cuối ${dayText(latest(s).date)} · Khoảng trống được giữ nguyên.`;}
     rangeControl("overview",renderChart);resizeCallbacks.push(renderChart);$("overview-asset").addEventListener("change",renderChart);$("overview-ma").addEventListener("change",renderChart);renderChart();
     function rank(){const period=$("ranking-period").value,data=core.filter(id=>good(asset(id))).map(id=>({id,value:asset(id).momentum?.[period]?.return_pct})).filter(r=>finite(r.value)).sort((a,b)=>b.value-a.value),max=Math.max(...data.map(r=>Math.abs(r.value)),1);$("performance-ranking").innerHTML=data.length?data.map(r=>`<div class="ranking-row"><a class="table-link" href="statistics.html?asset=${r.id}">${esc(short(r.id))}</a><div class="bar-track"><div class="bar ${r.value<0?"loss":""}" style="width:${Math.max(2,Math.abs(r.value)/max*100)}%"></div></div><span class="ranking-value ${tone(r.value)}">${pct(r.value)}</span></div>`).join(""):empty("Chưa đủ lịch sử cho kỳ đang chọn.");}
     $("ranking-period").addEventListener("change",rank);rank();
-    $("overview-table").innerHTML=Object.keys(D.assets).map(id=>{const s=asset(id);if(!good(s))return `<tr><td class="asset-name">${esc(name(id))}</td><td colspan="5" class="muted">Chưa tính được dữ liệu</td><td>${statusHtml(s)}</td></tr>`;const change=s.latest.return_from_previous_observation_pct,vol=s.calendar_windows?.["365"]?.returns?.annualized_log_volatility_pct;return `<tr><td><a class="table-link" href="statistics.html?asset=${id}"><div class="asset-name">${esc(name(id))}</div><div class="asset-sub">${esc(s.asset.symbol)}</div></a></td><td class="table-value">${fmt(s.latest.value)}<span class="unit-label">${esc(unit(s))}</span></td><td class="${tone(change)}">${pct(change)}<div class="asset-sub">${finite(change)?`${s.latest.return_gap_calendar_days} ngày lịch`:s.asset.kind==="signed_metric"?"Thống kê mức":""}</div></td><td class="${tone(s.momentum?.["3_months"]?.return_pct)}">${pct(s.momentum?.["3_months"]?.return_pct)}</td><td>${pct(vol,false)}</td><td class="table-date">${dayText(s.latest.date)}</td><td>${statusHtml(s)}</td></tr>`;}).join("");
+    $("overview-table").innerHTML=Object.keys(D.assets).map(id=>{const s=asset(id);if(!good(s))return `<tr><td class="asset-name">${esc(name(id))}</td><td colspan="5" class="muted">Chưa tính được dữ liệu</td><td>${statusHtml(s)}</td></tr>`;const change=latest(s).return_from_previous_observation_pct,vol=s.calendar_windows?.["365"]?.returns?.annualized_log_volatility_pct;return `<tr><td><a class="table-link" href="statistics.html?asset=${id}"><div class="asset-name">${esc(name(id))}</div><div class="asset-sub">${esc(s.asset.symbol)}</div></a></td><td class="table-value">${fmt(latest(s).value)}<span class="unit-label">${esc(unit(s))}</span></td><td class="${tone(change)}">${pct(change)}<div class="asset-sub">${finite(change)?`${latest(s).return_gap_calendar_days} ngày lịch`:s.asset.kind==="signed_metric"?"Thống kê mức":""}</div></td><td class="${tone(s.momentum?.["3_months"]?.return_pct)}">${pct(s.momentum?.["3_months"]?.return_pct)}</td><td>${pct(vol,false)}</td><td class="table-date">${dayText(latest(s).date)}</td><td>${statusHtml(s)}</td></tr>`;}).join("");
   }
   function heatmap(id){
     const months=asset(id)?.historical_periods?.monthly || [],years=[...new Set(months.map(r=>r.period.slice(0,4)))].sort().reverse(),map=new Map(months.map(r=>[r.period,r]));
@@ -236,8 +237,12 @@
     }
     function renderDetail(){
       const id=$("detail-asset").value,s=asset(id);if(!good(s))return;
-      $("detail-heading").textContent=name(id);$("detail-meta").innerHTML=`${esc(s.asset.symbol)} · ${esc(unit(s))} · Giá gần nhất <strong>${fmt(s.latest.value)}</strong> ngày ${dayText(s.latest.date)} · ${statusHtml(s)}`;
+      $("detail-heading").textContent=name(id);$("detail-meta").innerHTML=`${esc(s.asset.symbol)} · ${esc(unit(s))} · Dòng nguồn cuối <strong>${fmt(latest(s).value)}</strong> ngày ${dayText(latest(s).date)} · ${statusHtml(s)}`;
       lineChart("detail-chart",[{name:name(id),color:id.startsWith("sjc") || id.startsWith("gold")?palette.gold:palette.blue,points:points(id)}],{range:ranges.detail,label:`Lịch sử ${name(id)}`});
+      const retained=s.retained_previous_observation?.observation;
+      if(retained)$("detail-meta").append(document.createTextNode(` · Giá lịch sử giữ lại ${fmt(retained.value)} ngày ${dayText(retained.date)}`));
+      const readiness=s.quality?.readiness?.daily_price;
+      if(readiness && !readiness.ready_for_use)$("detail-meta").append(document.createTextNode(" · Cần kiểm tra trước khi dùng cho hiện tại"));
       const t=s.technical,indicators=[["EMA20",fmt(t.ema?.["20"])],["EMA50",fmt(t.ema?.["50"])],["SMA200",fmt(t.sma?.["200"])],["RSI14 Wilder",fmt(t.rsi14_wilder,2)],["ATR14 Wilder",fmt(t.atr14_wilder)],["MACD 12/26",fmt(t.macd_12_26)],["Close thấp 52 tuần",fmt(t.close_52_week_low)],["Close cao 52 tuần",fmt(t.close_52_week_high)]];
       $("detail-indicators").innerHTML=indicators.map(([label,value])=>`<div class="indicator-row"><span>${label}</span><strong>${value}</strong></div>`).join("");
       const periods=[["1_week","1 tuần"],["1_month","1 tháng"],["3_months","3 tháng"],["6_months","6 tháng"],["1_year","1 năm"],["year_to_date","YTD"]];
@@ -307,12 +312,14 @@
     $("correlation-ranking").addEventListener("click",event=>{const button=event.target.closest("button[data-key]");if(button)choosePair(D.correlations.find(r=>r.calendar_days===windowSize && pairKey(r)===button.dataset.key));});resizeCallbacks.push(render);render();
   }
   function initMacro(){
+    const current = s => s.target_period ? {date:s.target_period,value:s.target_value} : s.coverage?.last_source_period ? {date:s.coverage.last_source_period,value:s.coverage.latest_source_period_value} : s.latest;
+
     const M=D.macro, entries=Object.entries(M?.indicators || {});
     if(!entries.length){$("macro-status").textContent="Chưa có dữ liệu vĩ mô. Kiểm tra kết quả workflow cập nhật dữ liệu.";return;}
     const groupNames={rates:"Lãi suất",inflation:"Lạm phát",liquidity:"Thanh khoản",growth:"Lao động & tăng trưởng",usd:"USD",risk:"Rủi ro tài chính",fx:"Tỷ giá Fed",derived:"Tự tính"};
     const frequencies={daily:"Ngày",weekly:"Tuần",monthly:"Tháng",quarterly:"Quý"};
     const labelUnit=u=>({percent:"%",percentage_points:"điểm %",billion_USD:"tỷ USD",million_USD:"triệu USD",thousand_persons:"nghìn người",USD_per_hour:"USD/giờ",billion_chained_2017_USD_SAAR:"tỷ USD thực 2017, SAAR"}[u] || u);
-    const macroAge=s=>s.latest?Math.max(0,Math.floor((stamp(todayVN())-stamp(s.latest.date))/86400000)):null;
+    const macroAge=s=>current(s)?Math.max(0,Math.floor((stamp(todayVN())-stamp(current(s).date))/86400000)):null;
     const problems=entries.filter(([,s])=>s.status!=="ok" || macroAge(s)>s.indicator.max_age_days).length;
     $("macro-status").textContent=`${M.published_count} chuỗi công bố · ${M.computed_count} chỉ báo tự tính · ${problems?`${problems} chuỗi cần kiểm tra`:"Đã có dữ liệu cho tất cả chuỗi"}. Lấy dữ liệu mỗi ngày; chỉ số tháng/quý cập nhật theo lịch công bố.`;
     $("macro-status").classList.toggle("warning",problems>0);
@@ -320,14 +327,15 @@
     const pick=id=>M.indicators[id];
     $("macro-cards").innerHTML=["us_10y_real_yield","us_cpi_yoy_pct","fed_funds","us_net_liquidity_proxy","synthetic_dxy","vix"].filter(id=>pick(id)).map(id=>{
       const s=pick(id),m=s.indicator;
-      return `<article class="metric-card"><div class="metric-card-top"><button class="text-link" type="button" data-macro="${esc(id)}">${esc(m.name)}</button><span class="asset-badge">${m.source_type==="computed"?"Tự tính":esc(m.code)}</span></div><div class="metric-value">${fmt(s.latest?.value)}<small>${esc(labelUnit(m.unit))}</small></div><div class="metric-bottom"><span>${s.status!=="ok"?"Thiếu kỳ mới":frequencies[m.frequency]}</span><span>${dayText(s.latest?.date)}</span></div>${sparkline(s.points || [],palette.blue)}</article>`;
+      return `<article class="metric-card"><div class="metric-card-top"><button class="text-link" type="button" data-macro="${esc(id)}">${esc(m.name)}</button><span class="asset-badge">${m.source_type==="computed"?"Tự tính":esc(m.code)}</span></div><div class="metric-value">${fmt(current(s)?.value)}<small>${esc(labelUnit(m.unit))}</small></div><div class="metric-bottom"><span>${s.status!=="ok"?"Thiếu kỳ mới":frequencies[m.frequency]}</span><span>${dayText(current(s)?.date)}</span></div>${sparkline(s.points || [],palette.blue)}</article>`;
     }).join("");
     $("macro-indicator").innerHTML=entries.map(([id,s])=>`<option value="${esc(id)}">${esc(s.indicator.name)}${s.status==="error"?" · lỗi nguồn":""}</option>`).join("");
     $("macro-indicator").value=pick("us_10y_real_yield")?"us_10y_real_yield":entries[0][0];
     $("macro-group").innerHTML+=[...new Set(entries.map(([,s])=>s.indicator.group))].map(g=>`<option value="${esc(g)}">${esc(groupNames[g] || g)}</option>`).join("");
     function renderChart(){
       const s=pick($("macro-indicator").value),m=s.indicator,p=s.points || [];
-      $("macro-meta").textContent=`${m.name} · ${labelUnit(m.unit)} · Tần suất ${frequencies[m.frequency]} · Kỳ gần nhất ${dayText(s.latest?.date)} · ${s.coverage?.observations || 0} quan sát`;
+      $("macro-meta").textContent=`${m.name} · ${labelUnit(m.unit)} · Tần suất ${frequencies[m.frequency]} · Kỳ nguồn/đích cuối ${dayText(current(s)?.date)} · ${s.coverage?.observations || 0} quan sát`;
+      if(current(s)?.value==null && s.latest?.value!=null)$("macro-meta").append(document.createTextNode(` · Kết quả lịch sử ${fmt(s.latest.value)} kỳ ${dayText(s.latest.date)}; kỳ đích đang thiếu`));
       const sets=[{name:m.name,color:palette.blue,points:p}];
       if($("macro-ma").checked)sets.push({name:"SMA 20 quan sát",color:palette.gold,dash:true,points:observationMean(p.filter(p=>finite(p[1])),20)});
       lineChart("macro-chart",sets,{range:ranges.macro,label:m.name});
@@ -341,7 +349,7 @@
       const filtered=entries.filter(([id,s])=>(g==="all" || s.indicator.group===g) && `${id} ${s.indicator.name} ${s.indicator.code || ""}`.toLocaleLowerCase("vi-VN").includes(q));
       $("macro-table").innerHTML=filtered.map(([id,s])=>{
         const m=s.indicator,v=s.calendar_windows?.[w] || {},bad=s.status!=="ok" || macroAge(s)>m.max_age_days;
-        return `<tr><td><button class="table-link" type="button" data-macro="${esc(id)}">${esc(m.name)}</button><small class="macro-unit">${esc(m.code || "Tự tính")} · ${esc(labelUnit(m.unit))} · ${frequencies[m.frequency]}</small></td><td>${dayText(s.latest?.date)}</td><td>${fmt(s.latest?.value)}</td><td>${v.count ?? "—"}</td><td>${fmt(v.mean)}</td><td>${fmt(v.min)}</td><td>${fmt(v.max)}</td><td>${fmt(v.sample_std)}</td><td>${fmt(v.current_zscore,2)}</td><td>${finite(v.current_percentile_le)?pct(v.current_percentile_le,false):"—"}</td><td><span class="mini-status ${bad?"warn":""}" title="${esc((s.issues || []).join(", "))}">${bad?"Kiểm tra":"Có dữ liệu"}</span></td></tr>`;
+        return `<tr><td><button class="table-link" type="button" data-macro="${esc(id)}">${esc(m.name)}</button><small class="macro-unit">${esc(m.code || "Tự tính")} · ${esc(labelUnit(m.unit))} · ${frequencies[m.frequency]}</small></td><td>${dayText(current(s)?.date)}</td><td>${fmt(current(s)?.value)}</td><td>${v.count ?? "—"}</td><td>${fmt(v.mean)}</td><td>${fmt(v.min)}</td><td>${fmt(v.max)}</td><td>${fmt(v.sample_std)}</td><td>${fmt(v.current_zscore,2)}</td><td>${finite(v.current_percentile_le)?pct(v.current_percentile_le,false):"—"}</td><td><span class="mini-status ${bad?"warn":""}" title="${esc((s.issues || []).join(", "))}">${bad?"Kiểm tra":"Có dữ liệu"}</span></td></tr>`;
       }).join("") || '<tr><td colspan="11">Không có chỉ số phù hợp.</td></tr>';
     }
     function selectIndicator(event){const button=event.target.closest("button[data-macro]");if(button){$("macro-indicator").value=button.dataset.macro;renderChart();$("macro-chart").scrollIntoView({behavior:"smooth",block:"center"});}}
