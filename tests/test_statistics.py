@@ -70,7 +70,9 @@ class DescriptiveTests(unittest.TestCase):
 class ReturnRiskTests(unittest.TestCase):
     def test_adjacent_returns_and_annualization_are_in_percent(self):
         data = rows([100, 110, 99])
-        risk = m.return_risk(data, 252, DEFAULTS, "price")
+        verified=dict(id='explicit_sessions',verification='verified',coverage_start='2025-01-01',coverage_end='2025-01-03',
+            sessions=[row['date'].isoformat() for row in data])
+        risk = m.return_risk(data, 252, dict(DEFAULTS,return_calendar=verified), "price")
         self.assertAlmostEqual(risk["simple_return_pct"]["mean"], 0)
         self.assertAlmostEqual(risk["simple_return_pct"]["sample_std"], math.sqrt(200))
         self.assertAlmostEqual(risk["annualized_simple_volatility_pct"], math.sqrt(200 * 252))

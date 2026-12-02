@@ -2,8 +2,9 @@ name: Update asset statistics
 
 on:
   schedule:
-    # 03:23 UTC = 10:23 Asia/Ho_Chi_Minh, after prices at 06:23 and macro at 08:43.
-    - cron: '23 3 * * *'
+    # Same source slots; wait for its matching completion receipt, then pin SHA.
+    - cron: '15 1 * * *'
+    - cron: '15 12 * * *'
   workflow_dispatch:
   push:
     paths:
@@ -48,7 +49,7 @@ jobs:
       (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') &&
       github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 60
     permissions:
       contents: write
     steps:
@@ -72,11 +73,16 @@ jobs:
               output.write(f"repository={config['upstream']['repository']}\n")
               output.write(f"ref={config['upstream']['ref']}\n")
           PY
+      - name: Wait for source completion and pin its commit
+        id: completed
+        env:
+          SOURCE_READ_TOKEN: ${{ secrets.FINANCIAL_DATA_READ_TOKEN || github.token }}
+        run: python -m asset_stats.upstream_wait
       - name: Check out the upstream price datasets
         uses: actions/checkout@v4
         with:
           repository: ${{ steps.source.outputs.repository }}
-          ref: ${{ steps.source.outputs.ref }}
+          ref: ${{ steps.completed.outputs.commit }}
           path: _source
           persist-credentials: false
           token: ${{ secrets.FINANCIAL_DATA_READ_TOKEN || github.token }}

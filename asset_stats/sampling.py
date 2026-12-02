@@ -19,8 +19,11 @@ def pair_sampling(previous, current, calendar=None):
     if gap <= 0:
         reason = 'non_increasing_observation_date'
     elif kind == 'calendar_days':
-        missing = gap - 1
-        reason = 'consecutive_calendar_days' if gap == 1 else 'missing_expected_calendar_days'
+        if calendar.get('coverage_start') and not (calendar['coverage_start']<=previous.isoformat()<current.isoformat()<=calendar['coverage_end']):
+            reason='outside_verified_calendar_coverage'
+        else:
+            missing = gap - 1
+            reason = 'consecutive_calendar_days' if gap == 1 else 'missing_expected_calendar_days'
     elif kind == 'explicit_sessions' and calendar.get('verification') == 'verified':
         start = date.fromisoformat(calendar['coverage_start'])
         end = date.fromisoformat(calendar['coverage_end'])
@@ -30,9 +33,6 @@ def pair_sampling(previous, current, calendar=None):
             reason = 'consecutive_verified_sessions' if missing == 0 else 'missing_expected_sessions'
         else:
             reason = 'outside_verified_calendar_coverage'
-    elif gap == 1:
-        missing = 0
-        reason = 'consecutive_calendar_dates; full_session_calendar_unverified'
     return dict(eligible_for_daily_annualization=missing == 0 and gap > 0,
                 reason=reason, gap_calendar_days=gap, missing_expected_sessions=missing,
                 calendar_id=kind, calendar_verification=calendar.get('verification','unverified'))

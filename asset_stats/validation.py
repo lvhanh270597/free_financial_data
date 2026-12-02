@@ -68,12 +68,13 @@ def macro_item(item):
 
 def validate_document(value,path):
     require(value.get('schema_version')==1,'Unsupported document schema')
+    require(value.get('schema_revision') in ('1.1','1.2','1.3'),'Unknown schema revision')
     iso_day(value['as_of_date'])
     utc_time(value['generated_at_utc'])
     # Minimal Linux tzdb installations may omit backward aliases. Keep the
     # published identity while validating the equivalent canonical IANA zone.
     ZoneInfo('Asia/Ho_Chi_Minh' if value['as_of_timezone']=='Asia/Saigon' else value['as_of_timezone'])
-    if value.get('schema_revision')!='1.2':return
+    if value.get('schema_revision') not in ('1.2','1.3'):return
     if path.startswith('assets/'):
         price_snapshot(value)
     elif path=='statistics.json':
@@ -88,6 +89,26 @@ def validate_document(value,path):
         for item in value['indicators'].values():macro_item(item)
     elif path=='source_manifest.json':
         require(value.get('manifest_kind')=='input_sources','Wrong input manifest role')
+    elif path.startswith('datasets/'):
+        require(path=='datasets/'+value['dataset']['id']+'.json','Dataset path/identity mismatch')
+        require(value['implementation_status'] in ('implemented','partial','source_unavailable','source_restricted'),'Invalid research implementation status')
+        seen=set()
+        for row in value['observations']:
+            require(row['period'] not in seen,'Duplicate research period');seen.add(row['period'])
+            if len(row['period'])==10:iso_day(row['period'])
+            else:utc_time(row['period'])
+            require(row.get('source_coordinate') is not None,'Research observation lacks coordinates')
+            require(len(row['provenance']['payload_sha256'])==64,'Research observation lacks original hash')
+            for number in row['fields'].values():
+                if type(number) in (float,int):numeric(number)
+        if value['implementation_status']=='source_restricted':require(not value['observations'],'Restricted source values leaked')
+    elif path=='catalog.json':
+        ids=[r['id'] for r in value['datasets']]
+        require(len(ids)==len(set(ids))==value['count'],'Catalog identity/count mismatch')
+    elif path=='calendars.json':
+        for calendar in value['calendars'].values():
+            if calendar.get('verification')=='verified':
+                require(calendar.get('source_url') and calendar.get('source_payload_sha256') and calendar.get('coverage_start'),'Calendar needs evidence and coverage')
     elif path.startswith('source_evidence/'):
         raw=value['original_utf8_text'].encode('utf-8')
         require(hashlib.sha256(raw).hexdigest()==value['source_payload_sha256'],'Original provider evidence hash mismatch')
@@ -104,7 +125,7 @@ def validate_document(value,path):
 
 def validate_cross_files(folder):
     stats=json.loads((folder/'statistics.json').read_text(encoding='utf-8'))
-    if stats.get('schema_revision')!='1.2':return
+    if stats.get('schema_revision') not in ('1.2','1.3'):return
     skill=json.loads((folder/'skill_inputs.json').read_text(encoding='utf-8'))
     with (folder/'latest.csv').open(encoding='utf-8',newline='') as stream:
         latest={row['asset_id']:row for row in csv.DictReader(stream)}

@@ -61,7 +61,7 @@ class SiteBuildTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             data, output = self.fixture(Path(temp))
             result = self.build(data, output)
-            self.assertEqual(result["pages"], 5)
+            self.assertEqual(result["pages"], 6)
             for page in ("index", "gold", "statistics", "correlations", "macro"):
                 text = (output / f"{page}.html").read_text(encoding="utf-8")
                 self.assertIn('<html lang="vi">', text)

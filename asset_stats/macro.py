@@ -100,7 +100,7 @@ def snapshot(meta, points, as_of, provenance, inherited_issues=()):
                 provenance=provenance, points=[[day.isoformat(), value] for day, value in points])
 
 
-def build_macro(reader, config, as_of):
+def build_macro(reader, config, as_of, research=None):
     catalog = reader.json(config["config"])
     require(catalog.get("version") == 1 and isinstance(catalog.get("series"), list), "Unsupported macro catalog")
     directory = config["directory"].rstrip("/")
@@ -157,6 +157,13 @@ def build_macro(reader, config, as_of):
                     output[pid]['tracked_time']=dict(first_seen_at=record[1],value_first_seen_at=record[2],
                         initial_import_at=tracked['initial_import_at'],tracking_started_at=tracked['tracking_started_at'],
                         revision_status='forward_tracking_available_since_tracking_started_at; historical_release_vintage_unknown')
+            if research and spec['code'] in ('VIXCLS','GVZCLS','OVXCLS'):
+                from .research import cboe_fallback
+                try:
+                    points,replacement=cboe_fallback(points,output[pid],research,spec,as_of)
+                    if replacement:output[pid]=replacement
+                except Exception as fallback_error:
+                    output[pid]['fallback_rejected']=dict(reason=str(fallback_error),retained_source='original verified FRED distribution')
             raw[pid] = points
         except Exception as exc:
             output[pid] = dict(indicator=spec, status="error", issues=[str(exc)])

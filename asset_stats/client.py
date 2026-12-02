@@ -44,6 +44,7 @@ class SnapshotSession:
         self.loader=loader or download
         self.cache_root=Path(cache_dir) if cache_dir else None
         self.now=now or datetime.now(timezone.utc)
+        self.fixed_now=now is not None
         self.documents={}
         self.audit=[]
         self.lock=threading.RLock()
@@ -53,6 +54,7 @@ class SnapshotSession:
         with self.lock:self._pin()
 
     def _pin(self):
+        if not self.fixed_now:self.now=datetime.now(timezone.utc)
         self.documents.clear()
         pointer=json.loads(self.loader(urljoin(self.base_url,'current.json')))
         require(BUILD_ID.fullmatch(pointer.get('build_id','')),'Invalid snapshot pointer')
@@ -78,9 +80,9 @@ class SnapshotSession:
         manifest=json.loads(raw)
         require(manifest.get('manifest_kind')=='output_artifacts','Input manifest cannot serve as output manifest')
         require(manifest.get('schema_version')==1 and manifest.get('build_id')==self.build_id,'Manifest identity mismatch')
-        require(manifest.get('schema_revision') in ('1.1','1.2'),'Unsupported manifest schema revision')
+        require(manifest.get('schema_revision') in ('1.1','1.2','1.3'),'Unsupported manifest schema revision')
         for key in IDENTITY_FIELDS:require(manifest.get(key)==self.pointer.get(key),'Pointer/manifest metadata mismatch: '+key)
-        if manifest.get('schema_revision')=='1.2':
+        if manifest.get('schema_revision') in ('1.2','1.3'):
             validate_document(self.pointer,'current.json')
             validate_document(manifest,'output_manifest.json')
         self.manifest=manifest
@@ -100,6 +102,7 @@ class SnapshotSession:
         obj.folder=folder
         obj.cache_root=folder.parent
         obj.now=now or datetime.now(timezone.utc)
+        obj.fixed_now=now is not None
         obj.documents={}
         obj.audit=[]
         obj.lock=threading.RLock()
@@ -138,9 +141,19 @@ class SnapshotSession:
     def price(self,asset_id,policy=None,purpose='daily_price'):
         item=self.get('skill_inputs.json')['assets'].get(asset_id)
         if item is None:raise ArtifactUnavailable('Asset absent: '+asset_id)
-        return item,evaluate(item,self.now,policy,purpose)
+        return item,evaluate(item,self.now if self.fixed_now else datetime.now(timezone.utc),policy,purpose)
 
     def macro(self,code,policy=None):
         item=self.get('macro_skill_inputs.json')['indicators'].get(code)
         if item is None:raise ArtifactUnavailable('Indicator absent: '+code)
-        return item,evaluate(item,self.now,policy,'macro_level',macro=True)
+        return item,evaluate(item,self.now if self.fixed_now else datetime.now(timezone.utc),policy,'macro_level',macro=True)
+
+    def research(self,dataset_id,field,policy=None):
+        from .research import assess_field
+        require(any(row['id']==dataset_id for row in self.get('research.json')['datasets']),'Unknown research dataset')
+        document=self.get('datasets/'+dataset_id+'.json')
+        calendars=self.get('calendars.json')['calendars'] if (policy or {}).get('required_completed_sessions') else None
+        decision=assess_field(document,field,self.now if self.fixed_now else datetime.now(timezone.utc),policy,calendars)
+        decision['build_id']=self.build_id
+        self.audit.append(dict(event='research_field',dataset_id=dataset_id,field=field,decision=decision))
+        return document,decision

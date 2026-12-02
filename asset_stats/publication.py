@@ -29,15 +29,18 @@ def new_build(root, config_path, as_of):
     digest = hashlib.sha256()
     for path in sorted((root / "asset_stats").glob("*.py")):
         digest.update(path.name.encode() + b"\0" + path.read_bytes().replace(b"\r\n", b"\n"))
-    return dict(schema_version=1, schema_revision="1.2", build_id=now.strftime("%Y%m%dT%H%M%SZ-") + uuid.uuid4().hex[:12],
+    return dict(schema_version=1, schema_revision="1.3", build_id=now.strftime("%Y%m%dT%H%M%SZ-") + uuid.uuid4().hex[:12],
                 generated_at_utc=now.isoformat(timespec="seconds"), as_of_date=as_of.isoformat(), as_of_timezone="Asia/Saigon",
                 producer=dict(**git_metadata(root), code_sha256=digest.hexdigest(),
-                              config_sha256=hashlib.sha256(config_path.read_bytes()).hexdigest(), formula_version="asset_stats/1.2"))
+                              config_sha256=hashlib.sha256(config_path.read_bytes()).hexdigest(), formula_version="asset_stats/1.3"))
 
 
 def safe_path(root, relative):
     require(isinstance(relative, str) and "\\" not in relative, "Unsafe manifest path")
+    require(not any(c in relative for c in ('%','?','#','\x00')),'Encoded/query/fragment artifact path is not permitted')
     part = PurePosixPath(relative)
+    require(str(part)==relative and ':' not in relative and not any(p.endswith((' ','.')) or p.split('.')[0].upper() in
+        {'CON','PRN','AUX','NUL',*[f'COM{i}' for i in range(1,10)],*[f'LPT{i}' for i in range(1,10)]} for p in part.parts),'Noncanonical/reserved artifact path')
     require(not part.is_absolute() and part.parts and not any(p in (".", "..") for p in part.parts), "Unsafe manifest path")
     result = root.joinpath(*part.parts)
     require(result.resolve().is_relative_to(root.resolve()) and not result.is_symlink(), "Artifact leaves its directory")
@@ -92,12 +95,13 @@ def verify_payload(payload, entry, expected_id, context=None):
     require(hashlib.sha256(payload).hexdigest() == entry["sha256"], f"SHA-256 mismatch: {entry['path']}")
     if entry["media_type"] == "application/json":
         document = json.loads(payload)
+        require(document.get('schema_revision') in ('1.1','1.2','1.3'),'Unsupported artifact schema revision')
         require(document.get("schema_version") == 1 and document.get("build_id") == expected_id,
                 f"Schema/build mismatch: {entry['path']}")
         for key in IDENTITY_FIELDS:
             if context:
                 require(document.get(key) == context[key], f"Build metadata mismatch ({key}): {entry['path']}")
-        if document.get('schema_revision')=='1.2':
+        if document.get('schema_revision') in ('1.2','1.3'):
             from .validation import validate_document
             validate_document(document,entry['path'])
     else:
@@ -123,7 +127,7 @@ def verify_snapshot(folder, expected_id=None):
         verify_payload(safe_path(folder, entry["path"]).read_bytes(), entry, build_id, manifest)
     require({"statistics.json", "skill_inputs.json", "chart_series.json", "source_manifest.json", "history/index.json"} <= seen,
             "Required endpoint missing from manifest")
-    if manifest.get('schema_revision')=='1.2':
+    if manifest.get('schema_revision') in ('1.2','1.3'):
         from .validation import validate_cross_files
         validate_cross_files(folder)
     return manifest

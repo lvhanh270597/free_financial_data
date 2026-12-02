@@ -199,11 +199,18 @@ def build(cfg, config_path, source_dir, output_dir, as_of):
 
 def _build(cfg, config_path, source_dir, output_dir, as_of, context):
     reader = Reader(source_dir)
+    research=None;research_error=None
+    if reader.path('research_data/catalog.json').exists():
+        from .research import load_research,unavailable_research
+        try:research=load_research(reader)
+        except Exception as exc:
+            research_error=str(exc);research=unavailable_research(reader,research_error)
     try:
         comparison=load_comparison(reader)
     except Exception as exc:
         comparison=dict(status='evidence_error',error=str(exc),checks=[])
     series, assets, errors = {}, {}, []
+    if research_error:errors.append('research: '+research_error)
     specs = build_specs(cfg, reader)
     for spec in specs:
         pid = spec["id"]
@@ -257,7 +264,7 @@ def _build(cfg, config_path, source_dir, output_dir, as_of, context):
     macro = None
     if cfg.get("macro_data", {}).get("enabled"):
         try:
-            macro = build_macro(reader, cfg["macro_data"], as_of)
+            macro = build_macro(reader, cfg["macro_data"], as_of, research=research)
             for indicator in macro['indicators'].values():
                 release=comparison.get('release_metadata',{}).get(indicator['indicator'].get('code'))
                 if release:indicator['release_evidence']=release
@@ -290,6 +297,9 @@ def _build(cfg, config_path, source_dir, output_dir, as_of, context):
     export_history(series, assets, output_dir, context)
     export_source_evidence(series, output_dir, context)
     operational=health(assets,macro,context)
+    if research is not None:
+        from .research import export_research
+        operational['research']=export_research(research,assets,macro,output_dir,context)
     operational['independent_comparison']=dict(status=comparison['status'],checked_at=comparison.get('checked_at'),path='source_comparison.json')
     atomic_text(output_dir/'health.json',json_text(operational))
     atomic_text(output_dir/'source_comparison.json',json_text(comparison))

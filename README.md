@@ -4,6 +4,8 @@ Tính thống kê từ CSV của repo [`lvhanh270597/financial_data`](https://gi
 
 ## Dashboard HTML và GitHub Pages
 
+Bản hợp đồng **1.3** bổ sung [danh mục dữ liệu](https://lvhanh270597.github.io/free_financial_data/coverage.html), catalog máy đọc, dữ liệu chuyên biệt và chính sách theo từng trường. Xem [báo cáo bàn giao tổng thể](docs/complete-build-report.md) và [reader mẫu](examples/read_research.py) để ghim snapshot, kiểm tra độ mới, nguồn và phát lại offline. Trường còn thiếu, có xung đột hoặc chưa được xác minh được ghi rõ trong `data/blocked_sources.json`.
+
 Mở dashboard tại **[lvhanh270597.github.io/free_financial_data](https://lvhanh270597.github.io/free_financial_data/)** sau khi triển khai Pages, hoặc mở trực tiếp [`site/index.html`](site/index.html) trên máy. Trang dùng HTML/CSS/JavaScript và dữ liệu đóng gói cùng repo; không cần server, CDN hay API khi xem local.
 
 | Trang | Nội dung |
@@ -99,7 +101,7 @@ py -3 -m unittest discover -s tests -v
 
 ## GitHub Actions
 
-Workflow [`Update asset statistics`](.github/workflows/update-statistics.yml) chạy theo lịch **10:23 giờ Việt Nam mỗi ngày** (`23 3 * * *` UTC), sau lịch lấy giá 06:23 của repo nguồn. GitHub có thể xếp lịch trễ.
+Workflow [`Update asset statistics`](.github/workflows/update-statistics.yml) chạy lúc **08:15 giờ Việt Nam**, với lượt thử lại nguồn công bố muộn lúc **19:15** (`15 1 * * *` và `15 12 * * *` UTC). Job chờ biên nhận hoàn tất cùng ngày/lượt từ repo nguồn rồi ghim đúng commit đó để tính toán. GitHub có thể xếp lịch trễ.
 
 1. Chạy kiểm thử và validate config.
 2. Đọc `upstream.repository`/`upstream.ref` từ `statistics_config.json`, checkout nguồn vào `_source/`.
@@ -125,7 +127,7 @@ Thiếu dữ liệu thì trả `null` và trạng thái cụ thể. Không thay 
 
 ## Dashboard vĩ mô và dữ liệu cho skill
 
-Xem [trang vĩ mô](https://lvhanh270597.github.io/free_financial_data/macro.html) và [tài liệu macro](docs/macro.md): 32 chuỗi gốc, 29 chỉ báo tự tính, rolling thống kê và JSON/CSV cho skill. Dữ liệu gốc lấy lúc 08:43, thống kê tính cùng workflow hằng ngày lúc 10:23 giờ Việt Nam; cron có thể trễ. Không cần thêm secret ngoài token đọc repo nguồn đã cấu hình.
+Xem [trang vĩ mô](https://lvhanh270597.github.io/free_financial_data/macro.html) và [tài liệu macro](docs/macro.md): 32 chuỗi gốc, 29 chỉ báo tự tính, rolling thống kê và JSON/CSV cho skill. Luồng hằng ngày bắt đầu thu thập lúc 08:15 và thử lại lúc 19:15 giờ Việt Nam; thống kê chờ đúng biên nhận nguồn. Không cần thêm secret ngoài token đọc repo nguồn đã cấu hình.
 
 ## Snapshot và hợp đồng dữ liệu 1.2
 

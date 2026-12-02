@@ -136,7 +136,21 @@ class Reader:
         return result
 
     def payload(self, relative):
-        payload = self.path(relative).read_bytes()
+        target=self.path(relative)
+        if not target.exists() and relative.endswith('.raw') and self.path(relative+'.parts.json').exists():
+            descriptor=self.json(relative+'.parts.json');digest=descriptor['sha256'];chunks=[]
+            require(descriptor.get('storage')=='concatenated_parts/1' and 0<descriptor['bytes']<=25_000_000 and 1<=len(descriptor['parts'])<=8,'Invalid original archive descriptor')
+            require(target.name==digest+'.raw' and re.fullmatch('[a-f0-9]{64}',digest),'Invalid original archive identity')
+            parent=relative.rsplit('/',1)[0]
+            for i,part in enumerate(descriptor['parts']):
+                require(part['path']==f'raw/{digest}.parts/{i:04}.bin','Unsafe original archive part path')
+                require(type(part['bytes']) is int and 0<part['bytes']<=4_000_000,'Invalid original archive part size')
+                chunk=self.payload(parent+'/'+digest+f'.parts/{i:04}.bin')
+                require(len(chunk)==part['bytes'] and hashlib.sha256(chunk).hexdigest()==part['sha256'],'Original archive part hash/size mismatch')
+                chunks.append(chunk)
+            payload=b''.join(chunks)
+            require(len(payload)==descriptor['bytes'] and hashlib.sha256(payload).hexdigest()==digest,'Original archive reconstruction mismatch')
+        else:payload=target.read_bytes()
         self.manifest[relative] = dict(path=relative, sha256=hashlib.sha256(payload).hexdigest(), bytes=len(payload))
         return payload
 

@@ -16,6 +16,7 @@ from .sources import load_config, require
 from .publication import copy_public_data, verify_current
 
 PAGES = {"index": "Tổng quan", "gold": "Vàng", "statistics": "Thống kê", "correlations": "Tương quan", "macro": "Vĩ mô"}
+PAGES['coverage']='Danh mục dữ liệu'
 
 
 def correlation_data(path):
@@ -80,6 +81,9 @@ def build_site(data_dir, output_dir, web_dir, config_path, pipeline_status_overr
         require(macro["schema_version"] == 1 and macro["as_of_date"] == stats["as_of_date"], "Macro and asset statistics have different as-of dates")
         require(macro.get("build_id") == stats.get("build_id"), "Macro and asset statistics belong to different builds")
         payload["macro"] = macro
+    if (data_dir/'research.json').exists():
+        payload['research']=json.loads((data_dir/'research.json').read_text(encoding='utf-8'))
+        payload['research_catalog']=json.loads((data_dir/'catalog.json').read_text(encoding='utf-8'))
     encoded = json.dumps(clean(payload), ensure_ascii=False, allow_nan=False, separators=(",", ":"))
     for value, escaped in (("<", "\\u003c"), (">", "\\u003e"), ("&", "\\u0026"), ("\u2028", "\\u2028"), ("\u2029", "\\u2029")):
         encoded = encoded.replace(value, escaped)
@@ -90,7 +94,7 @@ def build_site(data_dir, output_dir, web_dir, config_path, pipeline_status_overr
         for name, label in PAGES.items():
             active = " active" if name == page else ""
             aria = ' aria-current="page"' if name == page else ""
-            icon = dict(index="◫", gold="◇", statistics="▥", correlations="▦", macro="◉")[name]
+            icon = dict(index="◫", gold="◇", statistics="▥", correlations="▦", macro="◉",coverage="▤")[name]
             links.append(f'<a href="{name}.html" class="nav-link{active}"{aria}><span class="nav-icon" aria-hidden="true">'
                          f'{icon}</span>{html.escape(label)}</a>')
         nav = "\n".join(links)
