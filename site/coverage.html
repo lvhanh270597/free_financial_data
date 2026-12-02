@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#142033">
+  <meta name="description" content="Giá tài sản, thống kê lịch sử, phân tích vàng và ma trận tương quan từ dữ liệu tài chính công khai.">
+  <title>Danh mục dữ liệu · Financial Atlas</title>
+  <link rel="stylesheet" href="assets/styles.css">
+  <script src="assets/data.js" defer></script>
+  <script src="assets/app.js" defer></script>
+</head>
+<body data-page="coverage">
+  <a href="#main" class="skip-link">Đến nội dung chính</a>
+  <aside class="sidebar">
+    <a class="brand" href="index.html" aria-label="Financial Atlas, trang tổng quan">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>Financial Atlas<small>GÓC NHÌN TÀI SẢN</small></span>
+    </a>
+    <div class="nav-caption">KHÁM PHÁ DỮ LIỆU</div>
+    <nav class="main-nav" aria-label="Điều hướng chính"><a href="index.html" class="nav-link"><span class="nav-icon" aria-hidden="true">◫</span>Tổng quan</a>
+<a href="gold.html" class="nav-link"><span class="nav-icon" aria-hidden="true">◇</span>Vàng</a>
+<a href="statistics.html" class="nav-link"><span class="nav-icon" aria-hidden="true">▥</span>Thống kê</a>
+<a href="correlations.html" class="nav-link"><span class="nav-icon" aria-hidden="true">▦</span>Tương quan</a>
+<a href="macro.html" class="nav-link"><span class="nav-icon" aria-hidden="true">◉</span>Vĩ mô</a>
+<a href="coverage.html" class="nav-link active" aria-current="page"><span class="nav-icon" aria-hidden="true">▤</span>Danh mục dữ liệu</a></nav>
+    <div class="sidebar-bottom">
+      <div class="source-badge">D1 <span>Dữ liệu theo ngày</span></div>
+      <p>Quan sát thị trường.<br>Hiểu bối cảnh lịch sử.</p>
+      <a href="https://github.com/lvhanh270597/free_financial_data" target="_blank" rel="noopener noreferrer">Mã nguồn trên GitHub</a>
+    </div>
+  </aside>
+  <div class="workspace">
+    <header class="topbar">
+      <div class="breadcrumbs">Nghiên cứu thị trường <span aria-hidden="true">/</span> <strong>Danh mục dữ liệu</strong></div>
+      <div class="topbar-right"><span id="data-status" class="status-pill">Đang đọc dữ liệu</span><span class="asof-label">Ngày tính <strong id="asof-date">—</strong></span></div>
+    </header>
+    <main id="main" tabindex="-1"><section class="page-heading"><p class="eyebrow">DATA CATALOG</p><h1>Danh mục & độ phủ dữ liệu</h1><p>Tra cứu nguồn, kỳ dữ liệu và trạng thái của từng trường. Truy cập được tài liệu nguồn chưa đồng nghĩa có số liệu để tính toán.</p></section>
+<section class="panel"><div class="toolbar"><label>Tìm dataset hoặc trường <input id="coverage-search" type="search" placeholder="COT, Bitcoin, AISC, HPG…"></label><label>Nhóm <select id="coverage-group"><option value="">Tất cả</option></select></label><label>Trạng thái <select id="coverage-state"><option value="">Tất cả</option><option>implemented</option><option>partial</option><option>source_unavailable</option><option>source_restricted</option></select></label></div><p id="coverage-count" class="muted"></p><div id="coverage-list"></div></section>
+<section class="panel"><h2>Đọc cùng một snapshot</h2><p><a class="text-link" href="data/current.json">current.json</a> ghim manifest và hash. Reader xác minh từng file, sau đó xét chính sách của từng trường tại thời điểm sử dụng. Giá trị lịch sử, dự báo và số liệu mới nhất được giữ riêng.</p><p><a class="text-link" href="data/catalog.json">Catalog JSON</a> · <a class="text-link" href="data/blocked_sources.json">Nguồn và trường đang thiếu</a> · <a class="text-link" href="data/requirements_matrix.json">Ma trận yêu cầu</a> · <a class="text-link" href="data/calendars.json">Phạm vi lịch thị trường</a></p></section>
+</main>
+    <footer class="footer"><span>Financial Atlas · Dữ liệu có nguồn, thống kê có ngữ cảnh.</span><span id="source-summary"></span></footer>
+  </div>
+  <noscript><div class="noscript">Bật JavaScript để xem biểu đồ và bộ lọc. Bạn vẫn có thể tải <a href="data/latest.csv">bảng CSV</a>.</div></noscript>
+</body>
+</html>
