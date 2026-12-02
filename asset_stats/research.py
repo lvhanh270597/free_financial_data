@@ -209,8 +209,12 @@ def assess_field(document,field,now,policy=None,calendars=None):
     if kind not in policy.get('allowed_data_kinds',default_kinds):reasons.append('data_kind_requires_explicit_acceptance')
     if selected:
         field_period=selected.get('field_periods',{}).get(field) or selected['period']
-        if spec.get('data_kind')=='flow' and spec.get('frequency')=='daily' and field_period[:10]>=now.date().isoformat() and not policy.get('allow_preliminary'):
-            reasons.append('current_native_day_flow_completion_unverified')
+        if spec.get('data_kind')=='flow' and spec.get('frequency')=='daily' and not policy.get('allow_preliminary'):
+            fetched_at=selected.get('provenance',{}).get('last_successful_fetch_at') or document.get('source_fetch',{}).get('last_successful_fetch_at')
+            try:
+                native_fetch_day=instant(fetched_at).astimezone(ZoneInfo(spec.get('source_timezone','UTC'))).date()
+                if field_period[:10]>=native_fetch_day.isoformat():reasons.append('current_native_day_flow_completion_unverified')
+            except (ValueError,TypeError,AttributeError,KeyError):reasons.append('flow_period_completion_basis_unknown')
         fields=selected['fields']
         if field in ('total_assets','liabilities','equity') and selected.get('accounting_checks',{}).get('assets_equals_liabilities_plus_equity'):
             if fields['total_assets']!=fields['liabilities']+fields['equity']:reasons.append('accounting_identity_mismatch_after_normalization')
@@ -237,11 +241,12 @@ def assess_field(document,field,now,policy=None,calendars=None):
     effective=dict(max_observation_age_days=spec['max_observation_age_days'],max_fetch_age_days=spec['max_fetch_age_days'],
         allowed_data_kinds=default_kinds,allow_forecast=False,allow_preliminary=False,**{k:v for k,v in policy.items() if k not in ('max_observation_age_days','max_fetch_age_days','allowed_data_kinds','allow_forecast','allow_preliminary')})
     effective.update(policy)
-    policy_hash=hashlib.sha256(json.dumps(effective,sort_keys=True,separators=(',',':')).encode()).hexdigest()
+    policy_id='research_field/2'
+    policy_hash=hashlib.sha256(json.dumps(dict(id=policy_id,config=effective),sort_keys=True,separators=(',',':')).encode()).hexdigest()
     return dict(ready=not reasons,reasons=reasons,value=value if not reasons else None,raw_value=value,field=field,unit=unit,
         period=field_period,source_row_period=selected['period'] if selected else None,observation_age_days=age,source_fetch_age_days=fetch_age,
         expected_context_sessions=expected,source_publication_deadline='unknown unless explicitly supplied by source',
-        evaluated_at=now.isoformat(),policy_id='research_field/1',policy_sha256=policy_hash,policy=effective)
+        evaluated_at=now.isoformat(),policy_id=policy_id,policy_sha256=policy_hash,policy=effective)
 
 
 def export_research(bundle,assets,macro,output,context):

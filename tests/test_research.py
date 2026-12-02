@@ -27,6 +27,7 @@ class FieldPolicy(unittest.TestCase):
         doc=document();doc['dataset'].update(data_kind='flow',frequency='daily');doc['observations'][0]['period']='2026-12-02'
         self.assertIn('current_native_day_flow_completion_unverified',assess_field(doc,'price',NOW)['reasons'])
         self.assertTrue(assess_field(doc,'price',NOW,{'allow_preliminary':True})['ready'])
+        self.assertIn('current_native_day_flow_completion_unverified',assess_field(doc,'price',NOW+timedelta(days=1))['reasons'])
 
     def test_native_statement_precision_preserves_accounting_identity(self):
         fields=dict(total_assets=283449770464603.0,liabilities=133881417845277.0,equity=149568352619326.0)
