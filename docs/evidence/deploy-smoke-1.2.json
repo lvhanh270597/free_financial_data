@@ -1,0 +1,9 @@
+{
+  "status": "ok",
+  "build_id": "20261202T015837Z-efb9215ca276",
+  "endpoints_checked": 113,
+  "files": 55,
+  "base_url": "https://lvhanh270597.github.io/free_financial_data/data/",
+  "workflow_run_url": "https://github.com/lvhanh270597/free_financial_data/actions/runs/46791565786",
+  "evidence_origin": "pages-endpoint-verification/deploy_smoke.json GitHub Actions artifact"
+}

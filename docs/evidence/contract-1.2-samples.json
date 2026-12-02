@@ -1,0 +1,154 @@
+{
+  "build_id": "20261202T015837Z-efb9215ca276",
+  "schema_revision": "1.2",
+  "generated_at_utc": "2026-12-02T01:58:37+00:00",
+  "producer": {
+    "commit": "ce4d4644c5b32a657b09218dea399e24a04bc58b",
+    "working_tree_dirty": false,
+    "code_sha256": "27f5fefbee4101a33f8173d08b0f93cf9c56da55eaef5ab653e608292b049eb8",
+    "config_sha256": "76337c62252fef8d7e4eddc5b39f4be84dd5e9c2eab30b5658315c860f018fdc",
+    "formula_version": "asset_stats/1.2"
+  },
+  "upstream": {
+    "repository": "lvhanh270597/financial_data",
+    "ref": "main",
+    "commit": "ab1cc0bafa7a45265a36e11ee37837031873c58d",
+    "working_tree_dirty": false
+  },
+  "health_summary": {
+    "asset_errors": 0,
+    "asset_current_ready": 16,
+    "macro_errors": 0,
+    "macro_current_ready": 59
+  },
+  "bitcoin": {
+    "symbol": "BTC-USD",
+    "unit": "BTC",
+    "current_input_price": 59535.6601562,
+    "latest_source_observation": {
+      "date": "2026-11-30",
+      "value": 59535.6601562,
+      "provider_timestamp_unix": 1795996800,
+      "source_timestamp_utc": "2026-11-30T00:00:00+00:00",
+      "timestamp_kind": "provider_chart_timestamp; boundary_semantics_unverified",
+      "source_timezone": "UTC",
+      "is_closed": null,
+      "bar_start_utc": null,
+      "bar_end_utc": null,
+      "payload_sha256": "89d0a6782ab3e27a7b0806a3e28d7ab627d090a8f277eeac3c2876aecfc11108"
+    },
+    "readiness": {
+      "ready_for_use": true,
+      "approved_value": 59535.6601562,
+      "evaluated_at": "2026-12-02",
+      "policy_sha256": "db27b5e307ebe59860cd2c53a1923f2e69e0f1d8fe49848cc1fd0479371222be",
+      "policy_id": "daily_context/1",
+      "purpose": "daily_price",
+      "scope": "latest_source_observation",
+      "observation_date": "2026-11-30",
+      "refusals": [],
+      "policy": {
+        "id": "daily_context/1",
+        "max_source_age_days": 3,
+        "allow_daily_community": false
+      },
+      "warning": "This policy is daily-context readiness, not verified intraday execution or point-in-time availability"
+    }
+  },
+  "wti": {
+    "symbol": "CL=F",
+    "unit": "barrel",
+    "current_input_price": 82.4000015259,
+    "latest_source_observation": {
+      "date": "2026-11-30",
+      "value": 82.4000015259,
+      "provider_timestamp_unix": 1796014800,
+      "source_timestamp_utc": "2026-11-30T05:00:00+00:00",
+      "timestamp_kind": "provider_chart_timestamp; boundary_semantics_unverified",
+      "source_timezone": "America/New_York",
+      "is_closed": null,
+      "bar_start_utc": null,
+      "bar_end_utc": null,
+      "payload_sha256": "310ec3ccb37f2b0ca62477e871c7d99fd3af78b17e22c7f1b9133ad73e98c9ca"
+    }
+  },
+  "cpi_yoy": {
+    "target_period": "2026-10-01",
+    "target_value": null,
+    "last_computable": {
+      "date": "2026-09-01",
+      "value": 3.71725084427
+    },
+    "missing_dependencies": [
+      {
+        "series": "CPIAUCSL",
+        "series_id": "us_cpi",
+        "period": "2025-10-01",
+        "role": "year_ago_denominator",
+        "reason": "missing_observation",
+        "missing_reason": "publisher_data_unavailable_shutdown_2025",
+        "explanation_source_url": "https://www.bls.gov/cpi/additional-resources/2025-federal-government-shutdown-impact-cpi-faq.htm"
+      }
+    ],
+    "readiness": {
+      "ready_for_use": false,
+      "approved_value": null,
+      "evaluated_at": "2026-12-02",
+      "policy_sha256": "db27b5e307ebe59860cd2c53a1923f2e69e0f1d8fe49848cc1fd0479371222be",
+      "policy_id": "daily_context/1",
+      "purpose": "macro_level",
+      "scope": "current_target_period",
+      "observation_date": "2026-10-01",
+      "refusals": [
+        {
+          "code": "latest_input_unavailable",
+          "field": "value",
+          "reason": "Latest target/source period is missing, excluded or not accepted"
+        }
+      ],
+      "policy": {
+        "id": "daily_context/1",
+        "max_source_age_days": 3,
+        "allow_daily_community": false
+      },
+      "warning": "This policy is daily-context readiness, not verified intraday execution or point-in-time availability"
+    }
+  },
+  "pce_time": {
+    "observation_period": "2026-10-01",
+    "observation_frequency": "monthly",
+    "observation_period_convention": "period_start",
+    "released_at": "2026-11-25T08:30:00-05:00",
+    "first_seen_at": null,
+    "vintage_at": null,
+    "revision_status": "forward_tracking_available_since_tracking_started_at; historical_release_vintage_unknown",
+    "last_successful_fetch_at": "2026-12-02T01:26:41+00:00",
+    "value_first_seen_at": null,
+    "initial_import_at": "2026-12-02T01:01:41+00:00",
+    "tracking_started_at": "2026-12-02T01:01:41+00:00",
+    "release_time_basis": "publisher_stated_period_release_header; not first HTTP availability or publication of later revisions",
+    "release_source_url": "https://www.bea.gov/news/2026/personal-income-and-outlays-october-2026"
+  },
+  "pce_schedule": {
+    "observation_frequency": "monthly",
+    "provider_publication_frequency": null,
+    "provider_publication_frequency_basis": null,
+    "pipeline_schedule_timezone": "Asia/Saigon",
+    "typical_publication_lag_days": null,
+    "session_calendar": null,
+    "holiday_calendar": null,
+    "release_timezone": "America/New_York",
+    "next_expected_update_at": "2026-12-23T08:30:00-05:00",
+    "next_expected_update_source_url": "https://www.bea.gov/news/2026/personal-income-and-outlays-october-2026",
+    "publication_schedule_status": "publisher_stated_next_event; actual_future_release_unconfirmed",
+    "overdue": null,
+    "overdue_reason": "No verified release/session calendar; use independent age guards",
+    "next_event_status": "scheduled_not_confirmed_released"
+  },
+  "comparison": {
+    "status": "matched_samples",
+    "checks": 14,
+    "checked_at": "2026-12-02T01:36:01+00:00"
+  },
+  "scope": "Actual frozen build samples, not regression fixtures; daily policy readiness is evaluated at build time and must be re-evaluated by the consumer"
+}

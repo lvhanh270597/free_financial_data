@@ -134,3 +134,5 @@ Xem [trang vĩ mô](https://lvhanh270597.github.io/free_financial_data/macro.htm
 Xem [hợp đồng 1.2 và hướng dẫn chuyển consumer](docs/data-contract-1.2.md), [script đọc snapshot](examples/read_snapshot.py), [chỉ mục lịch sử](https://lvhanh270597.github.io/free_financial_data/data/history/index.json). Chất lượng có scope/kỳ rõ ràng, readiness theo policy, số mẫu và trạng thái warm-up. Giá đầu vào hiện tại là null nếu không đáp ứng policy; giá lịch sử/raw vẫn giữ đúng ngày. Giữ ít nhất ba build và mọi build chưa quá 24 giờ. Thời điểm hoặc lịch phiên/công bố chưa có chứng cứ giữ null.
 
 [Kết quả bàn giao và kiểm chứng đợt 1](docs/build-handoff-report.md) ghi các workflow đã chạy, ví dụ JSON thực tế và phạm vi còn thiếu.
+
+[Báo cáo build 1.2](docs/next-build-report.md) đối chiếu từng yêu cầu R1–R10, kết quả kiểm thử, snapshot và các phần còn thiếu chứng cứ hoặc cần triển khai ở Frameworks.
