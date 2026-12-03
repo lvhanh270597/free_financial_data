@@ -43,3 +43,7 @@ py -3 -m asset_stats.smoke --data-dir site/data
 ```
 
 Workflow Pages hiện có tiếp tục kiểm thử, tạo site và triển khai khi push thay đổi mã/giao diện; lịch cập nhật dữ liệu không thay đổi. Bằng chứng dung lượng, kiểm thử giao diện và xác minh sau triển khai nằm trong `docs/evidence/dashboard-markets*.json`.
+
+Đã triển khai commit `5a1b2936bcba4d533323b07624bacaf3e557e232` qua [run Pages thành công](https://github.com/lvhanh270597/free_financial_data/actions/runs/47148344796). 144 kiểm thử qua trên GitHub; 435 endpoint khớp snapshot gồm 216 artifact. Trình duyệt kiểm tra 62 lượt trang trên HTTPS, gồm 12 HTML ở 320/390/1440 px và 17 tài sản; không gặp lỗi console hoặc tràn ngang. Xem [bằng chứng triển khai](evidence/dashboard-markets-deployment.json).
+
+Payload dữ liệu riêng của trang chủ là **24.436 byte**, thay cho bundle chung **11.052.761 byte** trước đây; CSS và các module hiển thị tải riêng. Lịch sử mỗi tài sản chỉ xuất một lần để các trang dùng chung. Gói Pages sau build trên Linux là **252.589.012 byte** (khoảng 253 MB), vẫn dùng snapshot gzip và giữ nguyên toàn bộ alias dữ liệu. Đây là thay đổi giao diện và cách tải dữ liệu khi xem web; API cho skill giữ nguyên.
