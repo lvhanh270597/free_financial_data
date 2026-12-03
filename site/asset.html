@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#142033">
+  <meta name="description" content="Giá tài sản, thống kê lịch sử, phân tích vàng và ma trận tương quan từ dữ liệu tài chính công khai.">
+  <title>Tài sản · Financial Atlas</title>
+  <link rel="stylesheet" href="assets/styles.css?v=ed76b1516601a178">
+  <script src="assets/routes.js?v=8447a98a9470ce8b" defer></script>
+  <script src="assets/loader.js?v=ed76b1516601a178" defer></script>
+</head>
+<body data-page="asset">
+  <a href="#main" class="skip-link">Đến nội dung chính</a>
+  <aside class="sidebar">
+    <a class="brand" href="index.html" aria-label="Financial Atlas, trang tổng quan">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>Financial Atlas<small>GÓC NHÌN TÀI SẢN</small></span>
+    </a>
+    <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">Menu <span aria-hidden="true">☰</span></button>
+    <nav id="primary-nav" class="main-nav" aria-label="Điều hướng chính"><section class="nav-group">
+<a href="index.html" data-route="index" class="nav-link"><span class="nav-icon" aria-hidden="true">◫</span>Tổng quan</a>
+</section>
+<section class="nav-group"><h2 class="nav-group-title">Thị trường</h2>
+<a href="gold.html" data-route="gold" class="nav-link"><span class="nav-icon" aria-hidden="true">◇</span>Vàng</a>
+<a href="crypto.html" data-route="crypto" class="nav-link"><span class="nav-icon" aria-hidden="true">₿</span>Crypto</a>
+<a href="vietnam.html" data-route="vietnam" class="nav-link"><span class="nav-icon" aria-hidden="true">▤</span>Chứng khoán VN</a>
+<a href="commodities.html" data-route="commodities" class="nav-link"><span class="nav-icon" aria-hidden="true">◒</span>Hàng hóa &amp; năng lượng</a>
+</section>
+<section class="nav-group"><h2 class="nav-group-title">Phân tích</h2>
+<a href="macro.html" data-route="macro" class="nav-link"><span class="nav-icon" aria-hidden="true">◉</span>Vĩ mô</a>
+<a href="statistics.html" data-route="statistics" class="nav-link"><span class="nav-icon" aria-hidden="true">▥</span>Thống kê &amp; so sánh</a>
+<a href="correlations.html" data-route="correlations" class="nav-link"><span class="nav-icon" aria-hidden="true">▦</span>Tương quan</a>
+</section>
+<section class="nav-group"><h2 class="nav-group-title">Dữ liệu</h2>
+<a href="coverage.html" data-route="coverage" class="nav-link"><span class="nav-icon" aria-hidden="true">▤</span>Nguồn &amp; độ phủ</a>
+<a href="updates.html" data-route="updates" class="nav-link"><span class="nav-icon" aria-hidden="true">◷</span>Trạng thái cập nhật</a>
+<a href="downloads.html" data-route="downloads" class="nav-link"><span class="nav-icon" aria-hidden="true">↓</span>Tải dữ liệu / API</a>
+</section></nav>
+    <div class="sidebar-bottom">
+      <div class="source-badge">D1 <span>Dữ liệu theo ngày</span></div>
+      <p>Quan sát thị trường.<br>Hiểu bối cảnh lịch sử.</p>
+      <a href="https://github.com/lvhanh270597/free_financial_data" target="_blank" rel="noopener noreferrer">Mã nguồn trên GitHub</a>
+    </div>
+  </aside>
+  <div class="workspace">
+    <header class="topbar">
+      <div class="breadcrumbs">Nghiên cứu thị trường <span aria-hidden="true">/</span> <strong>Tài sản</strong></div>
+      <div class="topbar-right"><span id="data-status" class="status-pill">Đang đọc dữ liệu</span><span class="asof-label">Ngày tính <strong id="asof-date">—</strong></span></div>
+    </header>
+    <main id="main" tabindex="-1"><div id="load-status" class="load-status" role="status">Đang tải dữ liệu cho trang…</div><section class="page-heading"><div><div class="eyebrow"><a id="asset-parent" href="index.html">THỊ TRƯỜNG</a></div><h1 id="asset-title"></h1><p id="asset-description"></p></div><label>Đổi tài sản <select id="asset-selector"></select></label></section>
+<section id="asset-quote" class="asset-quote" aria-label="Giá và kỳ quan sát"></section>
+<div class="tab-list" role="tablist" aria-label="Góc phân tích tài sản"><button id="tab-price" role="tab" aria-controls="panel-price" aria-selected="true">Giá &amp; thống kê</button><button id="tab-drivers" role="tab" aria-controls="panel-drivers" aria-selected="false" tabindex="-1">Chuyên sâu</button><button id="tab-risk" role="tab" aria-controls="panel-risk" aria-selected="false" tabindex="-1">Rủi ro</button><button id="tab-source" role="tab" aria-controls="panel-source" aria-selected="false" tabindex="-1">Nguồn &amp; chất lượng</button></div>
+<section id="panel-price" role="tabpanel" aria-labelledby="tab-price"><section class="panel"><div class="panel-heading"><h2>Diễn biến giá</h2><div class="range-control" data-for="asset-price"></div></div><div id="asset-chart" class="chart"></div><p id="asset-chart-note" class="chart-note"></p></section><section class="panel"><div class="panel-heading"><h2>Thống kê giá theo ngày lịch</h2></div><div class="table-scroll"><table class="data-table"><thead><tr><th>Cửa sổ</th><th>N</th><th>Mean</th><th>Min</th><th>Max</th><th>Std mẫu</th><th>Lịch sử</th></tr></thead><tbody id="asset-statistics"></tbody></table></div><p id="asset-statistics-note" class="panel-footnote"></p></section></section>
+<section id="panel-drivers" role="tabpanel" aria-labelledby="tab-drivers" hidden><div id="asset-drivers" class="driver-grid"></div><p id="asset-drivers-note" class="panel-footnote"></p></section>
+<section id="panel-risk" role="tabpanel" aria-labelledby="tab-risk" hidden><section class="panel"><div class="panel-heading"><h2>Mô tả rủi ro lịch sử</h2></div><div id="asset-risk" class="distribution-grid"></div><p id="asset-risk-note" class="panel-footnote"></p></section></section>
+<section id="panel-source" role="tabpanel" aria-labelledby="tab-source" hidden><section class="panel"><div class="panel-heading"><h2>Ngày quan sát &amp; nguồn</h2></div><div id="asset-source" class="source-content"></div></section></section>
+</main>
+    <footer class="footer"><span>Financial Atlas · Dữ liệu có nguồn, thống kê có ngữ cảnh.</span><span id="source-summary"></span></footer>
+  </div>
+  <noscript><div class="noscript">Bật JavaScript để xem biểu đồ và bộ lọc. Bạn vẫn có thể tải <a href="data/latest.csv">bảng CSV</a>.</div></noscript>
+</body>
+</html>

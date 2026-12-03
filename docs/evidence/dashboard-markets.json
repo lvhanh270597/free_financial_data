@@ -1,0 +1,835 @@
+{
+  "scope": "market dashboard UI; canonical numerical snapshot unchanged",
+  "build": {
+    "pages": 12,
+    "assets": 16,
+    "status": "ok",
+    "as_of_date": "2026-12-03",
+    "package_bytes": 252589012,
+    "package_budget_bytes": 900000000,
+    "payload_bytes": {
+      "series-gold_world": 111256,
+      "series-usdvnd": 105059,
+      "series-sjc_buy": 183622,
+      "series-sjc_sell": 183637,
+      "series-sjc_mid": 183628,
+      "series-sjc_premium_mid_pct": 175768,
+      "series-copper": 123299,
+      "series-silver": 123595,
+      "series-bitcoin": 127954,
+      "series-ethereum": 95906,
+      "series-natural_gas": 123099,
+      "series-wti": 122302,
+      "series-brent": 121739,
+      "series-gold_silver_ratio": 124116,
+      "series-brent_wti_spread": 121493,
+      "series-eth_btc_ratio": 102554,
+      "series-hpg": 23257,
+      "index": 24436,
+      "gold": 812632,
+      "crypto": 45380,
+      "vietnam": 14566,
+      "commodities": 76940,
+      "statistics": 2091673,
+      "correlations": 110758,
+      "macro": 3372097,
+      "coverage": 2810242,
+      "updates": 8214,
+      "downloads": 5511,
+      "asset-gold_world": 18378,
+      "asset-usdvnd": 15525,
+      "asset-sjc_buy": 18375,
+      "asset-sjc_sell": 18388,
+      "asset-sjc_mid": 18408,
+      "asset-sjc_premium_mid_pct": 18707,
+      "asset-copper": 17730,
+      "asset-silver": 17704,
+      "asset-bitcoin": 18627,
+      "asset-ethereum": 15915,
+      "asset-natural_gas": 17747,
+      "asset-wti": 17678,
+      "asset-brent": 17818,
+      "asset-gold_silver_ratio": 18509,
+      "asset-brent_wti_spread": 17931,
+      "asset-eth_btc_ratio": 19463,
+      "asset-hpg": 10189
+    },
+    "snapshot_build_id": "20261203T032138Z-03cbd66a93df",
+    "baseline_commit": "c128701eddd7f9ac2ce71629383b359c438ada0b",
+    "old_all_page_payload_bytes": 11052761,
+    "canonical_data_diff": [],
+    "total_payload_bytes": 11821825,
+    "manifested_artifacts": 216
+  },
+  "tests": {
+    "total": 144,
+    "status": "passed"
+  },
+  "browser": {
+    "status": "passed",
+    "mode": "local file://",
+    "checks": [
+      {
+        "page": "index.html",
+        "width": 1440,
+        "ready": "true",
+        "overflow": false,
+        "payloads": [
+          "payloads/index.js?v=103ef69c6ce5e590"
+        ]
+      },
+      {
+        "page": "gold.html",
+        "width": 1440,
+        "ready": "true",
+        "overflow": false,
+        "payloads": [
+          "payloads/gold.js?v=2009269c086ea6d9",
+          "payloads/series-gold_world.js?v=0ecdcd1f166b3cb2",
+          "payloads/series-sjc_mid.js?v=7a517ae3dd26bad4",
+          "payloads/series-sjc_buy.js?v=8880e7d24bb07375",
+          "payloads/series-sjc_sell.js?v=c5226864d1aba742",
+          "payloads/series-sjc_premium_mid_pct.js?v=b0095a65281623ba",
+          "payloads/series-gold_silver_ratio.js?v=fb7169628a034d89"
+        ]
+      },
+      {
+        "page": "crypto.html",
+        "width": 1440,
+        "ready": "true",
+        "overflow": false,
+        "payloads": [
+          "payloads/crypto.js?v=64d1dce41dc7760c",
+          "payloads/series-bitcoin.js?v=695470f514ac821c",
+          "payloads/series-ethereum.js?v=d5d91befbf8c2365",
+          "payloads/series-eth_btc_ratio.js?v=75ad1abeee8837ed"
+        ]
+      },
+      {
+        "page": "vietnam.html",
+        "width": 1440,
+        "ready": "true",
+        "overflow": false,
+        "payloads": [
+          "payloads/vietnam.js?v=6b152bb75796e896",
+          "payloads/series-hpg.js?v=f2bc94f6fa5e5db7"
+        ]
+      },
+      {
+        "page": "commodities.html",
+        "width": 1440,
+        "ready": "true",
+        "overflow": false,
+        "payloads": [
+          "payloads/commodities.js?v=fc4602ec5d020daf",
+          "payloads/series-silver.js?v=c5b6ce4ae5c62ecd",
+          "payloads/series-copper.js?v=b27c66577757214c",
+          "payloads/series-wti.js?v=a01e3b2603170932",
+          "payloads/series-brent.js?v=8f5acd7d5deeefba",
+          "payloads/series-natural_gas.js?v=accca06654eab79e",
+          "payloads/series-brent_wti_spread.js?v=723476b2f7df96e4"
+        ]
+      },
+      {
+        "page": "statistics.html",
+        "width": 1440,
+        "ready": "true",
+        "overflow": false,
+        "payloads": [
+          "payloads/statistics.js?v=5350b0a8f8317f70",
+          "payloads/series-gold_world.js?v=0ecdcd1f166b3cb2",
+          "payloads/series-usdvnd.js?v=f992045f101d5ec2",
+          "payloads/series-sjc_buy.js?v=8880e7d24bb07375",
+          "payloads/series-sjc_sell.js?v=c5226864d1aba742",
+          "payloads/series-sjc_mid.js?v=7a517ae3dd26bad4",
+          "payloads/series-sjc_premium_mid_pct.js?v=b0095a65281623ba",
+          "payloads/series-copper.js?v=b27c66577757214c",
+          "payloads/series-silver.js?v=c5b6ce4ae5c62ecd",
+          "payloads/series-bitcoin.js?v=695470f514ac821c",
+          "payloads/series-ethereum.js?v=d5d91befbf8c2365",
+          "payloads/series-natural_gas.js?v=accca06654eab79e",
+          "payloads/series-wti.js?v=a01e3b2603170932",
+          "payloads/series-brent.js?v=8f5acd7d5deeefba",
+          "payloads/series-gold_silver_ratio.js?v=fb7169628a034d89",
+          "payloads/series-brent_wti_spread.js?v=723476b2f7df96e4",
+          "payloads/series-eth_btc_ratio.js?v=75ad1abeee8837ed"
+        ]
+      },
+      {
+        "page": "correlations.html",
+        "width": 1440,
+        "ready": "true",
+        "overflow": false,
+        "payloads": [
+          "payloads/correlations.js?v=0e27a65315948888",
+          "payloads/series-bitcoin.js?v=695470f514ac821c",
+          "payloads/series-brent.js?v=8f5acd7d5deeefba",
+          "payloads/series-copper.js?v=b27c66577757214c",
+          "payloads/series-ethereum.js?v=d5d91befbf8c2365",
+          "payloads/series-gold_world.js?v=0ecdcd1f166b3cb2",
+          "payloads/series-natural_gas.js?v=accca06654eab79e",
+          "payloads/series-silver.js?v=c5b6ce4ae5c62ecd",
+          "payloads/series-sjc_buy.js?v=8880e7d24bb07375",
+          "payloads/series-sjc_mid.js?v=7a517ae3dd26bad4",
+          "payloads/series-sjc_sell.js?v=c5226864d1aba742",
+          "payloads/series-usdvnd.js?v=f992045f101d5ec2",
+          "payloads/series-wti.js?v=a01e3b2603170932"
+        ]
+      },
+      {
+        "page": "macro.html",
+        "width": 1440,
+        "ready": "true",
+        "overflow": false,
+        "payloads": [
+          "payloads/macro.js?v=7e9b5985aab60c50"
+        ]
+      },
+      {
+        "page": "coverage.html",
+        "width": 1440,
+        "ready": "true",
+        "overflow": false,
+        "payloads": [
+          "payloads/coverage.js?v=4ac07e325bbdd431"
+        ]
+      },
+      {
+        "page": "updates.html",
+        "width": 1440,
+        "ready": "true",
+        "overflow": false,
+        "payloads": [
+          "payloads/updates.js?v=171ec81dd21e0b8a"
+        ]
+      },
+      {
+        "page": "downloads.html",
+        "width": 1440,
+        "ready": "true",
+        "overflow": false,
+        "payloads": [
+          "payloads/downloads.js?v=2ee0aa80870642db"
+        ]
+      },
+      {
+        "page": "asset.html?asset=bitcoin",
+        "width": 1440,
+        "ready": "true",
+        "overflow": false,
+        "payloads": [
+          "payloads/asset-bitcoin.js?v=31c3999ffb3414f7",
+          "payloads/series-bitcoin.js?v=695470f514ac821c"
+        ]
+      },
+      {
+        "page": "index.html",
+        "width": 390,
+        "ready": "true",
+        "overflow": false,
+        "payloads": [
+          "payloads/index.js?v=103ef69c6ce5e590"
+        ]
+      },
+      {
+        "page": "gold.html",
+        "width": 390,
+        "ready": "true",
+        "overflow": false,
+        "payloads": [
+          "payloads/gold.js?v=2009269c086ea6d9",
+          "payloads/series-gold_world.js?v=0ecdcd1f166b3cb2",
+          "payloads/series-sjc_mid.js?v=7a517ae3dd26bad4",
+          "payloads/series-sjc_buy.js?v=8880e7d24bb07375",
+          "payloads/series-sjc_sell.js?v=c5226864d1aba742",
+          "payloads/series-sjc_premium_mid_pct.js?v=b0095a65281623ba",
+          "payloads/series-gold_silver_ratio.js?v=fb7169628a034d89"
+        ]
+      },
+      {
+        "page": "crypto.html",
+        "width": 390,
+        "ready": "true",
+        "overflow": false,
+        "payloads": [
+          "payloads/crypto.js?v=64d1dce41dc7760c",
+          "payloads/series-bitcoin.js?v=695470f514ac821c",
+          "payloads/series-ethereum.js?v=d5d91befbf8c2365",
+          "payloads/series-eth_btc_ratio.js?v=75ad1abeee8837ed"
+        ]
+      },
+      {
+        "page": "vietnam.html",
+        "width": 390,
+        "ready": "true",
+        "overflow": false,
+        "payloads": [
+          "payloads/vietnam.js?v=6b152bb75796e896",
+          "payloads/series-hpg.js?v=f2bc94f6fa5e5db7"
+        ]
+      },
+      {
+        "page": "commodities.html",
+        "width": 390,
+        "ready": "true",
+        "overflow": false,
+        "payloads": [
+          "payloads/commodities.js?v=fc4602ec5d020daf",
+          "payloads/series-silver.js?v=c5b6ce4ae5c62ecd",
+          "payloads/series-copper.js?v=b27c66577757214c",
+          "payloads/series-wti.js?v=a01e3b2603170932",
+          "payloads/series-brent.js?v=8f5acd7d5deeefba",
+          "payloads/series-natural_gas.js?v=accca06654eab79e",
+          "payloads/series-brent_wti_spread.js?v=723476b2f7df96e4"
+        ]
+      },
+      {
+        "page": "statistics.html",
+        "width": 390,
+        "ready": "true",
+        "overflow": false,
+        "payloads": [
+          "payloads/statistics.js?v=5350b0a8f8317f70",
+          "payloads/series-gold_world.js?v=0ecdcd1f166b3cb2",
+          "payloads/series-usdvnd.js?v=f992045f101d5ec2",
+          "payloads/series-sjc_buy.js?v=8880e7d24bb07375",
+          "payloads/series-sjc_sell.js?v=c5226864d1aba742",
+          "payloads/series-sjc_mid.js?v=7a517ae3dd26bad4",
+          "payloads/series-sjc_premium_mid_pct.js?v=b0095a65281623ba",
+          "payloads/series-copper.js?v=b27c66577757214c",
+          "payloads/series-silver.js?v=c5b6ce4ae5c62ecd",
+          "payloads/series-bitcoin.js?v=695470f514ac821c",
+          "payloads/series-ethereum.js?v=d5d91befbf8c2365",
+          "payloads/series-natural_gas.js?v=accca06654eab79e",
+          "payloads/series-wti.js?v=a01e3b2603170932",
+          "payloads/series-brent.js?v=8f5acd7d5deeefba",
+          "payloads/series-gold_silver_ratio.js?v=fb7169628a034d89",
+          "payloads/series-brent_wti_spread.js?v=723476b2f7df96e4",
+          "payloads/series-eth_btc_ratio.js?v=75ad1abeee8837ed"
+        ]
+      },
+      {
+        "page": "correlations.html",
+        "width": 390,
+        "ready": "true",
+        "overflow": false,
+        "payloads": [
+          "payloads/correlations.js?v=0e27a65315948888",
+          "payloads/series-bitcoin.js?v=695470f514ac821c",
+          "payloads/series-brent.js?v=8f5acd7d5deeefba",
+          "payloads/series-copper.js?v=b27c66577757214c",
+          "payloads/series-ethereum.js?v=d5d91befbf8c2365",
+          "payloads/series-gold_world.js?v=0ecdcd1f166b3cb2",
+          "payloads/series-natural_gas.js?v=accca06654eab79e",
+          "payloads/series-silver.js?v=c5b6ce4ae5c62ecd",
+          "payloads/series-sjc_buy.js?v=8880e7d24bb07375",
+          "payloads/series-sjc_mid.js?v=7a517ae3dd26bad4",
+          "payloads/series-sjc_sell.js?v=c5226864d1aba742",
+          "payloads/series-usdvnd.js?v=f992045f101d5ec2",
+          "payloads/series-wti.js?v=a01e3b2603170932"
+        ]
+      },
+      {
+        "page": "macro.html",
+        "width": 390,
+        "ready": "true",
+        "overflow": false,
+        "payloads": [
+          "payloads/macro.js?v=7e9b5985aab60c50"
+        ]
+      },
+      {
+        "page": "coverage.html",
+        "width": 390,
+        "ready": "true",
+        "overflow": false,
+        "payloads": [
+          "payloads/coverage.js?v=4ac07e325bbdd431"
+        ]
+      },
+      {
+        "page": "updates.html",
+        "width": 390,
+        "ready": "true",
+        "overflow": false,
+        "payloads": [
+          "payloads/updates.js?v=171ec81dd21e0b8a"
+        ]
+      },
+      {
+        "page": "downloads.html",
+        "width": 390,
+        "ready": "true",
+        "overflow": false,
+        "payloads": [
+          "payloads/downloads.js?v=2ee0aa80870642db"
+        ]
+      },
+      {
+        "page": "asset.html?asset=bitcoin",
+        "width": 390,
+        "ready": "true",
+        "overflow": false,
+        "payloads": [
+          "payloads/asset-bitcoin.js?v=31c3999ffb3414f7",
+          "payloads/series-bitcoin.js?v=695470f514ac821c"
+        ]
+      },
+      {
+        "page": "index.html",
+        "width": 320,
+        "ready": "true",
+        "overflow": false,
+        "payloads": [
+          "payloads/index.js?v=103ef69c6ce5e590"
+        ]
+      },
+      {
+        "page": "gold.html",
+        "width": 320,
+        "ready": "true",
+        "overflow": false,
+        "payloads": [
+          "payloads/gold.js?v=2009269c086ea6d9",
+          "payloads/series-gold_world.js?v=0ecdcd1f166b3cb2",
+          "payloads/series-sjc_mid.js?v=7a517ae3dd26bad4",
+          "payloads/series-sjc_buy.js?v=8880e7d24bb07375",
+          "payloads/series-sjc_sell.js?v=c5226864d1aba742",
+          "payloads/series-sjc_premium_mid_pct.js?v=b0095a65281623ba",
+          "payloads/series-gold_silver_ratio.js?v=fb7169628a034d89"
+        ]
+      },
+      {
+        "page": "crypto.html",
+        "width": 320,
+        "ready": "true",
+        "overflow": false,
+        "payloads": [
+          "payloads/crypto.js?v=64d1dce41dc7760c",
+          "payloads/series-bitcoin.js?v=695470f514ac821c",
+          "payloads/series-ethereum.js?v=d5d91befbf8c2365",
+          "payloads/series-eth_btc_ratio.js?v=75ad1abeee8837ed"
+        ]
+      },
+      {
+        "page": "vietnam.html",
+        "width": 320,
+        "ready": "true",
+        "overflow": false,
+        "payloads": [
+          "payloads/vietnam.js?v=6b152bb75796e896",
+          "payloads/series-hpg.js?v=f2bc94f6fa5e5db7"
+        ]
+      },
+      {
+        "page": "commodities.html",
+        "width": 320,
+        "ready": "true",
+        "overflow": false,
+        "payloads": [
+          "payloads/commodities.js?v=fc4602ec5d020daf",
+          "payloads/series-silver.js?v=c5b6ce4ae5c62ecd",
+          "payloads/series-copper.js?v=b27c66577757214c",
+          "payloads/series-wti.js?v=a01e3b2603170932",
+          "payloads/series-brent.js?v=8f5acd7d5deeefba",
+          "payloads/series-natural_gas.js?v=accca06654eab79e",
+          "payloads/series-brent_wti_spread.js?v=723476b2f7df96e4"
+        ]
+      },
+      {
+        "page": "statistics.html",
+        "width": 320,
+        "ready": "true",
+        "overflow": false,
+        "payloads": [
+          "payloads/statistics.js?v=5350b0a8f8317f70",
+          "payloads/series-gold_world.js?v=0ecdcd1f166b3cb2",
+          "payloads/series-usdvnd.js?v=f992045f101d5ec2",
+          "payloads/series-sjc_buy.js?v=8880e7d24bb07375",
+          "payloads/series-sjc_sell.js?v=c5226864d1aba742",
+          "payloads/series-sjc_mid.js?v=7a517ae3dd26bad4",
+          "payloads/series-sjc_premium_mid_pct.js?v=b0095a65281623ba",
+          "payloads/series-copper.js?v=b27c66577757214c",
+          "payloads/series-silver.js?v=c5b6ce4ae5c62ecd",
+          "payloads/series-bitcoin.js?v=695470f514ac821c",
+          "payloads/series-ethereum.js?v=d5d91befbf8c2365",
+          "payloads/series-natural_gas.js?v=accca06654eab79e",
+          "payloads/series-wti.js?v=a01e3b2603170932",
+          "payloads/series-brent.js?v=8f5acd7d5deeefba",
+          "payloads/series-gold_silver_ratio.js?v=fb7169628a034d89",
+          "payloads/series-brent_wti_spread.js?v=723476b2f7df96e4",
+          "payloads/series-eth_btc_ratio.js?v=75ad1abeee8837ed"
+        ]
+      },
+      {
+        "page": "correlations.html",
+        "width": 320,
+        "ready": "true",
+        "overflow": false,
+        "payloads": [
+          "payloads/correlations.js?v=0e27a65315948888",
+          "payloads/series-bitcoin.js?v=695470f514ac821c",
+          "payloads/series-brent.js?v=8f5acd7d5deeefba",
+          "payloads/series-copper.js?v=b27c66577757214c",
+          "payloads/series-ethereum.js?v=d5d91befbf8c2365",
+          "payloads/series-gold_world.js?v=0ecdcd1f166b3cb2",
+          "payloads/series-natural_gas.js?v=accca06654eab79e",
+          "payloads/series-silver.js?v=c5b6ce4ae5c62ecd",
+          "payloads/series-sjc_buy.js?v=8880e7d24bb07375",
+          "payloads/series-sjc_mid.js?v=7a517ae3dd26bad4",
+          "payloads/series-sjc_sell.js?v=c5226864d1aba742",
+          "payloads/series-usdvnd.js?v=f992045f101d5ec2",
+          "payloads/series-wti.js?v=a01e3b2603170932"
+        ]
+      },
+      {
+        "page": "macro.html",
+        "width": 320,
+        "ready": "true",
+        "overflow": false,
+        "payloads": [
+          "payloads/macro.js?v=7e9b5985aab60c50"
+        ]
+      },
+      {
+        "page": "coverage.html",
+        "width": 320,
+        "ready": "true",
+        "overflow": false,
+        "payloads": [
+          "payloads/coverage.js?v=4ac07e325bbdd431"
+        ]
+      },
+      {
+        "page": "updates.html",
+        "width": 320,
+        "ready": "true",
+        "overflow": false,
+        "payloads": [
+          "payloads/updates.js?v=171ec81dd21e0b8a"
+        ]
+      },
+      {
+        "page": "downloads.html",
+        "width": 320,
+        "ready": "true",
+        "overflow": false,
+        "payloads": [
+          "payloads/downloads.js?v=2ee0aa80870642db"
+        ]
+      },
+      {
+        "page": "asset.html?asset=bitcoin",
+        "width": 320,
+        "ready": "true",
+        "overflow": false,
+        "payloads": [
+          "payloads/asset-bitcoin.js?v=31c3999ffb3414f7",
+          "payloads/series-bitcoin.js?v=695470f514ac821c"
+        ]
+      },
+      {
+        "page": "index.html",
+        "width": 390,
+        "ready": "true",
+        "overflow": false,
+        "payloads": [
+          "payloads/index.js?v=103ef69c6ce5e590"
+        ]
+      },
+      {
+        "page": "gold.html",
+        "width": 1440,
+        "ready": "true",
+        "overflow": false,
+        "payloads": [
+          "payloads/gold.js?v=2009269c086ea6d9",
+          "payloads/series-gold_world.js?v=0ecdcd1f166b3cb2",
+          "payloads/series-sjc_mid.js?v=7a517ae3dd26bad4",
+          "payloads/series-sjc_buy.js?v=8880e7d24bb07375",
+          "payloads/series-sjc_sell.js?v=c5226864d1aba742",
+          "payloads/series-sjc_premium_mid_pct.js?v=b0095a65281623ba",
+          "payloads/series-gold_silver_ratio.js?v=fb7169628a034d89"
+        ]
+      },
+      {
+        "page": "crypto.html",
+        "width": 1440,
+        "ready": "true",
+        "overflow": false,
+        "payloads": [
+          "payloads/crypto.js?v=64d1dce41dc7760c",
+          "payloads/series-bitcoin.js?v=695470f514ac821c",
+          "payloads/series-ethereum.js?v=d5d91befbf8c2365",
+          "payloads/series-eth_btc_ratio.js?v=75ad1abeee8837ed"
+        ]
+      },
+      {
+        "page": "vietnam.html",
+        "width": 1440,
+        "ready": "true",
+        "overflow": false,
+        "payloads": [
+          "payloads/vietnam.js?v=6b152bb75796e896",
+          "payloads/series-hpg.js?v=f2bc94f6fa5e5db7"
+        ]
+      },
+      {
+        "page": "statistics.html",
+        "width": 1440,
+        "ready": "true",
+        "overflow": false,
+        "payloads": [
+          "payloads/statistics.js?v=5350b0a8f8317f70",
+          "payloads/series-gold_world.js?v=0ecdcd1f166b3cb2",
+          "payloads/series-usdvnd.js?v=f992045f101d5ec2",
+          "payloads/series-sjc_buy.js?v=8880e7d24bb07375",
+          "payloads/series-sjc_sell.js?v=c5226864d1aba742",
+          "payloads/series-sjc_mid.js?v=7a517ae3dd26bad4",
+          "payloads/series-sjc_premium_mid_pct.js?v=b0095a65281623ba",
+          "payloads/series-copper.js?v=b27c66577757214c",
+          "payloads/series-silver.js?v=c5b6ce4ae5c62ecd",
+          "payloads/series-bitcoin.js?v=695470f514ac821c",
+          "payloads/series-ethereum.js?v=d5d91befbf8c2365",
+          "payloads/series-natural_gas.js?v=accca06654eab79e",
+          "payloads/series-wti.js?v=a01e3b2603170932",
+          "payloads/series-brent.js?v=8f5acd7d5deeefba",
+          "payloads/series-gold_silver_ratio.js?v=fb7169628a034d89",
+          "payloads/series-brent_wti_spread.js?v=723476b2f7df96e4",
+          "payloads/series-eth_btc_ratio.js?v=75ad1abeee8837ed"
+        ]
+      },
+      {
+        "page": "correlations.html",
+        "width": 1440,
+        "ready": "true",
+        "overflow": false,
+        "payloads": [
+          "payloads/correlations.js?v=0e27a65315948888",
+          "payloads/series-bitcoin.js?v=695470f514ac821c",
+          "payloads/series-brent.js?v=8f5acd7d5deeefba",
+          "payloads/series-copper.js?v=b27c66577757214c",
+          "payloads/series-ethereum.js?v=d5d91befbf8c2365",
+          "payloads/series-gold_world.js?v=0ecdcd1f166b3cb2",
+          "payloads/series-natural_gas.js?v=accca06654eab79e",
+          "payloads/series-silver.js?v=c5b6ce4ae5c62ecd",
+          "payloads/series-sjc_buy.js?v=8880e7d24bb07375",
+          "payloads/series-sjc_mid.js?v=7a517ae3dd26bad4",
+          "payloads/series-sjc_sell.js?v=c5226864d1aba742",
+          "payloads/series-usdvnd.js?v=f992045f101d5ec2",
+          "payloads/series-wti.js?v=a01e3b2603170932"
+        ]
+      },
+      {
+        "page": "macro.html",
+        "width": 1440,
+        "ready": "true",
+        "overflow": false,
+        "payloads": [
+          "payloads/macro.js?v=7e9b5985aab60c50"
+        ]
+      },
+      {
+        "page": "coverage.html?q=cme_gold_stocks",
+        "width": 1440,
+        "ready": "true",
+        "overflow": false,
+        "payloads": [
+          "payloads/coverage.js?v=4ac07e325bbdd431"
+        ]
+      },
+      {
+        "page": "downloads.html",
+        "width": 1440,
+        "ready": "true",
+        "overflow": false,
+        "payloads": [
+          "payloads/downloads.js?v=2ee0aa80870642db"
+        ]
+      },
+      {
+        "page": "asset.html?asset=gold_world",
+        "width": 1440,
+        "ready": "true",
+        "overflow": false,
+        "payloads": [
+          "payloads/asset-gold_world.js?v=f30a5b7235e11341",
+          "payloads/series-gold_world.js?v=0ecdcd1f166b3cb2"
+        ]
+      },
+      {
+        "page": "asset.html?asset=usdvnd",
+        "width": 1440,
+        "ready": "true",
+        "overflow": false,
+        "payloads": [
+          "payloads/asset-usdvnd.js?v=2fdac78f4744d916",
+          "payloads/series-usdvnd.js?v=f992045f101d5ec2"
+        ]
+      },
+      {
+        "page": "asset.html?asset=sjc_buy",
+        "width": 1440,
+        "ready": "true",
+        "overflow": false,
+        "payloads": [
+          "payloads/asset-sjc_buy.js?v=b6f2bd0f0912c8af",
+          "payloads/series-sjc_buy.js?v=8880e7d24bb07375"
+        ]
+      },
+      {
+        "page": "asset.html?asset=sjc_sell",
+        "width": 1440,
+        "ready": "true",
+        "overflow": false,
+        "payloads": [
+          "payloads/asset-sjc_sell.js?v=0a87d593b82a93ee",
+          "payloads/series-sjc_sell.js?v=c5226864d1aba742"
+        ]
+      },
+      {
+        "page": "asset.html?asset=sjc_mid",
+        "width": 1440,
+        "ready": "true",
+        "overflow": false,
+        "payloads": [
+          "payloads/asset-sjc_mid.js?v=83915bc6d707eb45",
+          "payloads/series-sjc_mid.js?v=7a517ae3dd26bad4"
+        ]
+      },
+      {
+        "page": "asset.html?asset=sjc_premium_mid_pct",
+        "width": 1440,
+        "ready": "true",
+        "overflow": false,
+        "payloads": [
+          "payloads/asset-sjc_premium_mid_pct.js?v=236d41095c5253a0",
+          "payloads/series-sjc_premium_mid_pct.js?v=b0095a65281623ba"
+        ]
+      },
+      {
+        "page": "asset.html?asset=copper",
+        "width": 1440,
+        "ready": "true",
+        "overflow": false,
+        "payloads": [
+          "payloads/asset-copper.js?v=ba94ec7d0092c8b6",
+          "payloads/series-copper.js?v=b27c66577757214c"
+        ]
+      },
+      {
+        "page": "asset.html?asset=silver",
+        "width": 1440,
+        "ready": "true",
+        "overflow": false,
+        "payloads": [
+          "payloads/asset-silver.js?v=77db1a2f6ac93b82",
+          "payloads/series-silver.js?v=c5b6ce4ae5c62ecd"
+        ]
+      },
+      {
+        "page": "asset.html?asset=bitcoin",
+        "width": 1440,
+        "ready": "true",
+        "overflow": false,
+        "payloads": [
+          "payloads/asset-bitcoin.js?v=31c3999ffb3414f7",
+          "payloads/series-bitcoin.js?v=695470f514ac821c"
+        ]
+      },
+      {
+        "page": "asset.html?asset=ethereum",
+        "width": 1440,
+        "ready": "true",
+        "overflow": false,
+        "payloads": [
+          "payloads/asset-ethereum.js?v=554eab886b0837d4",
+          "payloads/series-ethereum.js?v=d5d91befbf8c2365"
+        ]
+      },
+      {
+        "page": "asset.html?asset=natural_gas",
+        "width": 1440,
+        "ready": "true",
+        "overflow": false,
+        "payloads": [
+          "payloads/asset-natural_gas.js?v=ae764d22020597f7",
+          "payloads/series-natural_gas.js?v=accca06654eab79e"
+        ]
+      },
+      {
+        "page": "asset.html?asset=wti",
+        "width": 1440,
+        "ready": "true",
+        "overflow": false,
+        "payloads": [
+          "payloads/asset-wti.js?v=89b392e814d1097e",
+          "payloads/series-wti.js?v=a01e3b2603170932"
+        ]
+      },
+      {
+        "page": "asset.html?asset=brent",
+        "width": 1440,
+        "ready": "true",
+        "overflow": false,
+        "payloads": [
+          "payloads/asset-brent.js?v=f67036c3dde4dec0",
+          "payloads/series-brent.js?v=8f5acd7d5deeefba"
+        ]
+      },
+      {
+        "page": "asset.html?asset=gold_silver_ratio",
+        "width": 1440,
+        "ready": "true",
+        "overflow": false,
+        "payloads": [
+          "payloads/asset-gold_silver_ratio.js?v=9db02aefc0308b24",
+          "payloads/series-gold_silver_ratio.js?v=fb7169628a034d89"
+        ]
+      },
+      {
+        "page": "asset.html?asset=brent_wti_spread",
+        "width": 1440,
+        "ready": "true",
+        "overflow": false,
+        "payloads": [
+          "payloads/asset-brent_wti_spread.js?v=e939688c712eb943",
+          "payloads/series-brent_wti_spread.js?v=723476b2f7df96e4"
+        ]
+      },
+      {
+        "page": "asset.html?asset=eth_btc_ratio",
+        "width": 1440,
+        "ready": "true",
+        "overflow": false,
+        "payloads": [
+          "payloads/asset-eth_btc_ratio.js?v=c4c9e46dae68f079",
+          "payloads/series-eth_btc_ratio.js?v=75ad1abeee8837ed"
+        ]
+      },
+      {
+        "page": "asset.html?asset=hpg",
+        "width": 1440,
+        "ready": "true",
+        "overflow": false,
+        "payloads": [
+          "payloads/asset-hpg.js?v=43e85cab4511580f",
+          "payloads/series-hpg.js?v=f2bc94f6fa5e5db7"
+        ]
+      }
+    ],
+    "interactions": [
+      "mobile menu and Escape",
+      "gold seasonality selector",
+      "crypto asset selector",
+      "statistics search",
+      "correlation pair selection",
+      "macro native policy cards",
+      "coverage query",
+      "download links",
+      "17 asset pages",
+      "tab keyboard navigation",
+      "unknown asset rejection"
+    ]
+  }
+}

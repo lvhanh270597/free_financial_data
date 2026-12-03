@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "markets": [
+    {
+      "id": "gold", "page": "gold", "label": "Vàng", "icon": "◇",
+      "description": "Vàng COMEX, SJC và chênh lệch giá trong cùng một bối cảnh.",
+      "scope": "Quốc tế & Việt Nam",
+      "assets": ["gold_world", "sjc_mid", "sjc_buy", "sjc_sell", "sjc_premium_mid_pct", "gold_silver_ratio"],
+      "primary_assets": ["gold_world", "sjc_mid"],
+      "drivers": [
+        {"kind": "macro", "id": "us_10y_real_yield", "label": "Lãi suất thực Mỹ 10 năm"},
+        {"kind": "macro", "id": "synthetic_dxy", "label": "USD sáu đồng tiền tự tính"},
+        {"kind": "research", "id": "cot_gold_disaggregated_futures", "field": "managed_money_net", "label": "COT managed money ròng", "note": "Futures; ngày vị thế, đơn vị hợp đồng."},
+        {"kind": "research", "id": "cme_gold_stocks", "field": "registered", "label": "Vàng đăng ký COMEX", "note": "Giữ riêng registered, eligible và pledged."},
+        {"kind": "research", "id": "gold_etf_gld_issuer_history", "field": "holdings_gold_tonnes", "label": "Vàng do GLD nắm giữ"}
+      ]
+    },
+    {
+      "id": "crypto", "page": "crypto", "label": "Crypto", "icon": "₿",
+      "description": "Theo dõi Bitcoin và Ethereum cùng các dữ liệu mạng, ETF và phái sinh có nguồn.",
+      "scope": "BTC & ETH · Dữ liệu theo ngày",
+      "assets": ["bitcoin", "ethereum", "eth_btc_ratio"],
+      "primary_assets": ["bitcoin", "ethereum"],
+      "drivers": [
+        {"kind": "research", "id": "btc_bitview_mvrv", "field": "value", "label": "MVRV Bitcoin · Bitview", "previous_utc_day": true, "note": "Ngày UTC hoàn tất; định nghĩa riêng của Bitview."},
+        {"kind": "research", "id": "btc_bitview_realized_price", "field": "value", "label": "Realized price Bitcoin", "previous_utc_day": true, "note": "Bitview all-UTXO; khác các namespace khác."},
+        {"kind": "research", "id": "bitcoin_etf_ibit_issuer", "field": "holdings_btc", "label": "Bitcoin do IBIT nắm giữ", "note": "Lượng nắm giữ do issuer công bố; khác dòng tiền ETF."},
+        {"kind": "research", "id": "btc_deribit_perpetual_summary", "field": "open_interest_usd", "label": "OI Bitcoin · Deribit"},
+        {"kind": "research", "id": "eth_deribit_perpetual_summary", "field": "open_interest_usd", "label": "OI Ethereum · Deribit"},
+        {"kind": "research", "id": "btc_deribit_perpetual_summary", "field": "funding_8h", "label": "Funding BTC · 8 giờ", "required_unit": "fraction_per_8h", "display_multiplier": 100, "display_unit": "% / 8 giờ"}
+      ]
+    },
+    {
+      "id": "vietnam", "page": "vietnam", "label": "Chứng khoán VN", "icon": "▤",
+      "description": "Giá, thanh khoản và báo cáo doanh nghiệp trong danh sách theo dõi.",
+      "scope": "Phạm vi hiện tại: HPG · HOSE",
+      "assets": ["hpg"], "primary_assets": ["hpg"],
+      "notice": "Hiện có dữ liệu mẫu HPG. Trang này chưa đại diện cho VN-Index, toàn bộ cổ phiếu hoặc các ngành.",
+      "drivers": [
+        {"kind": "research", "id": "vietnam_hpg_prices", "field": "matched_volume", "label": "Khối lượng khớp lệnh HPG", "required_unit": "shares", "previous_native_session": true, "note": "Số cổ phiếu khớp lệnh của phiên trước gần nhất trong nguồn."},
+        {"kind": "research", "id": "vietnam_hpg_issuer_reviewed_quarter", "field": "net_revenue_ytd_vnd", "label": "Doanh thu thuần HPG", "required_unit": "VND", "display_multiplier": 1e-9, "display_unit": "tỷ VND", "note": "Hợp nhất; lũy kế chín tháng, giữ đúng kỳ báo cáo."},
+        {"kind": "research", "id": "vietnam_hpg_issuer_reviewed_quarter", "field": "parent_profit_ytd_vnd", "label": "Lợi nhuận thuộc cổ đông mẹ", "required_unit": "VND", "display_multiplier": 1e-9, "display_unit": "tỷ VND", "note": "Lũy kế chín tháng; đã tách lợi ích không kiểm soát."},
+        {"kind": "research", "id": "vietnam_hpg_issuer_reviewed_quarter", "field": "cfo_ytd_vnd", "label": "Dòng tiền kinh doanh HPG", "required_unit": "VND", "display_multiplier": 1e-9, "display_unit": "tỷ VND", "note": "Lũy kế chín tháng; không phải riêng quý."},
+        {"kind": "research", "id": "vietnam_hpg_issuer_reviewed_quarter", "field": "owners_equity_vnd", "label": "Vốn chủ sở hữu cổ đông mẹ", "required_unit": "VND", "display_multiplier": 1e-9, "display_unit": "tỷ VND"},
+        {"kind": "research", "id": "vietnam_hpg_vsdc_registered_shares", "field": "registered_shares", "label": "Cổ phiếu đăng ký VSDC", "note": "Số đăng ký; không phải free float."}
+      ]
+    },
+    {
+      "id": "commodities", "page": "commodities", "label": "Hàng hóa & năng lượng", "icon": "◒",
+      "description": "Bạc, đồng, dầu và khí tự nhiên theo đúng benchmark và đơn vị của từng nguồn.",
+      "scope": "Kim loại & năng lượng",
+      "assets": ["silver", "copper", "wti", "brent", "natural_gas", "brent_wti_spread"],
+      "primary_assets": ["silver", "copper", "wti", "natural_gas"],
+      "drivers": [
+        {"kind": "research", "id": "eia_crude_commercial", "field": "value", "label": "Tồn kho dầu thương mại Mỹ"},
+        {"kind": "research", "id": "eia_crude_production", "field": "value", "label": "Sản lượng dầu Mỹ"},
+        {"kind": "research", "id": "cme_wti_bulletin_settlements", "field": "next_calendar_month_settlement", "label": "WTI settlement · CME", "note": "Tháng giao hàng theo bản tin; nguồn bị chặn sẽ giữ trạng thái thiếu."}
+      ]
+    }
+  ],
+  "asset_overrides": {
+    "hpg": {"label": "Hòa Phát", "symbol": "HPG · HOSE", "market": "vietnam", "unit": "VND / cổ phiếu", "dataset": "vietnam_hpg_prices"}
+  },
+  "watchlist": ["gold_world", "sjc_mid", "bitcoin", "ethereum", "hpg", "wti"],
+  "context": [
+    {"kind": "macro", "id": "us_10y_real_yield", "label": "Lãi suất thực Mỹ 10 năm"},
+    {"kind": "macro", "id": "synthetic_dxy", "label": "USD sáu đồng tiền tự tính"},
+    {"kind": "macro", "id": "vix", "label": "VIX"}
+  ]
+}

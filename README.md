@@ -12,10 +12,20 @@ Mở dashboard tại **[lvhanh270597.github.io/free_financial_data](https://lvha
 
 | Trang | Nội dung |
 | --- | --- |
-| [`Tổng quan`](site/index.html) | Giá mới nhất, đồ thị tài sản theo thời gian, mean rolling 30 ngày, so sánh hiệu suất và bảng theo dõi |
+| [`Tổng quan`](site/index.html) | Ba thị trường chính, bối cảnh vĩ mô và danh sách theo dõi gọn |
+| [`Crypto`](site/crypto.html) | BTC, ETH, tỷ lệ ETH/BTC; dữ liệu mạng, ETF và phái sinh theo nguồn |
+| [`Chứng khoán VN`](site/vietnam.html) | Phạm vi hiện có: HPG; giá VND/cổ phiếu, thanh khoản và báo cáo doanh nghiệp |
+| [`Hàng hóa & năng lượng`](site/commodities.html) | Bạc, đồng, WTI, Brent, khí tự nhiên và chênh lệch dầu |
+| [`Tài sản`](site/asset.html?asset=bitcoin) | Giá & thống kê 30/60/365 ngày, chuyên sâu, rủi ro, nguồn & chất lượng |
 | [`Vàng`](site/gold.html) | SJC mua/giữa/bán so với quốc tế quy đổi, premium, GSR futures/SMA200 và heatmap hiệu suất tháng |
 | [`Thống kê`](site/statistics.html) | Bộ lọc ngày lịch/số quan sát, mean/min/max/std, volatility, drawdown, kỹ thuật, phân vị, VaR/ES và tải JSON từng tài sản |
 | [`Tương quan`](site/correlations.html) | Ma trận 90/365 ngày, chọn tài sản, bấm từng cặp để xem số quan sát, beta và scatter plot lợi suất |
+| [`Vĩ mô`](site/macro.html) | Chuỗi vĩ mô, thống kê và công cụ chính sách gốc của các ngân hàng trung ương |
+| [`Nguồn & độ phủ`](site/coverage.html) | Phạm vi và điều kiện sử dụng theo từng trường |
+| [`Trạng thái cập nhật`](site/updates.html) | Biên nhận hoàn tất và nguồn cần kiểm tra |
+| [`Tải dữ liệu / API`](site/downloads.html) | Các đầu vào JSON/CSV và snapshot |
+
+Xem [cấu trúc dashboard theo thị trường](docs/dashboard-markets.md). Mỗi trang chỉ tải phần dữ liệu cần thiết; lịch sử giá được dùng chung giữa các trang. Trang VN hiện có HPG, chưa đại diện toàn thị trường.
 
 Biểu đồ giữ khoảng trống của dữ liệu bị loại và giữ cả giá âm WTI. Ma trận không biến giá trị thiếu thành 0; đường chéo chỉ có 1 khi đủ mẫu và variance khác 0. Trạng thái cập nhật và tuổi giá được kiểm tra lại theo ngày hiện tại khi mở trang.
 

@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#142033">
   <meta name="description" content="Giá tài sản, thống kê lịch sử, phân tích vàng và ma trận tương quan từ dữ liệu tài chính công khai.">
   <title>Thống kê · Financial Atlas</title>
-  <link rel="stylesheet" href="assets/styles.css">
-  <script src="assets/data.js" defer></script>
-  <script src="assets/app.js" defer></script>
+  <link rel="stylesheet" href="assets/styles.css?v=ed76b1516601a178">
+  <script src="assets/routes.js?v=8447a98a9470ce8b" defer></script>
+  <script src="assets/loader.js?v=ed76b1516601a178" defer></script>
 </head>
 <body data-page="statistics">
   <a href="#main" class="skip-link">Đến nội dung chính</a>
@@ -17,13 +17,26 @@
       <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
       <span>Financial Atlas<small>GÓC NHÌN TÀI SẢN</small></span>
     </a>
-    <div class="nav-caption">KHÁM PHÁ DỮ LIỆU</div>
-    <nav class="main-nav" aria-label="Điều hướng chính"><a href="index.html" class="nav-link"><span class="nav-icon" aria-hidden="true">◫</span>Tổng quan</a>
-<a href="gold.html" class="nav-link"><span class="nav-icon" aria-hidden="true">◇</span>Vàng</a>
-<a href="statistics.html" class="nav-link active" aria-current="page"><span class="nav-icon" aria-hidden="true">▥</span>Thống kê</a>
-<a href="correlations.html" class="nav-link"><span class="nav-icon" aria-hidden="true">▦</span>Tương quan</a>
-<a href="macro.html" class="nav-link"><span class="nav-icon" aria-hidden="true">◉</span>Vĩ mô</a>
-<a href="coverage.html" class="nav-link"><span class="nav-icon" aria-hidden="true">▤</span>Danh mục dữ liệu</a></nav>
+    <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">Menu <span aria-hidden="true">☰</span></button>
+    <nav id="primary-nav" class="main-nav" aria-label="Điều hướng chính"><section class="nav-group">
+<a href="index.html" data-route="index" class="nav-link"><span class="nav-icon" aria-hidden="true">◫</span>Tổng quan</a>
+</section>
+<section class="nav-group"><h2 class="nav-group-title">Thị trường</h2>
+<a href="gold.html" data-route="gold" class="nav-link"><span class="nav-icon" aria-hidden="true">◇</span>Vàng</a>
+<a href="crypto.html" data-route="crypto" class="nav-link"><span class="nav-icon" aria-hidden="true">₿</span>Crypto</a>
+<a href="vietnam.html" data-route="vietnam" class="nav-link"><span class="nav-icon" aria-hidden="true">▤</span>Chứng khoán VN</a>
+<a href="commodities.html" data-route="commodities" class="nav-link"><span class="nav-icon" aria-hidden="true">◒</span>Hàng hóa &amp; năng lượng</a>
+</section>
+<section class="nav-group"><h2 class="nav-group-title">Phân tích</h2>
+<a href="macro.html" data-route="macro" class="nav-link"><span class="nav-icon" aria-hidden="true">◉</span>Vĩ mô</a>
+<a href="statistics.html" data-route="statistics" class="nav-link active" aria-current="page"><span class="nav-icon" aria-hidden="true">▥</span>Thống kê &amp; so sánh</a>
+<a href="correlations.html" data-route="correlations" class="nav-link"><span class="nav-icon" aria-hidden="true">▦</span>Tương quan</a>
+</section>
+<section class="nav-group"><h2 class="nav-group-title">Dữ liệu</h2>
+<a href="coverage.html" data-route="coverage" class="nav-link"><span class="nav-icon" aria-hidden="true">▤</span>Nguồn &amp; độ phủ</a>
+<a href="updates.html" data-route="updates" class="nav-link"><span class="nav-icon" aria-hidden="true">◷</span>Trạng thái cập nhật</a>
+<a href="downloads.html" data-route="downloads" class="nav-link"><span class="nav-icon" aria-hidden="true">↓</span>Tải dữ liệu / API</a>
+</section></nav>
     <div class="sidebar-bottom">
       <div class="source-badge">D1 <span>Dữ liệu theo ngày</span></div>
       <p>Quan sát thị trường.<br>Hiểu bối cảnh lịch sử.</p>
@@ -35,7 +48,7 @@
       <div class="breadcrumbs">Nghiên cứu thị trường <span aria-hidden="true">/</span> <strong>Thống kê</strong></div>
       <div class="topbar-right"><span id="data-status" class="status-pill">Đang đọc dữ liệu</span><span class="asof-label">Ngày tính <strong id="asof-date">—</strong></span></div>
     </header>
-    <main id="main" tabindex="-1"><section class="page-heading"><div><div class="eyebrow">TỪ MỨC GIÁ ĐẾN PHÂN PHỐI</div><h1>Thống kê tài sản</h1><p>Chọn đúng cửa sổ, kiểm tra số quan sát và đọc mức biến động trong cùng đơn vị.</p></div><a class="button secondary" href="data/rolling.csv" download>Tải thống kê CSV</a></section>
+    <main id="main" tabindex="-1"><div id="load-status" class="load-status" role="status">Đang tải dữ liệu cho trang…</div><section class="page-heading"><div><div class="eyebrow">TỪ MỨC GIÁ ĐẾN PHÂN PHỐI</div><h1>Thống kê tài sản</h1><p>Chọn đúng cửa sổ, kiểm tra số quan sát và đọc mức biến động trong cùng đơn vị.</p></div><a class="button secondary" href="data/rolling.csv" download>Tải thống kê CSV</a></section>
 <section class="panel">
   <div class="filter-bar"><label class="search-field"><span class="sr-only">Tìm tài sản hoặc mã</span><input id="stats-search" type="search" placeholder="Tìm tài sản hoặc mã…"></label><label>Cơ sở cửa sổ<select id="stats-basis"><option value="calendar_windows">Ngày lịch</option><option value="observation_windows">Số quan sát</option><option value="all_history">Toàn lịch sử</option></select></label><label>Độ dài<select id="stats-window"></select></label><label>Đơn vị tiền<select id="stats-currency"><option value="all">Tất cả</option></select></label></div>
   <div id="stats-window-note" class="inline-note"></div>

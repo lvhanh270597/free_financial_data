@@ -61,21 +61,28 @@ class SiteBuildTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             data, output = self.fixture(Path(temp))
             result = self.build(data, output)
-            self.assertEqual(result["pages"], 6)
+            self.assertEqual(result["pages"], 12)
             for page in ("index", "gold", "statistics", "correlations", "macro"):
                 text = (output / f"{page}.html").read_text(encoding="utf-8")
                 self.assertIn('<html lang="vi">', text)
-                self.assertIn('src="assets/data.js"', text)
-                self.assertIn('src="assets/app.js"', text)
+                self.assertIn('src="assets/routes.js?v=', text)
+                self.assertIn('src="assets/loader.js?v=', text)
                 self.assertIn('aria-current="page"', text)
                 self.assertNotIn("{{", text)
             self.assertTrue((output / ".nojekyll").exists())
-            payload = (output / "assets/data.js").read_text(encoding="utf-8")
+            payload = (output / "assets/payloads/index.js").read_text(encoding="utf-8")
             self.assertNotIn("</script>", payload)
             self.assertIn("\\u003c/script\\u003e", payload)
             self.assertFalse((output / "data/private-notes.txt").exists())
             self.assertFalse((output / "reports").exists())
             self.assertTrue((output / "data/assets/example.json").exists())
+            routes=json.loads((output / "assets/routes.js").read_text(encoding="utf-8").removeprefix('window.ATLAS_ROUTES=').removesuffix(';\n'))
+            self.assertEqual(len(routes['pages']),12)
+            self.assertEqual(len(routes['pages']['index']['payloads']),1)
+            self.assertEqual(len(routes['assets']['example']['payloads']),2)
+            self.assertTrue(routes['assets']['example']['payloads'][1].startswith('assets/payloads/series-example.js?v='))
+            self.assertFalse((output/'assets/data.js').exists())
+            self.assertNotIn('"macro":',payload)
 
     def test_determinism_and_failure_status_without_report_timestamps(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -91,7 +98,7 @@ class SiteBuildTests(unittest.TestCase):
             self.assertEqual(before, {str(path.relative_to(output)): path.read_bytes() for path in output.rglob("*") if path.is_file()})
             report.write_text(json.dumps(dict(status="error", generated_at="third")), encoding="utf-8")
             self.build(data, output)
-            self.assertIn('"pipeline_status":"error"', (output / "assets/data.js").read_text(encoding="utf-8"))
+            self.assertIn('"pipeline_status":"error"', (output / "assets/payloads/index.js").read_text(encoding="utf-8"))
 
     def test_mismatched_chart_date_is_rejected_before_any_site_output(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -107,7 +114,7 @@ class SiteBuildTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             data, output = self.fixture(Path(temp))
             build_site(data, output, ROOT / "web", ROOT / "statistics_config.json", "incomplete")
-            self.assertIn('"pipeline_status":"incomplete"', (output / "assets/data.js").read_text(encoding="utf-8"))
+            self.assertIn('"pipeline_status":"incomplete"', (output / "assets/payloads/index.js").read_text(encoding="utf-8"))
 
     def test_source_and_output_directories_must_not_overlap(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -125,7 +132,7 @@ class SiteBuildTests(unittest.TestCase):
             path.write_text(json.dumps(macro), encoding="utf-8")
             self.build(data, output)
             self.assertTrue((output / "data/macro.json").exists())
-            self.assertIn('"macro":', (output / "assets/data.js").read_text(encoding="utf-8"))
+            self.assertIn('"macro":', (output / "assets/payloads/macro.js").read_text(encoding="utf-8"))
             macro["as_of_date"] = "2025-01-02"
             path.write_text(json.dumps(macro), encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "different as-of"):

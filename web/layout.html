@@ -6,9 +6,8 @@
   <meta name="theme-color" content="#142033">
   <meta name="description" content="Giá tài sản, thống kê lịch sử, phân tích vàng và ma trận tương quan từ dữ liệu tài chính công khai.">
   <title>{{title}} · Financial Atlas</title>
-  <link rel="stylesheet" href="assets/styles.css">
-  <script src="assets/data.js" defer></script>
-  <script src="assets/app.js" defer></script>
+  <link rel="stylesheet" href="assets/styles.css?v={{ui_version}}">
+  {{scripts}}
 </head>
 <body data-page="{{page}}">
   <a href="#main" class="skip-link">Đến nội dung chính</a>
@@ -17,8 +16,8 @@
       <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
       <span>Financial Atlas<small>GÓC NHÌN TÀI SẢN</small></span>
     </a>
-    <div class="nav-caption">KHÁM PHÁ DỮ LIỆU</div>
-    <nav class="main-nav" aria-label="Điều hướng chính">{{navigation}}</nav>
+    <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">Menu <span aria-hidden="true">☰</span></button>
+    <nav id="primary-nav" class="main-nav" aria-label="Điều hướng chính">{{navigation}}</nav>
     <div class="sidebar-bottom">
       <div class="source-badge">D1 <span>Dữ liệu theo ngày</span></div>
       <p>Quan sát thị trường.<br>Hiểu bối cảnh lịch sử.</p>
@@ -30,7 +29,7 @@
       <div class="breadcrumbs">Nghiên cứu thị trường <span aria-hidden="true">/</span> <strong>{{title}}</strong></div>
       <div class="topbar-right"><span id="data-status" class="status-pill">Đang đọc dữ liệu</span><span class="asof-label">Ngày tính <strong id="asof-date">—</strong></span></div>
     </header>
-    <main id="main" tabindex="-1">{{content}}</main>
+    <main id="main" tabindex="-1"><div id="load-status" class="load-status" role="status">Đang tải dữ liệu cho trang…</div>{{content}}</main>
     <footer class="footer"><span>Financial Atlas · Dữ liệu có nguồn, thống kê có ngữ cảnh.</span><span id="source-summary"></span></footer>
   </div>
   <noscript><div class="noscript">Bật JavaScript để xem biểu đồ và bộ lọc. Bạn vẫn có thể tải <a href="data/latest.csv">bảng CSV</a>.</div></noscript>
