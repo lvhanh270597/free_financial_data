@@ -4,7 +4,7 @@ Tính thống kê từ CSV của repo [`lvhanh270597/financial_data`](https://gi
 
 ## Dashboard HTML và GitHub Pages
 
-Các snapshot đã chuyển sang [lưu gzip không mất dữ liệu](docs/snapshot-storage.md), giảm gói Pages từ khoảng **788 MB xuống 252 MB**. JSON/CSV hiện tại mà skills đang đọc giữ nguyên URL và nội dung; reader của repo tự giải nén snapshot rồi kiểm tra hash gốc.
+Các snapshot dùng [gzip không mất dữ liệu](docs/snapshot-storage.md). Sau bước giảm gói cũ từ khoảng **788 MB xuống 252 MB**, phần mở rộng toàn bộ cổ phiếu Việt Nam đưa gói hiện tại lên khoảng **462 MB**. Lịch sử từng mã được tải riêng. Reader tự giải nén snapshot rồi kiểm tra hash gốc; URL của các đầu vào cũ được giữ nguyên.
 
 Bản hợp đồng **1.3** bổ sung [danh mục dữ liệu](https://lvhanh270597.github.io/free_financial_data/coverage.html), catalog máy đọc, dữ liệu chuyên biệt và chính sách theo từng trường. Xem [báo cáo bàn giao tổng thể](docs/complete-build-report.md), [đợt mở rộng 151 dataset ngày 03/12/2026](docs/coverage-expansion-2026-12-03.md) và [reader mẫu](examples/read_research.py) để ghim snapshot, kiểm tra độ mới, nguồn và phát lại offline. Trường còn thiếu, có xung đột hoặc chưa được xác minh được ghi rõ trong `data/blocked_sources.json`.
 
@@ -67,7 +67,9 @@ Các file rolling là **ảnh chụp các cửa sổ tại ngày nguồn mới n
 - Tự nhận tất cả sản phẩm đang bật trong `financial_data/market_data/products.json`: hiện là đồng, bạc, Bitcoin, ETH, khí tự nhiên Henry Hub, dầu WTI và Brent NYMEX Last Day Financial.
 - Tính thêm tỷ lệ vàng/bạc futures, ETH/BTC và chênh lệch Brent–WTI trên các ngày cùng có dữ liệu, không điền giá cho ngày thiếu.
 
-Hiện có **16 chuỗi**, gồm cả tỷ lệ/chênh lệch và các phía báo giá. Khi thêm sản phẩm vào config nguồn và nguồn đã có CSV, lần chạy tiếp theo tự tính thống kê cho sản phẩm mới. Các file cổ phiếu `.xlsx` trong repo nguồn có schema riêng; muốn có thống kê giá cổ phiếu và giá cuối cùng theo pipeline này, khai báo mã Yahoo tương ứng trong config sản phẩm nguồn.
+Nhóm thống kê chung hiện có **17 chuỗi**, gồm tỷ lệ/chênh lệch, các phía báo giá và VN-Index. Khi thêm sản phẩm vào config nguồn và nguồn đã có CSV, lần chạy tiếp theo tự tính thống kê cho sản phẩm mới.
+
+Nhóm `vietnam/` có riêng **1.517 cổ phiếu và 4 chỉ số**, được khám phá và cập nhật tự động theo toàn bộ danh sách HOSE/HNX/UPCoM. Không cần khai báo Yahoo từng mã. Các Excel trong `stocks/` là bộ dữ liệu lịch sử riêng; giá hiện tại và thống kê mới dùng collector thị trường Việt Nam.
 
 ## Những thống kê được tính
 

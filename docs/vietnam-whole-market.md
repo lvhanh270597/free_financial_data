@@ -38,3 +38,13 @@ py -3 examples/read_vietnam.py VNINDEX FPT VNM HPG
 Khi mở local, dùng `py -3 -m http.server 8000 --directory site`; các trang cổ phiếu mới cần HTTP để đọc JSON. Các trang cũ vẫn dùng payload JS như trước.
 
 Collector đã nối vào hai slot 08:15 và 23:15 giờ Việt Nam trong workflow nguồn; public workflow đợi completion receipt, ghim commit rồi tính lại/xuất bản. Không thêm secret. Tập cổ phiếu nằm trong namespace riêng nên ma trận chung chỉ bổ sung VN-Index, tránh tạo hơn một triệu cặp cổ phiếu trong mỗi lần build.
+
+## Kết quả xác minh
+
+Đã triển khai [run Pages thành công](https://github.com/lvhanh270597/free_financial_data/actions/runs/47162337546), commit `ee42e3de483e0dc31f80f8676e1697a8d3b20400`, snapshot `20261203T164914Z-29476cd04fd8`. 153 kiểm thử public qua; 1.740 artifact khớp hash và 3.483 endpoint sau triển khai đạt. Có 86 lượt kiểm tra trình duyệt trên HTTPS ở 320/390/1440 px, gồm tìm kiếm, lọc sàn, phân trang, chỉ số, cổ phiếu nhiều sàn và các tab. Reader đã kiểm tra tải thật, phát lại offline và từ chối dữ liệu quá hạn.
+
+Collector có 9 kiểm thử nguồn. Cả lượt khởi tạo toàn bộ lịch sử lẫn lượt cập nhật lại toàn thị trường đều hoàn tất 1.521/1.521 mã và chỉ số, không có lỗi lấy dữ liệu. [GitHub-hosted probe](https://github.com/lvhanh270597/financial_data/actions/runs/47158510074) xác minh hai registry, 15 phản hồi thị trường theo ngày và lịch sử mẫu năm năm cho tám mã/chỉ số. Các ngày được tải trọn để tránh thứ tự không ổn định khi phân trang dữ liệu có cùng ngày. Cờ sơ bộ được lưu theo ngày tải thực và không tự chuyển thành hoàn tất khi đồng hồ sang ngày mới.
+
+Trong snapshot đầu có 849 giá phiên hoàn tất được duyệt, 602 mã không khớp lệnh ở kỳ chọn và 70 mã có giá trị giao dịch/khối lượng/giá bình quân cần đối chiếu. Các mã này vẫn có tài liệu và lịch sử; giá dùng hiện tại bị giữ `null` cùng lý do. Độ phủ mã và điều kiện dùng từng giá được tách rõ.
+
+Gói Pages là **462.024.329 byte**, dưới budget 900 MB. Trang chủ có payload riêng khoảng 21 KB, không tải lịch sử 1.517 cổ phiếu. Bằng chứng: [build/giao diện](evidence/vietnam-whole-market.json), [nguồn hosted](evidence/vietnam-hosted-sources.json), [triển khai và reader](evidence/vietnam-deployment.json).

@@ -1,0 +1,73 @@
+{
+  "status": "deployed_and_verified",
+  "code_commit": "ee42e3de483e0dc31f80f8676e1697a8d3b20400",
+  "deployment": "https://github.com/lvhanh270597/free_financial_data/actions/runs/47162337546",
+  "url": "https://lvhanh270597.github.io/free_financial_data/vietnam.html",
+  "verified_at_utc": "2026-12-03T17:33:52Z",
+  "tests": 153,
+  "source_tests": 9,
+  "package_bytes": 462024329,
+  "snapshot": {
+    "status": "ok",
+    "build_id": "20261203T164914Z-29476cd04fd8",
+    "endpoints_checked": 3483,
+    "files": 1740,
+    "base_url": "https://lvhanh270597.github.io/free_financial_data/data/"
+  },
+  "browser": {
+    "status": "passed",
+    "checks": 86,
+    "widths": [
+      320,
+      390,
+      1440
+    ],
+    "stocks": 1517,
+    "indices": 4,
+    "interactions": "native gzip/hash/build reads; search, exchange filter, pagination, chart selectors, stock pages, tabs, keyboard, responsive views"
+  },
+  "reader": {
+    "status": "passed",
+    "build_id": "20261203T164914Z-29476cd04fd8",
+    "reader_checks": [
+      {
+        "symbol": "VNINDEX",
+        "ready": true,
+        "value": 1669.74,
+        "date": "2026-12-02"
+      },
+      {
+        "symbol": "FPT",
+        "ready": true,
+        "value": 45100.0,
+        "date": "2026-12-02"
+      },
+      {
+        "symbol": "HPG",
+        "ready": true,
+        "value": 20050.0,
+        "date": "2026-12-02"
+      },
+      {
+        "symbol": "SHS",
+        "ready": true,
+        "value": 12400.0,
+        "date": "2026-12-02"
+      },
+      {
+        "symbol": "ACV",
+        "ready": true,
+        "value": 35700.0,
+        "date": "2026-12-02"
+      },
+      {
+        "symbol": "A32",
+        "ready": false,
+        "value": null,
+        "date": "2026-12-02"
+      }
+    ],
+    "offline_replay": true,
+    "stale_rejection": true
+  }
+}
