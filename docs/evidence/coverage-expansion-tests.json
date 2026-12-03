@@ -1,0 +1,51 @@
+{
+  "checked_at": "2026-12-03T03:26:21.105164+00:00",
+  "suites": [
+    {
+      "repository": "financial_data",
+      "run_id": 47025703668,
+      "url": "https://github.com/lvhanh270597/financial_data/actions/runs/47025703668",
+      "commit": "53bde3da57ed0822666e5ebd4d063181353d659b",
+      "log_step": "test/6_Run python -m unittest discover -s research_data_tests -v.txt",
+      "tests": 31,
+      "result": "passed"
+    },
+    {
+      "repository": "financial_data",
+      "run_id": 47025703668,
+      "url": "https://github.com/lvhanh270597/financial_data/actions/runs/47025703668",
+      "commit": "53bde3da57ed0822666e5ebd4d063181353d659b",
+      "log_step": "test/7_Run python -m unittest discover -s gold_tests -v.txt",
+      "tests": 33,
+      "result": "passed"
+    },
+    {
+      "repository": "financial_data",
+      "run_id": 47025703668,
+      "url": "https://github.com/lvhanh270597/financial_data/actions/runs/47025703668",
+      "commit": "53bde3da57ed0822666e5ebd4d063181353d659b",
+      "log_step": "test/8_Run python -m unittest discover -s market_data_tests -v.txt",
+      "tests": 28,
+      "result": "passed"
+    },
+    {
+      "repository": "financial_data",
+      "run_id": 47025703668,
+      "url": "https://github.com/lvhanh270597/financial_data/actions/runs/47025703668",
+      "commit": "53bde3da57ed0822666e5ebd4d063181353d659b",
+      "log_step": "test/9_Run python -m unittest discover -s macro_data_tests -v.txt",
+      "tests": 7,
+      "result": "passed"
+    },
+    {
+      "repository": "free_financial_data",
+      "run_id": 47026933201,
+      "url": "https://github.com/lvhanh270597/free_financial_data/actions/runs/47026933201",
+      "commit": "7e4fd3039eadedb05e93f161dcbd888b9f1b69be",
+      "log_step": "test/6_Run python -m unittest discover -s tests -v.txt",
+      "tests": 126,
+      "result": "passed"
+    }
+  ],
+  "unique_suite_test_total": 225
+}

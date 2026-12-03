@@ -1,0 +1,76 @@
+{
+  "runner": "GitHub-hosted ubuntu-latest",
+  "checks": [
+    {
+      "url": "https://www.cmegroup.com/daily_bulletin/current/Section61_Energy_Futures_Products.pdf",
+      "status": "failed",
+      "error": "Source fetch failed: 403",
+      "attempts": [
+        {
+          "url": "https://www.cmegroup.com/daily_bulletin/current/Section61_Energy_Futures_Products.pdf",
+          "attempted_at": "2026-12-03T03:24:23+00:00",
+          "attempt": 1,
+          "http_status": 403,
+          "error": "HTTP 403",
+          "payload_sha256": "eecde3fafbde4090c30e610a7ed4b8d877f8351c0490e4189574890e8a5a4f7e",
+          "payload_path": "raw/eecde3fafbde4090c30e610a7ed4b8d877f8351c0490e4189574890e8a5a4f7e.raw",
+          "bytes": 602
+        }
+      ]
+    },
+    {
+      "url": "https://www.cmegroup.com/daily_bulletin/current/Section61_Energy_Futures_Products.pdf?download=1",
+      "status": "failed",
+      "error": "Source fetch failed: 403",
+      "attempts": [
+        {
+          "url": "https://www.cmegroup.com/daily_bulletin/current/Section61_Energy_Futures_Products.pdf?download=1",
+          "attempted_at": "2026-12-03T03:24:23+00:00",
+          "attempt": 1,
+          "http_status": 403,
+          "error": "HTTP 403",
+          "payload_sha256": "eecde3fafbde4090c30e610a7ed4b8d877f8351c0490e4189574890e8a5a4f7e",
+          "payload_path": "raw/eecde3fafbde4090c30e610a7ed4b8d877f8351c0490e4189574890e8a5a4f7e.raw",
+          "bytes": 602
+        }
+      ]
+    },
+    {
+      "url": "https://www.cmegroup.com/rulebook/NYMEX/2/200.pdf?download=1",
+      "status": "failed",
+      "error": "Source fetch failed: 403",
+      "attempts": [
+        {
+          "url": "https://www.cmegroup.com/rulebook/NYMEX/2/200.pdf?download=1",
+          "attempted_at": "2026-12-03T03:24:23+00:00",
+          "attempt": 1,
+          "http_status": 403,
+          "error": "HTTP 403",
+          "payload_sha256": "eecde3fafbde4090c30e610a7ed4b8d877f8351c0490e4189574890e8a5a4f7e",
+          "payload_path": "raw/eecde3fafbde4090c30e610a7ed4b8d877f8351c0490e4189574890e8a5a4f7e.raw",
+          "bytes": 602
+        }
+      ]
+    },
+    {
+      "url": "https://www.cmegroup.com/rulebook/NYMEX/2/220.pdf?download=1",
+      "status": "failed",
+      "error": "Source fetch failed: 403",
+      "attempts": [
+        {
+          "url": "https://www.cmegroup.com/rulebook/NYMEX/2/220.pdf?download=1",
+          "attempted_at": "2026-12-03T03:24:23+00:00",
+          "attempt": 1,
+          "http_status": 403,
+          "error": "HTTP 403",
+          "payload_sha256": "eecde3fafbde4090c30e610a7ed4b8d877f8351c0490e4189574890e8a5a4f7e",
+          "payload_path": "raw/eecde3fafbde4090c30e610a7ed4b8d877f8351c0490e4189574890e8a5a4f7e.raw",
+          "bytes": 602
+        }
+      ]
+    }
+  ],
+  "run_id": 47027353635,
+  "url": "https://github.com/lvhanh270597/financial_data/actions/runs/47027353635",
+  "scope": "Actual hosted-runner HTTP responses; an inspect-job success means evidence captured, not that any source is accessible"
+}

@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "as_of_date": "2026-12-03",
+  "as_of_timezone": "Asia/Saigon",
+  "slot": "manual",
+  "scheduled_cron": null,
+  "started_at": "2026-12-03T03:12:51+00:00",
+  "run_id": "47025703668",
+  "run_attempt": "1",
+  "producer_code_commit": "53bde3da57ed0822666e5ebd4d063181353d659b",
+  "steps": {
+    "gold": {
+      "started_at": "2026-12-03T03:12:51+00:00",
+      "exit_code": 0,
+      "status": "success",
+      "finished_at": "2026-12-03T03:13:21+00:00"
+    },
+    "market": {
+      "started_at": "2026-12-03T03:13:21+00:00",
+      "exit_code": 0,
+      "status": "success",
+      "finished_at": "2026-12-03T03:13:25+00:00"
+    },
+    "macro": {
+      "started_at": "2026-12-03T03:13:25+00:00",
+      "exit_code": 0,
+      "status": "success",
+      "finished_at": "2026-12-03T03:13:35+00:00"
+    },
+    "research": {
+      "started_at": "2026-12-03T03:13:35+00:00",
+      "exit_code": 0,
+      "status": "success",
+      "finished_at": "2026-12-03T03:19:14+00:00"
+    },
+    "calendars": {
+      "started_at": "2026-12-03T03:19:14+00:00",
+      "exit_code": 0,
+      "status": "success",
+      "finished_at": "2026-12-03T03:19:15+00:00"
+    }
+  },
+  "status": "completed_with_gaps",
+  "research_counts": {
+    "implemented": 87,
+    "partial": 53,
+    "source_unavailable": 11
+  },
+  "research_access_failures": [
+    "bitcoin_holder_cohorts",
+    "btc_binance_funding",
+    "btc_binance_mark_basis",
+    "btc_binance_open_interest",
+    "china_cpi_oecd",
+    "china_industrial_production_oecd",
+    "cme_copper_stocks",
+    "cme_fedwatch_expectations",
+    "cme_gold_stocks",
+    "cme_natural_gas_bulletin_settlements",
+    "cme_product_calendars",
+    "cme_silver_stocks",
+    "cme_wti_bulletin_settlements",
+    "eth_binance_funding",
+    "eth_binance_mark_basis",
+    "eth_binance_open_interest",
+    "fed_funds_target_lower",
+    "fed_funds_target_upper",
+    "iea_upstream_investment",
+    "japan_cpi_oecd",
+    "lme_metal_prices",
+    "lme_warehouse_stocks",
+    "opec_decisions_capacity",
+    "sp_global_pmi",
+    "sp_us_manufacturing_public_release",
+    "united_kingdom_cpi_oecd",
+    "vietnam_hpg_corporate_actions",
+    "vietnam_hpg_provider_actions",
+    "wti_contract_2027_01",
+    "wti_contract_2027_06",
+    "wti_dated_contract_curve"
+  ],
+  "finished_at": "2026-12-03T03:19:15+00:00",
+  "component_errors": [],
+  "completion_scope": "Collection finished, including independent source failures; this receipt is not a claim that all fields are ready"
+}

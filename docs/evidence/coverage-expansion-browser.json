@@ -1,0 +1,91 @@
+{
+  "build_id": "20261203T032138Z-03cbd66a93df",
+  "base_url": "https://lvhanh270597.github.io/free_financial_data/",
+  "views": [
+    {
+      "page": "coverage",
+      "width": 1440,
+      "title": "Danh m\u1ee5c d\u1eef li\u1ec7u \u00b7 Financial Atlas",
+      "svgs": 0,
+      "overflow": false
+    },
+    {
+      "page": "coverage",
+      "width": 390,
+      "title": "Danh m\u1ee5c d\u1eef li\u1ec7u \u00b7 Financial Atlas",
+      "svgs": 0,
+      "overflow": false
+    },
+    {
+      "page": "index",
+      "width": 1440,
+      "title": "T\u1ed5ng quan \u00b7 Financial Atlas",
+      "svgs": 5,
+      "overflow": false
+    },
+    {
+      "page": "gold",
+      "width": 1440,
+      "title": "V\u00e0ng \u00b7 Financial Atlas",
+      "svgs": 7,
+      "overflow": false
+    },
+    {
+      "page": "statistics",
+      "width": 1440,
+      "title": "Th\u1ed1ng k\u00ea \u00b7 Financial Atlas",
+      "svgs": 1,
+      "overflow": false
+    },
+    {
+      "page": "correlations",
+      "width": 1440,
+      "title": "T\u01b0\u01a1ng quan \u00b7 Financial Atlas",
+      "svgs": 1,
+      "overflow": false
+    },
+    {
+      "page": "macro",
+      "width": 1440,
+      "title": "V\u0129 m\u00f4 \u00b7 Financial Atlas",
+      "svgs": 7,
+      "overflow": false
+    },
+    {
+      "page": "index",
+      "width": 390,
+      "title": "T\u1ed5ng quan \u00b7 Financial Atlas",
+      "svgs": 5,
+      "overflow": false
+    },
+    {
+      "page": "gold",
+      "width": 390,
+      "title": "V\u00e0ng \u00b7 Financial Atlas",
+      "svgs": 7,
+      "overflow": false
+    },
+    {
+      "page": "statistics",
+      "width": 390,
+      "title": "Th\u1ed1ng k\u00ea \u00b7 Financial Atlas",
+      "svgs": 1,
+      "overflow": false
+    },
+    {
+      "page": "correlations",
+      "width": 390,
+      "title": "T\u01b0\u01a1ng quan \u00b7 Financial Atlas",
+      "svgs": 1,
+      "overflow": false
+    },
+    {
+      "page": "macro",
+      "width": 390,
+      "title": "V\u0129 m\u00f4 \u00b7 Financial Atlas",
+      "svgs": 7,
+      "overflow": false
+    }
+  ],
+  "status": "ok"
+}

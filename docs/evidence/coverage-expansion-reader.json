@@ -1,0 +1,2110 @@
+{
+  "status": "ok",
+  "checked_at": "2026-12-03T03:29:23.616818+00:00",
+  "build_id": "20261203T032138Z-03cbd66a93df",
+  "producer": {
+    "commit": "7e4fd3039eadedb05e93f161dcbd888b9f1b69be",
+    "working_tree_dirty": false,
+    "code_sha256": "ccd4cdaef1385826e626223106eca06f82221247fa9cb5a1d6622e8f5887ff36",
+    "config_sha256": "76337c62252fef8d7e4eddc5b39f4be84dd5e9c2eab30b5658315c860f018fdc",
+    "formula_version": "asset_stats/1.3"
+  },
+  "upstream": {
+    "repository": "lvhanh270597/financial_data",
+    "ref": "main",
+    "commit": "3a6a08ff55586017a1780ad7bd7d15b9f5afcea9",
+    "working_tree_dirty": false
+  },
+  "catalog_entries": 232,
+  "specialist_count": 151,
+  "specialist_counts": {
+    "implemented": 100,
+    "partial": 38,
+    "source_restricted": 2,
+    "source_unavailable": 11
+  },
+  "field_checks": {
+    "vix": {
+      "dataset": "cboe_vix",
+      "field": "close",
+      "decision": {
+        "ready": true,
+        "reasons": [],
+        "value": 18.38,
+        "raw_value": 18.38,
+        "field": "close",
+        "unit": "index_points",
+        "period": "2026-12-02",
+        "source_row_period": "2026-12-02",
+        "observation_age_days": 0,
+        "source_fetch_age_days": 0.0109612146875,
+        "expected_context_sessions": [
+          "2026-11-30",
+          "2026-12-01",
+          "2026-12-02"
+        ],
+        "source_publication_deadline": "unknown unless explicitly supplied by source",
+        "evaluated_at": "2026-12-03T03:29:23.048949+00:00",
+        "policy_id": "research_field/3",
+        "policy_sha256": "bc963b15ec6851b1d557e43cdcf0631785253bb7fb380244c33105fcffff52ea",
+        "policy": {
+          "max_observation_age_days": 7,
+          "max_fetch_age_days": 3,
+          "allowed_data_kinds": [
+            "published_level",
+            "stock",
+            "flow",
+            "ratio",
+            "price_index",
+            "reported_statement_sample"
+          ],
+          "allow_forecast": false,
+          "allow_preliminary": false,
+          "required_completed_sessions": 3
+        },
+        "build_id": "20261203T032138Z-03cbd66a93df"
+      }
+    },
+    "fed": {
+      "dataset": "fed_fomc_implementation",
+      "field": "target_upper_percent",
+      "decision": {
+        "ready": true,
+        "reasons": [],
+        "value": 4.0,
+        "raw_value": 4.0,
+        "field": "target_upper_percent",
+        "unit": "percent_per_year",
+        "period": "2026-10-29",
+        "source_row_period": "2026-10-29",
+        "observation_age_days": 34,
+        "source_fetch_age_days": 0.008889518784722222,
+        "expected_context_sessions": null,
+        "source_publication_deadline": "unknown unless explicitly supplied by source",
+        "evaluated_at": "2026-12-03T03:29:23.054423+00:00",
+        "policy_id": "research_field/3",
+        "policy_sha256": "20aa6b544244f014a130cdd1f38b4d4b244750fad8e73a2dc3c64631ed993cff",
+        "policy": {
+          "max_observation_age_days": 180,
+          "max_fetch_age_days": 3,
+          "allowed_data_kinds": [
+            "published_level",
+            "stock",
+            "flow",
+            "ratio",
+            "price_index",
+            "reported_statement_sample"
+          ],
+          "allow_forecast": false,
+          "allow_preliminary": false
+        },
+        "build_id": "20261203T032138Z-03cbd66a93df"
+      }
+    },
+    "ecb_decision": {
+      "dataset": "ecb_native_monetary_decision",
+      "field": "deposit_facility_percent",
+      "decision": {
+        "ready": true,
+        "reasons": [],
+        "value": 2.5,
+        "raw_value": 2.5,
+        "field": "deposit_facility_percent",
+        "unit": "percent_per_year",
+        "period": "2026-10-29",
+        "source_row_period": "2026-10-29",
+        "observation_age_days": 35,
+        "source_fetch_age_days": 0.008484449236111111,
+        "expected_context_sessions": null,
+        "source_publication_deadline": "unknown unless explicitly supplied by source",
+        "evaluated_at": "2026-12-03T03:29:23.056414+00:00",
+        "policy_id": "research_field/3",
+        "policy_sha256": "20aa6b544244f014a130cdd1f38b4d4b244750fad8e73a2dc3c64631ed993cff",
+        "policy": {
+          "max_observation_age_days": 180,
+          "max_fetch_age_days": 3,
+          "allowed_data_kinds": [
+            "published_level",
+            "stock",
+            "flow",
+            "ratio",
+            "price_index",
+            "reported_statement_sample"
+          ],
+          "allow_forecast": false,
+          "allow_preliminary": false
+        },
+        "build_id": "20261203T032138Z-03cbd66a93df"
+      }
+    },
+    "ecb_effective": {
+      "dataset": "ecb_policy_rate_history",
+      "field": "deposit_facility_percent",
+      "decision": {
+        "ready": true,
+        "reasons": [],
+        "value": 2.5,
+        "raw_value": 2.5,
+        "field": "deposit_facility_percent",
+        "unit": "percent_per_year",
+        "period": "2026-09-16",
+        "source_row_period": "2026-09-16",
+        "observation_age_days": 78,
+        "source_fetch_age_days": 0.008878031724537038,
+        "expected_context_sessions": null,
+        "source_publication_deadline": "unknown unless explicitly supplied by source",
+        "evaluated_at": "2026-12-03T03:29:23.061941+00:00",
+        "policy_id": "research_field/3",
+        "policy_sha256": "8f1998c0ed368e8ae6f6722a37baf536845dab018b127a26ae9779020db8adea",
+        "policy": {
+          "max_observation_age_days": 1100,
+          "max_fetch_age_days": 3,
+          "allowed_data_kinds": [
+            "published_level",
+            "stock",
+            "flow",
+            "ratio",
+            "price_index",
+            "reported_statement_sample"
+          ],
+          "allow_forecast": false,
+          "allow_preliminary": false
+        },
+        "build_id": "20261203T032138Z-03cbd66a93df"
+      }
+    },
+    "boj": {
+      "dataset": "boj_native_overnight_target",
+      "field": "uncollateralized_overnight_call_rate_target_percent",
+      "decision": {
+        "ready": true,
+        "reasons": [],
+        "value": 1.25,
+        "raw_value": 1.25,
+        "field": "uncollateralized_overnight_call_rate_target_percent",
+        "unit": "percent",
+        "period": "2026-10-30",
+        "source_row_period": "2026-10-30",
+        "observation_age_days": 34,
+        "source_fetch_age_days": 0.008496121886574073,
+        "expected_context_sessions": null,
+        "source_publication_deadline": "unknown unless explicitly supplied by source",
+        "evaluated_at": "2026-12-03T03:29:23.064931+00:00",
+        "policy_id": "research_field/3",
+        "policy_sha256": "20aa6b544244f014a130cdd1f38b4d4b244750fad8e73a2dc3c64631ed993cff",
+        "policy": {
+          "max_observation_age_days": 180,
+          "max_fetch_age_days": 3,
+          "allowed_data_kinds": [
+            "published_level",
+            "stock",
+            "flow",
+            "ratio",
+            "price_index",
+            "reported_statement_sample"
+          ],
+          "allow_forecast": false,
+          "allow_preliminary": false
+        },
+        "build_id": "20261203T032138Z-03cbd66a93df"
+      }
+    },
+    "pboc_overnight": {
+      "dataset": "pboc_native_repo_operations",
+      "field": "repo_overnight_rate_percent",
+      "decision": {
+        "ready": true,
+        "reasons": [],
+        "value": 1.25,
+        "raw_value": 1.25,
+        "field": "repo_overnight_rate_percent",
+        "unit": "percent_native_repo_rate",
+        "period": "2026-12-02",
+        "source_row_period": "2026-12-02",
+        "observation_age_days": 1,
+        "source_fetch_age_days": 0.008438274571759259,
+        "expected_context_sessions": null,
+        "source_publication_deadline": "unknown unless explicitly supplied by source",
+        "evaluated_at": "2026-12-03T03:29:23.066923+00:00",
+        "policy_id": "research_field/3",
+        "policy_sha256": "a453c09d53004f43ed2de45584ec38713c751a5586f0b524276d04d419c16ab9",
+        "policy": {
+          "max_observation_age_days": 7,
+          "max_fetch_age_days": 3,
+          "allowed_data_kinds": [
+            "published_level",
+            "stock",
+            "flow",
+            "ratio",
+            "price_index",
+            "reported_statement_sample"
+          ],
+          "allow_forecast": false,
+          "allow_preliminary": false
+        },
+        "build_id": "20261203T032138Z-03cbd66a93df"
+      }
+    },
+    "pboc_missing_tenor": {
+      "dataset": "pboc_native_repo_operations",
+      "field": "repo_7_day_rate_percent",
+      "decision": {
+        "ready": false,
+        "reasons": [
+          "source_field_missing"
+        ],
+        "value": null,
+        "raw_value": null,
+        "field": "repo_7_day_rate_percent",
+        "unit": "percent_native_repo_rate",
+        "period": "2026-12-02",
+        "source_row_period": "2026-12-02",
+        "observation_age_days": 1,
+        "source_fetch_age_days": 0.008438286134259258,
+        "expected_context_sessions": null,
+        "source_publication_deadline": "unknown unless explicitly supplied by source",
+        "evaluated_at": "2026-12-03T03:29:23.067922+00:00",
+        "policy_id": "research_field/3",
+        "policy_sha256": "a453c09d53004f43ed2de45584ec38713c751a5586f0b524276d04d419c16ab9",
+        "policy": {
+          "max_observation_age_days": 7,
+          "max_fetch_age_days": 3,
+          "allowed_data_kinds": [
+            "published_level",
+            "stock",
+            "flow",
+            "ratio",
+            "price_index",
+            "reported_statement_sample"
+          ],
+          "allow_forecast": false,
+          "allow_preliminary": false
+        },
+        "build_id": "20261203T032138Z-03cbd66a93df"
+      }
+    },
+    "cme_wti": {
+      "dataset": "cme_wti_bulletin_settlements",
+      "field": "next_calendar_month_settlement",
+      "decision": {
+        "ready": false,
+        "reasons": [
+          "latest_source_fetch_failed"
+        ],
+        "value": null,
+        "raw_value": 86.41,
+        "field": "next_calendar_month_settlement",
+        "unit": "USD_per_barrel",
+        "period": "2026-12-01",
+        "source_row_period": "2026-12-01",
+        "observation_age_days": 1,
+        "source_fetch_age_days": 0.022801748391203705,
+        "expected_context_sessions": null,
+        "source_publication_deadline": "unknown unless explicitly supplied by source",
+        "evaluated_at": "2026-12-03T03:29:23.071061+00:00",
+        "policy_id": "research_field/3",
+        "policy_sha256": "a453c09d53004f43ed2de45584ec38713c751a5586f0b524276d04d419c16ab9",
+        "policy": {
+          "max_observation_age_days": 7,
+          "max_fetch_age_days": 3,
+          "allowed_data_kinds": [
+            "published_level",
+            "stock",
+            "flow",
+            "ratio",
+            "price_index",
+            "reported_statement_sample"
+          ],
+          "allow_forecast": false,
+          "allow_preliminary": false
+        },
+        "build_id": "20261203T032138Z-03cbd66a93df"
+      }
+    },
+    "cme_gas": {
+      "dataset": "cme_natural_gas_bulletin_settlements",
+      "field": "next_calendar_month_settlement",
+      "decision": {
+        "ready": false,
+        "reasons": [
+          "latest_source_fetch_failed"
+        ],
+        "value": null,
+        "raw_value": 3.485,
+        "field": "next_calendar_month_settlement",
+        "unit": "USD_per_MMBtu",
+        "period": "2026-12-01",
+        "source_row_period": "2026-12-01",
+        "observation_age_days": 1,
+        "source_fetch_age_days": 0.022801783900462964,
+        "expected_context_sessions": null,
+        "source_publication_deadline": "unknown unless explicitly supplied by source",
+        "evaluated_at": "2026-12-03T03:29:23.074129+00:00",
+        "policy_id": "research_field/3",
+        "policy_sha256": "a453c09d53004f43ed2de45584ec38713c751a5586f0b524276d04d419c16ab9",
+        "policy": {
+          "max_observation_age_days": 7,
+          "max_fetch_age_days": 3,
+          "allowed_data_kinds": [
+            "published_level",
+            "stock",
+            "flow",
+            "ratio",
+            "price_index",
+            "reported_statement_sample"
+          ],
+          "allow_forecast": false,
+          "allow_preliminary": false
+        },
+        "build_id": "20261203T032138Z-03cbd66a93df"
+      }
+    },
+    "ibit": {
+      "dataset": "bitcoin_etf_ibit_issuer",
+      "field": "holdings_btc",
+      "decision": {
+        "ready": true,
+        "reasons": [],
+        "value": 725028.8889,
+        "raw_value": 725028.8889,
+        "field": "holdings_btc",
+        "unit": "BTC",
+        "period": "2026-12-01",
+        "source_row_period": "2026-12-02",
+        "observation_age_days": 1,
+        "source_fetch_age_days": 0.010579575729166667,
+        "expected_context_sessions": null,
+        "source_publication_deadline": "unknown unless explicitly supplied by source",
+        "evaluated_at": "2026-12-03T03:29:23.075343+00:00",
+        "policy_id": "research_field/3",
+        "policy_sha256": "a453c09d53004f43ed2de45584ec38713c751a5586f0b524276d04d419c16ab9",
+        "policy": {
+          "max_observation_age_days": 7,
+          "max_fetch_age_days": 3,
+          "allowed_data_kinds": [
+            "published_level",
+            "stock",
+            "flow",
+            "ratio",
+            "price_index",
+            "reported_statement_sample"
+          ],
+          "allow_forecast": false,
+          "allow_preliminary": false
+        },
+        "build_id": "20261203T032138Z-03cbd66a93df"
+      }
+    },
+    "bitview_current_provisional": {
+      "dataset": "btc_bitview_realized_price",
+      "field": "value",
+      "decision": {
+        "ready": false,
+        "reasons": [
+          "preliminary_or_estimated_value_requires_acceptance"
+        ],
+        "value": null,
+        "raw_value": 52808.16,
+        "field": "value",
+        "unit": "USD_per_BTC",
+        "period": "2026-12-03",
+        "source_row_period": "2026-12-03",
+        "observation_age_days": 0,
+        "source_fetch_age_days": 0.008785832048611112,
+        "expected_context_sessions": null,
+        "source_publication_deadline": "unknown unless explicitly supplied by source",
+        "evaluated_at": "2026-12-03T03:29:23.095889+00:00",
+        "policy_id": "research_field/3",
+        "policy_sha256": "4134fd0e0a150cfbeac38a8d0da824ecc8ac522a7749c331a3071685b24ab952",
+        "policy": {
+          "max_observation_age_days": 3,
+          "max_fetch_age_days": 3,
+          "allowed_data_kinds": [
+            "published_level",
+            "stock",
+            "flow",
+            "ratio",
+            "price_index",
+            "reported_statement_sample"
+          ],
+          "allow_forecast": false,
+          "allow_preliminary": false
+        },
+        "build_id": "20261203T032138Z-03cbd66a93df"
+      }
+    },
+    "bitview_closed": {
+      "dataset": "btc_bitview_realized_price",
+      "field": "value",
+      "decision": {
+        "ready": true,
+        "reasons": [],
+        "value": 52810.22,
+        "raw_value": 52810.22,
+        "field": "value",
+        "unit": "USD_per_BTC",
+        "period": "2026-12-02",
+        "source_row_period": "2026-12-02",
+        "observation_age_days": 1,
+        "source_fetch_age_days": 0.008785832048611112,
+        "expected_context_sessions": null,
+        "source_publication_deadline": "unknown unless explicitly supplied by source",
+        "evaluated_at": "2026-12-03T03:29:23.095889+00:00",
+        "policy_id": "research_field/3",
+        "policy_sha256": "16da2d4ead2811faf6ae244cb961ebe3c803b42c66ac98b2e072b5be24d0dae1",
+        "policy": {
+          "max_observation_age_days": 3,
+          "max_fetch_age_days": 3,
+          "allowed_data_kinds": [
+            "published_level",
+            "stock",
+            "flow",
+            "ratio",
+            "price_index",
+            "reported_statement_sample"
+          ],
+          "allow_forecast": false,
+          "allow_preliminary": false,
+          "period": "2026-12-02"
+        },
+        "build_id": "20261203T032138Z-03cbd66a93df"
+      }
+    },
+    "usgs_estimate_default": {
+      "dataset": "usgs_silver_production",
+      "field": "mine_production_world",
+      "decision": {
+        "ready": false,
+        "reasons": [
+          "preliminary_or_estimated_value_requires_acceptance"
+        ],
+        "value": null,
+        "raw_value": 26000.0,
+        "field": "mine_production_world",
+        "unit": "metric_tonnes",
+        "period": "2025-01-01",
+        "source_row_period": "2025-01-01",
+        "observation_age_days": 701,
+        "source_fetch_age_days": 0.00885531306712963,
+        "expected_context_sessions": null,
+        "source_publication_deadline": "unknown unless explicitly supplied by source",
+        "evaluated_at": "2026-12-03T03:29:23.099049+00:00",
+        "policy_id": "research_field/3",
+        "policy_sha256": "9a587ead49f8c9c80fb938724f62600f0708336de793849937a2628614374d87",
+        "policy": {
+          "max_observation_age_days": 800,
+          "max_fetch_age_days": 3,
+          "allowed_data_kinds": [
+            "published_level",
+            "stock",
+            "flow",
+            "ratio",
+            "price_index",
+            "reported_statement_sample"
+          ],
+          "allow_forecast": false,
+          "allow_preliminary": false
+        },
+        "build_id": "20261203T032138Z-03cbd66a93df"
+      }
+    },
+    "usgs_estimate_accepted": {
+      "dataset": "usgs_silver_production",
+      "field": "mine_production_world",
+      "decision": {
+        "ready": true,
+        "reasons": [],
+        "value": 26000.0,
+        "raw_value": 26000.0,
+        "field": "mine_production_world",
+        "unit": "metric_tonnes",
+        "period": "2025-01-01",
+        "source_row_period": "2025-01-01",
+        "observation_age_days": 701,
+        "source_fetch_age_days": 0.00885531306712963,
+        "expected_context_sessions": null,
+        "source_publication_deadline": "unknown unless explicitly supplied by source",
+        "evaluated_at": "2026-12-03T03:29:23.099049+00:00",
+        "policy_id": "research_field/3",
+        "policy_sha256": "78048eb70a1837ef285ecf115fee70c7d6fb0df82cba0f6ec6969dcf7c546713",
+        "policy": {
+          "max_observation_age_days": 800,
+          "max_fetch_age_days": 3,
+          "allowed_data_kinds": [
+            "published_level",
+            "stock",
+            "flow",
+            "ratio",
+            "price_index",
+            "reported_statement_sample"
+          ],
+          "allow_forecast": false,
+          "allow_preliminary": true
+        },
+        "build_id": "20261203T032138Z-03cbd66a93df"
+      }
+    },
+    "copper_cost_default": {
+      "dataset": "cochilco_chile_copper_c1_cost",
+      "field": "c1_cash_cost_usd_lb",
+      "decision": {
+        "ready": false,
+        "reasons": [
+          "data_kind_requires_explicit_acceptance"
+        ],
+        "value": null,
+        "raw_value": 1.808,
+        "field": "c1_cash_cost_usd_lb",
+        "unit": "USD_per_pound",
+        "period": "2025-01-01",
+        "source_row_period": "2025-01-01",
+        "observation_age_days": 701,
+        "source_fetch_age_days": 0.008600721041666667,
+        "expected_context_sessions": null,
+        "source_publication_deadline": "unknown unless explicitly supplied by source",
+        "evaluated_at": "2026-12-03T03:29:23.102298+00:00",
+        "policy_id": "research_field/3",
+        "policy_sha256": "9a587ead49f8c9c80fb938724f62600f0708336de793849937a2628614374d87",
+        "policy": {
+          "max_observation_age_days": 800,
+          "max_fetch_age_days": 3,
+          "allowed_data_kinds": [
+            "published_level",
+            "stock",
+            "flow",
+            "ratio",
+            "price_index",
+            "reported_statement_sample"
+          ],
+          "allow_forecast": false,
+          "allow_preliminary": false
+        },
+        "build_id": "20261203T032138Z-03cbd66a93df"
+      }
+    },
+    "copper_cost_accepted": {
+      "dataset": "cochilco_chile_copper_c1_cost",
+      "field": "c1_cash_cost_usd_lb",
+      "decision": {
+        "ready": true,
+        "reasons": [],
+        "value": 1.808,
+        "raw_value": 1.808,
+        "field": "c1_cash_cost_usd_lb",
+        "unit": "USD_per_pound",
+        "period": "2025-01-01",
+        "source_row_period": "2025-01-01",
+        "observation_age_days": 701,
+        "source_fetch_age_days": 0.00860073349537037,
+        "expected_context_sessions": null,
+        "source_publication_deadline": "unknown unless explicitly supplied by source",
+        "evaluated_at": "2026-12-03T03:29:23.103374+00:00",
+        "policy_id": "research_field/3",
+        "policy_sha256": "7ee2accbf8c42bebfa8f61a16eb1e9e81486ee2a3c88fef133626ba91a3353d4",
+        "policy": {
+          "max_observation_age_days": 800,
+          "max_fetch_age_days": 3,
+          "allowed_data_kinds": [
+            "industry_estimate"
+          ],
+          "allow_forecast": false,
+          "allow_preliminary": false
+        },
+        "build_id": "20261203T032138Z-03cbd66a93df"
+      }
+    },
+    "iea_default": {
+      "dataset": "iea_upstream_investment_2026",
+      "field": "upstream_oil_gas_billion_usd_2025",
+      "decision": {
+        "ready": false,
+        "reasons": [
+          "data_kind_requires_explicit_acceptance",
+          "forecast_not_allowed"
+        ],
+        "value": null,
+        "raw_value": 546.0,
+        "field": "upstream_oil_gas_billion_usd_2025",
+        "unit": "billion_USD_2025_real",
+        "period": "2026-01-01",
+        "source_row_period": "2026-01-01",
+        "observation_age_days": 336,
+        "source_fetch_age_days": 0.008647056956018518,
+        "expected_context_sessions": null,
+        "source_publication_deadline": "unknown unless explicitly supplied by source",
+        "evaluated_at": "2026-12-03T03:29:23.105721+00:00",
+        "policy_id": "research_field/3",
+        "policy_sha256": "9a587ead49f8c9c80fb938724f62600f0708336de793849937a2628614374d87",
+        "policy": {
+          "max_observation_age_days": 800,
+          "max_fetch_age_days": 3,
+          "allowed_data_kinds": [
+            "published_level",
+            "stock",
+            "flow",
+            "ratio",
+            "price_index",
+            "reported_statement_sample"
+          ],
+          "allow_forecast": false,
+          "allow_preliminary": false
+        },
+        "build_id": "20261203T032138Z-03cbd66a93df"
+      }
+    },
+    "iea_accepted": {
+      "dataset": "iea_upstream_investment_2026",
+      "field": "upstream_oil_gas_billion_usd_2025",
+      "decision": {
+        "ready": true,
+        "reasons": [],
+        "value": 546.0,
+        "raw_value": 546.0,
+        "field": "upstream_oil_gas_billion_usd_2025",
+        "unit": "billion_USD_2025_real",
+        "period": "2026-01-01",
+        "source_row_period": "2026-01-01",
+        "observation_age_days": 336,
+        "source_fetch_age_days": 0.008647056956018518,
+        "expected_context_sessions": null,
+        "source_publication_deadline": "unknown unless explicitly supplied by source",
+        "evaluated_at": "2026-12-03T03:29:23.105721+00:00",
+        "policy_id": "research_field/3",
+        "policy_sha256": "27307046a9364bddbd9163b79151648d845e38b09e7b5cc6c2108ba4a28e59c0",
+        "policy": {
+          "max_observation_age_days": 800,
+          "max_fetch_age_days": 3,
+          "allowed_data_kinds": [
+            "forecast"
+          ],
+          "allow_forecast": true,
+          "allow_preliminary": false
+        },
+        "build_id": "20261203T032138Z-03cbd66a93df"
+      }
+    },
+    "silver_restricted": {
+      "dataset": "silver_primary_aisc_h1_2026",
+      "field": "primary_silver_aisc_usd_oz",
+      "decision": {
+        "ready": false,
+        "reasons": [
+          "source_field_missing",
+          "source_redistribution_restricted"
+        ],
+        "value": null,
+        "raw_value": null,
+        "field": "primary_silver_aisc_usd_oz",
+        "unit": "USD_per_troy_ounce",
+        "period": null,
+        "source_row_period": null,
+        "observation_age_days": null,
+        "source_fetch_age_days": 0.00858920980324074,
+        "expected_context_sessions": null,
+        "source_publication_deadline": "unknown unless explicitly supplied by source",
+        "evaluated_at": "2026-12-03T03:29:23.107727+00:00",
+        "policy_id": "research_field/3",
+        "policy_sha256": "2df4bc8496159801f9c09eec128b04a137fbd4bca77e180c26f77eeccf63d4bc",
+        "policy": {
+          "max_observation_age_days": 550,
+          "max_fetch_age_days": 3,
+          "allowed_data_kinds": [
+            "industry_estimate"
+          ],
+          "allow_forecast": false,
+          "allow_preliminary": false
+        },
+        "build_id": "20261203T032138Z-03cbd66a93df"
+      }
+    },
+    "gld_restricted": {
+      "dataset": "gold_etf_gld_issuer_history",
+      "field": "holdings_gold_tonnes",
+      "decision": {
+        "ready": false,
+        "reasons": [
+          "source_field_missing",
+          "source_redistribution_restricted"
+        ],
+        "value": null,
+        "raw_value": null,
+        "field": "holdings_gold_tonnes",
+        "unit": "metric_tonnes",
+        "period": null,
+        "source_row_period": null,
+        "observation_age_days": null,
+        "source_fetch_age_days": 0.010614695844907408,
+        "expected_context_sessions": null,
+        "source_publication_deadline": "unknown unless explicitly supplied by source",
+        "evaluated_at": "2026-12-03T03:29:23.109721+00:00",
+        "policy_id": "research_field/3",
+        "policy_sha256": "a453c09d53004f43ed2de45584ec38713c751a5586f0b524276d04d419c16ab9",
+        "policy": {
+          "max_observation_age_days": 7,
+          "max_fetch_age_days": 3,
+          "allowed_data_kinds": [
+            "published_level",
+            "stock",
+            "flow",
+            "ratio",
+            "price_index",
+            "reported_statement_sample"
+          ],
+          "allow_forecast": false,
+          "allow_preliminary": false
+        },
+        "build_id": "20261203T032138Z-03cbd66a93df"
+      }
+    },
+    "hpg_native_shares": {
+      "dataset": "vietnam_hpg_issuer_reviewed_quarter",
+      "field": "shares_outstanding",
+      "decision": {
+        "ready": true,
+        "reasons": [],
+        "value": 8442964520,
+        "raw_value": 8442964520,
+        "field": "shares_outstanding",
+        "unit": "shares",
+        "period": "2026-09-30",
+        "source_row_period": "2026-09-30",
+        "observation_age_days": 64,
+        "source_fetch_age_days": 0.010533700393518518,
+        "expected_context_sessions": null,
+        "source_publication_deadline": "unknown unless explicitly supplied by source",
+        "evaluated_at": "2026-12-03T03:29:23.111714+00:00",
+        "policy_id": "research_field/3",
+        "policy_sha256": "20aa6b544244f014a130cdd1f38b4d4b244750fad8e73a2dc3c64631ed993cff",
+        "policy": {
+          "max_observation_age_days": 180,
+          "max_fetch_age_days": 3,
+          "allowed_data_kinds": [
+            "published_level",
+            "stock",
+            "flow",
+            "ratio",
+            "price_index",
+            "reported_statement_sample"
+          ],
+          "allow_forecast": false,
+          "allow_preliminary": false
+        },
+        "build_id": "20261203T032138Z-03cbd66a93df"
+      }
+    },
+    "hpg_native_parent_equity": {
+      "dataset": "vietnam_hpg_issuer_reviewed_quarter",
+      "field": "owners_equity_vnd",
+      "decision": {
+        "ready": true,
+        "reasons": [],
+        "value": 148795417583205,
+        "raw_value": 148795417583205,
+        "field": "owners_equity_vnd",
+        "unit": "VND",
+        "period": "2026-09-30",
+        "source_row_period": "2026-09-30",
+        "observation_age_days": 64,
+        "source_fetch_age_days": 0.010533700393518518,
+        "expected_context_sessions": null,
+        "source_publication_deadline": "unknown unless explicitly supplied by source",
+        "evaluated_at": "2026-12-03T03:29:23.111714+00:00",
+        "policy_id": "research_field/3",
+        "policy_sha256": "20aa6b544244f014a130cdd1f38b4d4b244750fad8e73a2dc3c64631ed993cff",
+        "policy": {
+          "max_observation_age_days": 180,
+          "max_fetch_age_days": 3,
+          "allowed_data_kinds": [
+            "published_level",
+            "stock",
+            "flow",
+            "ratio",
+            "price_index",
+            "reported_statement_sample"
+          ],
+          "allow_forecast": false,
+          "allow_preliminary": false
+        },
+        "build_id": "20261203T032138Z-03cbd66a93df"
+      }
+    },
+    "hpg_annual_ocr": {
+      "dataset": "vietnam_hpg_native_annual_income_ocr",
+      "field": "parent_profit_vnd",
+      "decision": {
+        "ready": true,
+        "reasons": [],
+        "value": 15453174006223,
+        "raw_value": 15453174006223,
+        "field": "parent_profit_vnd",
+        "unit": "VND",
+        "period": "2025-12-31",
+        "source_row_period": "2025-12-31",
+        "observation_age_days": 337,
+        "source_fetch_age_days": 0.008531397777777778,
+        "expected_context_sessions": null,
+        "source_publication_deadline": "unknown unless explicitly supplied by source",
+        "evaluated_at": "2026-12-03T03:29:23.112768+00:00",
+        "policy_id": "research_field/3",
+        "policy_sha256": "9a587ead49f8c9c80fb938724f62600f0708336de793849937a2628614374d87",
+        "policy": {
+          "max_observation_age_days": 800,
+          "max_fetch_age_days": 3,
+          "allowed_data_kinds": [
+            "published_level",
+            "stock",
+            "flow",
+            "ratio",
+            "price_index",
+            "reported_statement_sample"
+          ],
+          "allow_forecast": false,
+          "allow_preliminary": false
+        },
+        "build_id": "20261203T032138Z-03cbd66a93df"
+      }
+    },
+    "hpg_registered": {
+      "dataset": "vietnam_hpg_vsdc_registered_shares",
+      "field": "registered_shares",
+      "decision": {
+        "ready": true,
+        "reasons": [],
+        "value": 8442964520,
+        "raw_value": 8442964520,
+        "field": "registered_shares",
+        "unit": "shares",
+        "period": "2026-06-29",
+        "source_row_period": "2026-06-29",
+        "observation_age_days": 157,
+        "source_fetch_age_days": 0.008820776018518519,
+        "expected_context_sessions": null,
+        "source_publication_deadline": "unknown unless explicitly supplied by source",
+        "evaluated_at": "2026-12-03T03:29:23.115048+00:00",
+        "policy_id": "research_field/3",
+        "policy_sha256": "9a587ead49f8c9c80fb938724f62600f0708336de793849937a2628614374d87",
+        "policy": {
+          "max_observation_age_days": 800,
+          "max_fetch_age_days": 3,
+          "allowed_data_kinds": [
+            "published_level",
+            "stock",
+            "flow",
+            "ratio",
+            "price_index",
+            "reported_statement_sample"
+          ],
+          "allow_forecast": false,
+          "allow_preliminary": false
+        },
+        "build_id": "20261203T032138Z-03cbd66a93df"
+      }
+    },
+    "hpg_current_provisional": {
+      "dataset": "vietnam_hpg_prices",
+      "field": "close_vnd",
+      "decision": {
+        "ready": false,
+        "reasons": [
+          "preliminary_or_estimated_value_requires_acceptance"
+        ],
+        "value": null,
+        "raw_value": 20250.0,
+        "field": "close_vnd",
+        "unit": "VND_per_share",
+        "period": "2026-12-03",
+        "source_row_period": "2026-12-03",
+        "observation_age_days": 0,
+        "source_fetch_age_days": 0.01061529957175926,
+        "expected_context_sessions": null,
+        "source_publication_deadline": "unknown unless explicitly supplied by source",
+        "evaluated_at": "2026-12-03T03:29:23.161883+00:00",
+        "policy_id": "research_field/3",
+        "policy_sha256": "a453c09d53004f43ed2de45584ec38713c751a5586f0b524276d04d419c16ab9",
+        "policy": {
+          "max_observation_age_days": 7,
+          "max_fetch_age_days": 3,
+          "allowed_data_kinds": [
+            "published_level",
+            "stock",
+            "flow",
+            "ratio",
+            "price_index",
+            "reported_statement_sample"
+          ],
+          "allow_forecast": false,
+          "allow_preliminary": false
+        },
+        "build_id": "20261203T032138Z-03cbd66a93df"
+      }
+    },
+    "hpg_closed_vnd": {
+      "dataset": "vietnam_hpg_prices",
+      "field": "close_vnd",
+      "decision": {
+        "ready": true,
+        "reasons": [],
+        "value": 20050.0,
+        "raw_value": 20050.0,
+        "field": "close_vnd",
+        "unit": "VND_per_share",
+        "period": "2026-12-02",
+        "source_row_period": "2026-12-02",
+        "observation_age_days": 1,
+        "source_fetch_age_days": 0.01061529957175926,
+        "expected_context_sessions": null,
+        "source_publication_deadline": "unknown unless explicitly supplied by source",
+        "evaluated_at": "2026-12-03T03:29:23.161883+00:00",
+        "policy_id": "research_field/3",
+        "policy_sha256": "f401d688f9c8b7e6dfaa08b6b3d1b92ec0352a2dd1e68969c6c655050035c219",
+        "policy": {
+          "max_observation_age_days": 7,
+          "max_fetch_age_days": 3,
+          "allowed_data_kinds": [
+            "published_level",
+            "stock",
+            "flow",
+            "ratio",
+            "price_index",
+            "reported_statement_sample"
+          ],
+          "allow_forecast": false,
+          "allow_preliminary": false,
+          "period": "2026-12-02"
+        },
+        "build_id": "20261203T032138Z-03cbd66a93df"
+      }
+    },
+    "hpg_adjusted_unverified": {
+      "dataset": "vietnam_hpg_prices",
+      "field": "adjusted_close",
+      "decision": {
+        "ready": false,
+        "reasons": [
+          "unit_not_verified",
+          "preliminary_or_estimated_value_requires_acceptance",
+          "provider_adjustment_method_and_corporate_action_reconciliation_unverified"
+        ],
+        "value": null,
+        "raw_value": 20.25,
+        "field": "adjusted_close",
+        "unit": "provider_display_unit_unverified",
+        "period": "2026-12-03",
+        "source_row_period": "2026-12-03",
+        "observation_age_days": 0,
+        "source_fetch_age_days": 0.010615311967592593,
+        "expected_context_sessions": null,
+        "source_publication_deadline": "unknown unless explicitly supplied by source",
+        "evaluated_at": "2026-12-03T03:29:23.162954+00:00",
+        "policy_id": "research_field/3",
+        "policy_sha256": "a453c09d53004f43ed2de45584ec38713c751a5586f0b524276d04d419c16ab9",
+        "policy": {
+          "max_observation_age_days": 7,
+          "max_fetch_age_days": 3,
+          "allowed_data_kinds": [
+            "published_level",
+            "stock",
+            "flow",
+            "ratio",
+            "price_index",
+            "reported_statement_sample"
+          ],
+          "allow_forecast": false,
+          "allow_preliminary": false
+        },
+        "build_id": "20261203T032138Z-03cbd66a93df"
+      }
+    },
+    "pmi_survey_default": {
+      "dataset": "sp_us_manufacturing_public_release",
+      "field": "manufacturing_pmi",
+      "decision": {
+        "ready": false,
+        "reasons": [
+          "data_kind_requires_explicit_acceptance",
+          "latest_source_fetch_failed"
+        ],
+        "value": null,
+        "raw_value": 54.9,
+        "field": "manufacturing_pmi",
+        "unit": "diffusion_index_50_neutral",
+        "period": "2026-10-01",
+        "source_row_period": "2026-10-01",
+        "observation_age_days": 63,
+        "source_fetch_age_days": 0.023126898391203705,
+        "expected_context_sessions": null,
+        "source_publication_deadline": "unknown unless explicitly supplied by source",
+        "evaluated_at": "2026-12-03T03:29:23.164021+00:00",
+        "policy_id": "research_field/3",
+        "policy_sha256": "60a796d80548a6b0a0cc5d2b76db90194b59e1337e5d8853d83d47f93dd6714b",
+        "policy": {
+          "max_observation_age_days": 90,
+          "max_fetch_age_days": 3,
+          "allowed_data_kinds": [
+            "published_level",
+            "stock",
+            "flow",
+            "ratio",
+            "price_index",
+            "reported_statement_sample"
+          ],
+          "allow_forecast": false,
+          "allow_preliminary": false
+        },
+        "build_id": "20261203T032138Z-03cbd66a93df"
+      }
+    },
+    "pmi_public_subset": {
+      "dataset": "sp_us_manufacturing_public_release",
+      "field": "manufacturing_pmi",
+      "decision": {
+        "ready": false,
+        "reasons": [
+          "latest_source_fetch_failed"
+        ],
+        "value": null,
+        "raw_value": 54.9,
+        "field": "manufacturing_pmi",
+        "unit": "diffusion_index_50_neutral",
+        "period": "2026-10-01",
+        "source_row_period": "2026-10-01",
+        "observation_age_days": 63,
+        "source_fetch_age_days": 0.023126898391203705,
+        "expected_context_sessions": null,
+        "source_publication_deadline": "unknown unless explicitly supplied by source",
+        "evaluated_at": "2026-12-03T03:29:23.164021+00:00",
+        "policy_id": "research_field/3",
+        "policy_sha256": "c92716e736bc4f8c33004f106b507a5dc77e026f1ac51f74e9c91fb54b41d14c",
+        "policy": {
+          "max_observation_age_days": 90,
+          "max_fetch_age_days": 3,
+          "allowed_data_kinds": [
+            "survey"
+          ],
+          "allow_forecast": false,
+          "allow_preliminary": false
+        },
+        "build_id": "20261203T032138Z-03cbd66a93df"
+      }
+    }
+  },
+  "models": [
+    {
+      "id": "model:mining_electricity_historical_survey_scenario",
+      "data_kind": "model",
+      "ready_for_current_valuation": false,
+      "scope": "Current reported network quantities with explicitly historical survey efficiency and power-cost assumptions",
+      "assumptions_policy": "Historical survey medians accepted as scenario assumptions, not current measured network costs; 144 target blocks/day is an expectation, not observed blocks",
+      "lineage": [
+        {
+          "parameter": "hashrate_th_s",
+          "dataset": "btc_hashrate",
+          "field": "value",
+          "decision": {
+            "ready": true,
+            "reasons": [],
+            "value": 1053011899.6248152,
+            "raw_value": 1053011899.6248152,
+            "field": "value",
+            "unit": "Hash Rate TH/s",
+            "period": "2026-12-02",
+            "source_row_period": "2026-12-02",
+            "observation_age_days": 1,
+            "source_fetch_age_days": 0.005358796296296296,
+            "expected_context_sessions": null,
+            "source_publication_deadline": "unknown unless explicitly supplied by source",
+            "evaluated_at": "2026-12-03T03:21:38+00:00",
+            "policy_id": "research_field/3",
+            "policy_sha256": "b5be65c656fdf9eca41f00f96f92a042e2dce003950469f50ca7a3680c73f1fd",
+            "policy": {
+              "max_observation_age_days": 7,
+              "max_fetch_age_days": 3,
+              "allowed_data_kinds": [
+                "published_level",
+                "survey"
+              ],
+              "allow_forecast": false,
+              "allow_preliminary": false
+            }
+          }
+        },
+        {
+          "parameter": "efficiency_j_th",
+          "dataset": "cambridge_mining_hardware_efficiency",
+          "field": "estimated_hardware_efficiency_j_th",
+          "decision": {
+            "ready": true,
+            "reasons": [],
+            "value": 28.2,
+            "raw_value": 28.2,
+            "field": "estimated_hardware_efficiency_j_th",
+            "unit": "joules_per_terahash",
+            "period": "2024-06-01",
+            "source_row_period": "2024-06-01",
+            "observation_age_days": 915,
+            "source_fetch_age_days": 0.0050810185185185186,
+            "expected_context_sessions": null,
+            "source_publication_deadline": "unknown unless explicitly supplied by source",
+            "evaluated_at": "2026-12-03T03:21:38+00:00",
+            "policy_id": "research_field/3",
+            "policy_sha256": "aa98e81ed39655f41fe1a012818fc00e14f78b5d18904c269efc2cc7bc8e0840",
+            "policy": {
+              "max_observation_age_days": 1200,
+              "max_fetch_age_days": 3,
+              "allowed_data_kinds": [
+                "published_level",
+                "survey"
+              ],
+              "allow_forecast": false,
+              "allow_preliminary": false
+            }
+          }
+        },
+        {
+          "parameter": "electricity_usd_kwh",
+          "dataset": "cambridge_mining_cost_survey_2025",
+          "field": "median_electricity_usd_kwh",
+          "decision": {
+            "ready": true,
+            "reasons": [],
+            "value": 0.045,
+            "raw_value": 0.045,
+            "field": "median_electricity_usd_kwh",
+            "unit": "USD_per_kWh",
+            "period": "2025-01-01",
+            "source_row_period": "2025-01-01",
+            "observation_age_days": 701,
+            "source_fetch_age_days": 0.0050810185185185186,
+            "expected_context_sessions": null,
+            "source_publication_deadline": "unknown unless explicitly supplied by source",
+            "evaluated_at": "2026-12-03T03:21:38+00:00",
+            "policy_id": "research_field/3",
+            "policy_sha256": "aa98e81ed39655f41fe1a012818fc00e14f78b5d18904c269efc2cc7bc8e0840",
+            "policy": {
+              "max_observation_age_days": 1200,
+              "max_fetch_age_days": 3,
+              "allowed_data_kinds": [
+                "published_level",
+                "survey"
+              ],
+              "allow_forecast": false,
+              "allow_preliminary": false
+            }
+          }
+        },
+        {
+          "parameter": "subsidy_btc",
+          "dataset": "bitcoin_chain_tip",
+          "field": "subsidy_btc",
+          "decision": {
+            "ready": true,
+            "reasons": [],
+            "value": 3.125,
+            "raw_value": 3.125,
+            "field": "subsidy_btc",
+            "unit": "BTC_per_block",
+            "period": "2026-12-03T03:06:17+00:00",
+            "source_row_period": "2026-12-03T03:06:17+00:00",
+            "observation_age_days": 0.010659722222222221,
+            "source_fetch_age_days": 0.005324074074074074,
+            "expected_context_sessions": null,
+            "source_publication_deadline": "unknown unless explicitly supplied by source",
+            "evaluated_at": "2026-12-03T03:21:38+00:00",
+            "policy_id": "research_field/3",
+            "policy_sha256": "024c2384312412a5cf1554c6db3ce94a3a05a80314ebaf2b8f6361cd167619f9",
+            "policy": {
+              "max_observation_age_days": 1,
+              "max_fetch_age_days": 3,
+              "allowed_data_kinds": [
+                "published_level",
+                "survey"
+              ],
+              "allow_forecast": false,
+              "allow_preliminary": false
+            }
+          }
+        },
+        {
+          "parameter": "fees_btc_day",
+          "dataset": "btc_fees",
+          "field": "value",
+          "decision": {
+            "ready": true,
+            "reasons": [],
+            "value": 3.12747274,
+            "raw_value": 3.12747274,
+            "field": "value",
+            "unit": "BTC",
+            "period": "2026-12-02",
+            "source_row_period": "2026-12-02",
+            "observation_age_days": 1,
+            "source_fetch_age_days": 0.005324074074074074,
+            "expected_context_sessions": null,
+            "source_publication_deadline": "unknown unless explicitly supplied by source",
+            "evaluated_at": "2026-12-03T03:21:38+00:00",
+            "policy_id": "research_field/3",
+            "policy_sha256": "b5be65c656fdf9eca41f00f96f92a042e2dce003950469f50ca7a3680c73f1fd",
+            "policy": {
+              "max_observation_age_days": 7,
+              "max_fetch_age_days": 3,
+              "allowed_data_kinds": [
+                "published_level",
+                "survey"
+              ],
+              "allow_forecast": false,
+              "allow_preliminary": false
+            }
+          }
+        }
+      ],
+      "missing_dependencies": [],
+      "status": "computed_scenario",
+      "result": {
+        "model_id": "mining_electricity_only/1",
+        "data_kind": "model",
+        "assumptions": {
+          "hashrate_th_s": 1053011899.6248152,
+          "efficiency_j_th": 28.2,
+          "electricity_usd_kwh": 0.045,
+          "subsidy_btc": 3.125,
+          "fees_btc_day": 3.12747274,
+          "blocks_day": 144
+        },
+        "energy_kwh_day": 712678453.666075,
+        "electricity_usd_day": 32070530.414973374,
+        "modeled_btc_day": 453.12747274,
+        "electricity_usd_per_btc": 70775.95675461313,
+        "formula": "TH/s * J/TH * 24 / 1000 * USD/kWh / (blocks/day * BTC/block + BTC fees/day)",
+        "scope": "Electricity only; excludes hardware, finance, cooling/PUE, downtime and pool fees. Not a spot fair value or universal breakeven."
+      }
+    },
+    {
+      "id": "model:realized_metrics_same_provider",
+      "data_kind": "model",
+      "status": "not_computable",
+      "namespace": "computed_same_provider/1",
+      "period": "2026-05-24",
+      "ready_for_current_valuation": false,
+      "result": null,
+      "missing_dependencies": [
+        "market_cap_usd",
+        "realized_cap_usd",
+        "supply_btc"
+      ],
+      "scope": "No last-nonnull substitution for missing current realized cap; provider MVRV and model values use separate namespaces"
+    },
+    {
+      "id": "model:btc_bitview_realized_metrics",
+      "data_kind": "model",
+      "namespace": "computed_bitview_all_utxo/1",
+      "period": "2026-12-02",
+      "ready_for_current_valuation": false,
+      "scope": "Bitview all-UTXO observations for the previous complete UTC day; LTH/STH partition uses 150 days, not 155",
+      "lineage": [
+        {
+          "parameter": "market_cap",
+          "dataset": "btc_bitview_market_cap",
+          "field": "value",
+          "decision": {
+            "ready": true,
+            "reasons": [],
+            "value": 1185976735075.92,
+            "raw_value": 1185976735075.92,
+            "field": "value",
+            "unit": "USD",
+            "period": "2026-12-02",
+            "source_row_period": "2026-12-02",
+            "observation_age_days": 1,
+            "source_fetch_age_days": 0.0034027777777777776,
+            "expected_context_sessions": null,
+            "source_publication_deadline": "unknown unless explicitly supplied by source",
+            "evaluated_at": "2026-12-03T03:21:38+00:00",
+            "policy_id": "research_field/3",
+            "policy_sha256": "16da2d4ead2811faf6ae244cb961ebe3c803b42c66ac98b2e072b5be24d0dae1",
+            "policy": {
+              "max_observation_age_days": 3,
+              "max_fetch_age_days": 3,
+              "allowed_data_kinds": [
+                "published_level",
+                "stock",
+                "flow",
+                "ratio",
+                "price_index",
+                "reported_statement_sample"
+              ],
+              "allow_forecast": false,
+              "allow_preliminary": false,
+              "period": "2026-12-02"
+            }
+          }
+        },
+        {
+          "parameter": "realized_cap",
+          "dataset": "btc_bitview_realized_cap",
+          "field": "value",
+          "decision": {
+            "ready": true,
+            "reasons": [],
+            "value": 1062552997589.11,
+            "raw_value": 1062552997589.11,
+            "field": "value",
+            "unit": "USD",
+            "period": "2026-12-02",
+            "source_row_period": "2026-12-02",
+            "observation_age_days": 1,
+            "source_fetch_age_days": 0.0033912037037037036,
+            "expected_context_sessions": null,
+            "source_publication_deadline": "unknown unless explicitly supplied by source",
+            "evaluated_at": "2026-12-03T03:21:38+00:00",
+            "policy_id": "research_field/3",
+            "policy_sha256": "16da2d4ead2811faf6ae244cb961ebe3c803b42c66ac98b2e072b5be24d0dae1",
+            "policy": {
+              "max_observation_age_days": 3,
+              "max_fetch_age_days": 3,
+              "allowed_data_kinds": [
+                "published_level",
+                "stock",
+                "flow",
+                "ratio",
+                "price_index",
+                "reported_statement_sample"
+              ],
+              "allow_forecast": false,
+              "allow_preliminary": false,
+              "period": "2026-12-02"
+            }
+          }
+        },
+        {
+          "parameter": "price",
+          "dataset": "btc_bitview_price",
+          "field": "value",
+          "decision": {
+            "ready": true,
+            "reasons": [],
+            "value": 58944.54,
+            "raw_value": 58944.54,
+            "field": "value",
+            "unit": "USD_per_BTC",
+            "period": "2026-12-02",
+            "source_row_period": "2026-12-02",
+            "observation_age_days": 1,
+            "source_fetch_age_days": 0.0033796296296296296,
+            "expected_context_sessions": null,
+            "source_publication_deadline": "unknown unless explicitly supplied by source",
+            "evaluated_at": "2026-12-03T03:21:38+00:00",
+            "policy_id": "research_field/3",
+            "policy_sha256": "16da2d4ead2811faf6ae244cb961ebe3c803b42c66ac98b2e072b5be24d0dae1",
+            "policy": {
+              "max_observation_age_days": 3,
+              "max_fetch_age_days": 3,
+              "allowed_data_kinds": [
+                "published_level",
+                "stock",
+                "flow",
+                "ratio",
+                "price_index",
+                "reported_statement_sample"
+              ],
+              "allow_forecast": false,
+              "allow_preliminary": false,
+              "period": "2026-12-02"
+            }
+          }
+        },
+        {
+          "parameter": "realized_price",
+          "dataset": "btc_bitview_realized_price",
+          "field": "value",
+          "decision": {
+            "ready": true,
+            "reasons": [],
+            "value": 52810.22,
+            "raw_value": 52810.22,
+            "field": "value",
+            "unit": "USD_per_BTC",
+            "period": "2026-12-02",
+            "source_row_period": "2026-12-02",
+            "observation_age_days": 1,
+            "source_fetch_age_days": 0.0034027777777777776,
+            "expected_context_sessions": null,
+            "source_publication_deadline": "unknown unless explicitly supplied by source",
+            "evaluated_at": "2026-12-03T03:21:38+00:00",
+            "policy_id": "research_field/3",
+            "policy_sha256": "16da2d4ead2811faf6ae244cb961ebe3c803b42c66ac98b2e072b5be24d0dae1",
+            "policy": {
+              "max_observation_age_days": 3,
+              "max_fetch_age_days": 3,
+              "allowed_data_kinds": [
+                "published_level",
+                "stock",
+                "flow",
+                "ratio",
+                "price_index",
+                "reported_statement_sample"
+              ],
+              "allow_forecast": false,
+              "allow_preliminary": false,
+              "period": "2026-12-02"
+            }
+          }
+        },
+        {
+          "parameter": "mvrv",
+          "dataset": "btc_bitview_mvrv",
+          "field": "value",
+          "decision": {
+            "ready": true,
+            "reasons": [],
+            "value": 1.1161578,
+            "raw_value": 1.1161578,
+            "field": "value",
+            "unit": "ratio",
+            "period": "2026-12-02",
+            "source_row_period": "2026-12-02",
+            "observation_age_days": 1,
+            "source_fetch_age_days": 0.0033796296296296296,
+            "expected_context_sessions": null,
+            "source_publication_deadline": "unknown unless explicitly supplied by source",
+            "evaluated_at": "2026-12-03T03:21:38+00:00",
+            "policy_id": "research_field/3",
+            "policy_sha256": "16da2d4ead2811faf6ae244cb961ebe3c803b42c66ac98b2e072b5be24d0dae1",
+            "policy": {
+              "max_observation_age_days": 3,
+              "max_fetch_age_days": 3,
+              "allowed_data_kinds": [
+                "published_level",
+                "stock",
+                "flow",
+                "ratio",
+                "price_index",
+                "reported_statement_sample"
+              ],
+              "allow_forecast": false,
+              "allow_preliminary": false,
+              "period": "2026-12-02"
+            }
+          }
+        },
+        {
+          "parameter": "lth_supply",
+          "dataset": "btc_bitview_lth_supply",
+          "field": "value",
+          "decision": {
+            "ready": true,
+            "reasons": [],
+            "value": 16029231.45398471,
+            "raw_value": 16029231.45398471,
+            "field": "value",
+            "unit": "BTC",
+            "period": "2026-12-02",
+            "source_row_period": "2026-12-02",
+            "observation_age_days": 1,
+            "source_fetch_age_days": 0.0033680555555555556,
+            "expected_context_sessions": null,
+            "source_publication_deadline": "unknown unless explicitly supplied by source",
+            "evaluated_at": "2026-12-03T03:21:38+00:00",
+            "policy_id": "research_field/3",
+            "policy_sha256": "16da2d4ead2811faf6ae244cb961ebe3c803b42c66ac98b2e072b5be24d0dae1",
+            "policy": {
+              "max_observation_age_days": 3,
+              "max_fetch_age_days": 3,
+              "allowed_data_kinds": [
+                "published_level",
+                "stock",
+                "flow",
+                "ratio",
+                "price_index",
+                "reported_statement_sample"
+              ],
+              "allow_forecast": false,
+              "allow_preliminary": false,
+              "period": "2026-12-02"
+            }
+          }
+        },
+        {
+          "parameter": "sth_supply",
+          "dataset": "btc_bitview_sth_supply",
+          "field": "value",
+          "decision": {
+            "ready": true,
+            "reasons": [],
+            "value": 4090982.14130203,
+            "raw_value": 4090982.14130203,
+            "field": "value",
+            "unit": "BTC",
+            "period": "2026-12-02",
+            "source_row_period": "2026-12-02",
+            "observation_age_days": 1,
+            "source_fetch_age_days": 0.0033680555555555556,
+            "expected_context_sessions": null,
+            "source_publication_deadline": "unknown unless explicitly supplied by source",
+            "evaluated_at": "2026-12-03T03:21:38+00:00",
+            "policy_id": "research_field/3",
+            "policy_sha256": "16da2d4ead2811faf6ae244cb961ebe3c803b42c66ac98b2e072b5be24d0dae1",
+            "policy": {
+              "max_observation_age_days": 3,
+              "max_fetch_age_days": 3,
+              "allowed_data_kinds": [
+                "published_level",
+                "stock",
+                "flow",
+                "ratio",
+                "price_index",
+                "reported_statement_sample"
+              ],
+              "allow_forecast": false,
+              "allow_preliminary": false,
+              "period": "2026-12-02"
+            }
+          }
+        },
+        {
+          "parameter": "lth_realized_price",
+          "dataset": "btc_bitview_lth_realized_price",
+          "field": "value",
+          "decision": {
+            "ready": true,
+            "reasons": [],
+            "value": 48103.5,
+            "raw_value": 48103.5,
+            "field": "value",
+            "unit": "USD_per_BTC",
+            "period": "2026-12-02",
+            "source_row_period": "2026-12-02",
+            "observation_age_days": 1,
+            "source_fetch_age_days": 0.0030555555555555557,
+            "expected_context_sessions": null,
+            "source_publication_deadline": "unknown unless explicitly supplied by source",
+            "evaluated_at": "2026-12-03T03:21:38+00:00",
+            "policy_id": "research_field/3",
+            "policy_sha256": "16da2d4ead2811faf6ae244cb961ebe3c803b42c66ac98b2e072b5be24d0dae1",
+            "policy": {
+              "max_observation_age_days": 3,
+              "max_fetch_age_days": 3,
+              "allowed_data_kinds": [
+                "published_level",
+                "stock",
+                "flow",
+                "ratio",
+                "price_index",
+                "reported_statement_sample"
+              ],
+              "allow_forecast": false,
+              "allow_preliminary": false,
+              "period": "2026-12-02"
+            }
+          }
+        },
+        {
+          "parameter": "sth_realized_price",
+          "dataset": "btc_bitview_sth_realized_price",
+          "field": "value",
+          "decision": {
+            "ready": true,
+            "reasons": [],
+            "value": 71252.05,
+            "raw_value": 71252.05,
+            "field": "value",
+            "unit": "USD_per_BTC",
+            "period": "2026-12-02",
+            "source_row_period": "2026-12-02",
+            "observation_age_days": 1,
+            "source_fetch_age_days": 0.003298611111111111,
+            "expected_context_sessions": null,
+            "source_publication_deadline": "unknown unless explicitly supplied by source",
+            "evaluated_at": "2026-12-03T03:21:38+00:00",
+            "policy_id": "research_field/3",
+            "policy_sha256": "16da2d4ead2811faf6ae244cb961ebe3c803b42c66ac98b2e072b5be24d0dae1",
+            "policy": {
+              "max_observation_age_days": 3,
+              "max_fetch_age_days": 3,
+              "allowed_data_kinds": [
+                "published_level",
+                "stock",
+                "flow",
+                "ratio",
+                "price_index",
+                "reported_statement_sample"
+              ],
+              "allow_forecast": false,
+              "allow_preliminary": false,
+              "period": "2026-12-02"
+            }
+          }
+        }
+      ],
+      "missing_dependencies": [],
+      "status": "computed_observed_metrics",
+      "result": {
+        "mvrv_computed": 1.1161577236776457,
+        "mvrv_reported": 1.1161578,
+        "realized_price_usd_btc": 52810.22,
+        "implied_utxo_supply_btc": 20120213.595286686,
+        "mvrv_z_population_available_history": 0.198352182351643,
+        "mvrv_formula": "same-period Bitview market_cap / realized_cap",
+        "implied_supply_formula": "same-period Bitview market_cap / price; provider all-UTXO valuation supply, not protocol issued supply",
+        "provider_cap_ratio_checks": "MVRV and realized-price identities checked to relative tolerance 1e-6",
+        "z_denominator": {
+          "formula": "population standard deviation (ddof=0) of positive daily market cap from first priced observation through selected day",
+          "stddev_usd": 622245422377.061,
+          "observations": 5953,
+          "first_period": "2010-08-16",
+          "last_period": "2026-12-02",
+          "definition": "No missing/nonpositive observation allowed after first priced day; pre-price zeros/nulls excluded",
+          "source_dataset": "btc_bitview_market_cap",
+          "scope": "Cumulative available priced history in this namespace; not a claim of Glassnode or Coin Metrics MVRV-Z equivalence"
+        },
+        "cohort_total_utxo_supply_btc": 20120213.595286738,
+        "cohort_partition_agrees_with_implied_utxo_supply": true,
+        "lth_supply_share_pct": 79.66730262614925,
+        "sth_supply_share_pct": 20.33269737385076
+      },
+      "ready_for_current_metrics": true
+    },
+    {
+      "id": "model:hpg_native_annual_ytd_bridge",
+      "data_kind": "model",
+      "namespace": "hpg_reported_basis_bridge/1",
+      "status": "computed_reported_basis_scenario",
+      "result": {
+        "net_revenue_ttm_vnd": 216450925388301,
+        "net_profit_ttm_vnd": 27634202663350,
+        "parent_profit_ttm_vnd": 27446445485211,
+        "cfo_ttm_vnd": 29500627281843,
+        "formula": "native FY2025 + native nine-month 2026 - native comparative nine-month 2025",
+        "limitation": "Annual and interim forms cite different Vietnamese accounting regimes; these arithmetic bridges are not a verified restated TTM or reported EPS. Parent profit excludes NCI; consolidated profit remains separate."
+      },
+      "lineage": [
+        {
+          "dataset": "vietnam_hpg_issuer_reviewed_annual",
+          "field": "net_revenue_vnd",
+          "decision": {
+            "ready": true,
+            "reasons": [],
+            "value": 156116094618482,
+            "raw_value": 156116094618482,
+            "field": "net_revenue_vnd",
+            "unit": "VND",
+            "period": "2025-12-31",
+            "source_row_period": "2025-12-31",
+            "observation_age_days": 337,
+            "source_fetch_age_days": 0.003148148148148148,
+            "expected_context_sessions": null,
+            "source_publication_deadline": "unknown unless explicitly supplied by source",
+            "evaluated_at": "2026-12-03T03:21:38+00:00",
+            "policy_id": "research_field/3",
+            "policy_sha256": "9a587ead49f8c9c80fb938724f62600f0708336de793849937a2628614374d87",
+            "policy": {
+              "max_observation_age_days": 800,
+              "max_fetch_age_days": 3,
+              "allowed_data_kinds": [
+                "published_level",
+                "stock",
+                "flow",
+                "ratio",
+                "price_index",
+                "reported_statement_sample"
+              ],
+              "allow_forecast": false,
+              "allow_preliminary": false
+            }
+          }
+        },
+        {
+          "dataset": "vietnam_hpg_issuer_reviewed_annual",
+          "field": "net_profit_vnd",
+          "decision": {
+            "ready": true,
+            "reasons": [],
+            "value": 15514931571606,
+            "raw_value": 15514931571606,
+            "field": "net_profit_vnd",
+            "unit": "VND",
+            "period": "2025-12-31",
+            "source_row_period": "2025-12-31",
+            "observation_age_days": 337,
+            "source_fetch_age_days": 0.003148148148148148,
+            "expected_context_sessions": null,
+            "source_publication_deadline": "unknown unless explicitly supplied by source",
+            "evaluated_at": "2026-12-03T03:21:38+00:00",
+            "policy_id": "research_field/3",
+            "policy_sha256": "9a587ead49f8c9c80fb938724f62600f0708336de793849937a2628614374d87",
+            "policy": {
+              "max_observation_age_days": 800,
+              "max_fetch_age_days": 3,
+              "allowed_data_kinds": [
+                "published_level",
+                "stock",
+                "flow",
+                "ratio",
+                "price_index",
+                "reported_statement_sample"
+              ],
+              "allow_forecast": false,
+              "allow_preliminary": false
+            }
+          }
+        },
+        {
+          "dataset": "vietnam_hpg_issuer_reviewed_annual",
+          "field": "parent_profit_vnd",
+          "decision": {
+            "ready": true,
+            "reasons": [],
+            "value": 15453174006223,
+            "raw_value": 15453174006223,
+            "field": "parent_profit_vnd",
+            "unit": "VND",
+            "period": "2025-12-31",
+            "source_row_period": "2025-12-31",
+            "observation_age_days": 337,
+            "source_fetch_age_days": 0.003148148148148148,
+            "expected_context_sessions": null,
+            "source_publication_deadline": "unknown unless explicitly supplied by source",
+            "evaluated_at": "2026-12-03T03:21:38+00:00",
+            "policy_id": "research_field/3",
+            "policy_sha256": "9a587ead49f8c9c80fb938724f62600f0708336de793849937a2628614374d87",
+            "policy": {
+              "max_observation_age_days": 800,
+              "max_fetch_age_days": 3,
+              "allowed_data_kinds": [
+                "published_level",
+                "stock",
+                "flow",
+                "ratio",
+                "price_index",
+                "reported_statement_sample"
+              ],
+              "allow_forecast": false,
+              "allow_preliminary": false
+            }
+          }
+        },
+        {
+          "dataset": "vietnam_hpg_issuer_reviewed_annual",
+          "field": "cfo_vnd",
+          "decision": {
+            "ready": true,
+            "reasons": [],
+            "value": 17365859056591,
+            "raw_value": 17365859056591,
+            "field": "cfo_vnd",
+            "unit": "VND",
+            "period": "2025-12-31",
+            "source_row_period": "2025-12-31",
+            "observation_age_days": 337,
+            "source_fetch_age_days": 0.003148148148148148,
+            "expected_context_sessions": null,
+            "source_publication_deadline": "unknown unless explicitly supplied by source",
+            "evaluated_at": "2026-12-03T03:21:38+00:00",
+            "policy_id": "research_field/3",
+            "policy_sha256": "9a587ead49f8c9c80fb938724f62600f0708336de793849937a2628614374d87",
+            "policy": {
+              "max_observation_age_days": 800,
+              "max_fetch_age_days": 3,
+              "allowed_data_kinds": [
+                "published_level",
+                "stock",
+                "flow",
+                "ratio",
+                "price_index",
+                "reported_statement_sample"
+              ],
+              "allow_forecast": false,
+              "allow_preliminary": false
+            }
+          }
+        },
+        {
+          "dataset": "vietnam_hpg_issuer_reviewed_quarter",
+          "field": "net_revenue_ytd_vnd",
+          "decision": {
+            "ready": true,
+            "reasons": [],
+            "value": 170273936838530,
+            "raw_value": 170273936838530,
+            "field": "net_revenue_ytd_vnd",
+            "unit": "VND",
+            "period": "2026-09-30",
+            "source_row_period": "2026-09-30",
+            "observation_age_days": 64,
+            "source_fetch_age_days": 0.005150462962962963,
+            "expected_context_sessions": null,
+            "source_publication_deadline": "unknown unless explicitly supplied by source",
+            "evaluated_at": "2026-12-03T03:21:38+00:00",
+            "policy_id": "research_field/3",
+            "policy_sha256": "9a587ead49f8c9c80fb938724f62600f0708336de793849937a2628614374d87",
+            "policy": {
+              "max_observation_age_days": 800,
+              "max_fetch_age_days": 3,
+              "allowed_data_kinds": [
+                "published_level",
+                "stock",
+                "flow",
+                "ratio",
+                "price_index",
+                "reported_statement_sample"
+              ],
+              "allow_forecast": false,
+              "allow_preliminary": false
+            }
+          }
+        },
+        {
+          "dataset": "vietnam_hpg_issuer_reviewed_quarter",
+          "field": "net_revenue_prior_ytd_vnd",
+          "decision": {
+            "ready": true,
+            "reasons": [],
+            "value": 109939106068711,
+            "raw_value": 109939106068711,
+            "field": "net_revenue_prior_ytd_vnd",
+            "unit": "VND",
+            "period": "2025-09-30",
+            "source_row_period": "2026-09-30",
+            "observation_age_days": 429,
+            "source_fetch_age_days": 0.005150462962962963,
+            "expected_context_sessions": null,
+            "source_publication_deadline": "unknown unless explicitly supplied by source",
+            "evaluated_at": "2026-12-03T03:21:38+00:00",
+            "policy_id": "research_field/3",
+            "policy_sha256": "9a587ead49f8c9c80fb938724f62600f0708336de793849937a2628614374d87",
+            "policy": {
+              "max_observation_age_days": 800,
+              "max_fetch_age_days": 3,
+              "allowed_data_kinds": [
+                "published_level",
+                "stock",
+                "flow",
+                "ratio",
+                "price_index",
+                "reported_statement_sample"
+              ],
+              "allow_forecast": false,
+              "allow_preliminary": false
+            }
+          }
+        },
+        {
+          "dataset": "vietnam_hpg_issuer_reviewed_quarter",
+          "field": "net_profit_ytd_vnd",
+          "decision": {
+            "ready": true,
+            "reasons": [],
+            "value": 23745852930083,
+            "raw_value": 23745852930083,
+            "field": "net_profit_ytd_vnd",
+            "unit": "VND",
+            "period": "2026-09-30",
+            "source_row_period": "2026-09-30",
+            "observation_age_days": 64,
+            "source_fetch_age_days": 0.005150462962962963,
+            "expected_context_sessions": null,
+            "source_publication_deadline": "unknown unless explicitly supplied by source",
+            "evaluated_at": "2026-12-03T03:21:38+00:00",
+            "policy_id": "research_field/3",
+            "policy_sha256": "9a587ead49f8c9c80fb938724f62600f0708336de793849937a2628614374d87",
+            "policy": {
+              "max_observation_age_days": 800,
+              "max_fetch_age_days": 3,
+              "allowed_data_kinds": [
+                "published_level",
+                "stock",
+                "flow",
+                "ratio",
+                "price_index",
+                "reported_statement_sample"
+              ],
+              "allow_forecast": false,
+              "allow_preliminary": false
+            }
+          }
+        },
+        {
+          "dataset": "vietnam_hpg_issuer_reviewed_quarter",
+          "field": "net_profit_prior_ytd_vnd",
+          "decision": {
+            "ready": true,
+            "reasons": [],
+            "value": 11626581838339,
+            "raw_value": 11626581838339,
+            "field": "net_profit_prior_ytd_vnd",
+            "unit": "VND",
+            "period": "2025-09-30",
+            "source_row_period": "2026-09-30",
+            "observation_age_days": 429,
+            "source_fetch_age_days": 0.005150462962962963,
+            "expected_context_sessions": null,
+            "source_publication_deadline": "unknown unless explicitly supplied by source",
+            "evaluated_at": "2026-12-03T03:21:38+00:00",
+            "policy_id": "research_field/3",
+            "policy_sha256": "9a587ead49f8c9c80fb938724f62600f0708336de793849937a2628614374d87",
+            "policy": {
+              "max_observation_age_days": 800,
+              "max_fetch_age_days": 3,
+              "allowed_data_kinds": [
+                "published_level",
+                "stock",
+                "flow",
+                "ratio",
+                "price_index",
+                "reported_statement_sample"
+              ],
+              "allow_forecast": false,
+              "allow_preliminary": false
+            }
+          }
+        },
+        {
+          "dataset": "vietnam_hpg_issuer_reviewed_quarter",
+          "field": "parent_profit_ytd_vnd",
+          "decision": {
+            "ready": true,
+            "reasons": [],
+            "value": 23582361859679,
+            "raw_value": 23582361859679,
+            "field": "parent_profit_ytd_vnd",
+            "unit": "VND",
+            "period": "2026-09-30",
+            "source_row_period": "2026-09-30",
+            "observation_age_days": 64,
+            "source_fetch_age_days": 0.005150462962962963,
+            "expected_context_sessions": null,
+            "source_publication_deadline": "unknown unless explicitly supplied by source",
+            "evaluated_at": "2026-12-03T03:21:38+00:00",
+            "policy_id": "research_field/3",
+            "policy_sha256": "9a587ead49f8c9c80fb938724f62600f0708336de793849937a2628614374d87",
+            "policy": {
+              "max_observation_age_days": 800,
+              "max_fetch_age_days": 3,
+              "allowed_data_kinds": [
+                "published_level",
+                "stock",
+                "flow",
+                "ratio",
+                "price_index",
+                "reported_statement_sample"
+              ],
+              "allow_forecast": false,
+              "allow_preliminary": false
+            }
+          }
+        },
+        {
+          "dataset": "vietnam_hpg_issuer_reviewed_quarter",
+          "field": "parent_profit_prior_ytd_vnd",
+          "decision": {
+            "ready": true,
+            "reasons": [],
+            "value": 11589090380691,
+            "raw_value": 11589090380691,
+            "field": "parent_profit_prior_ytd_vnd",
+            "unit": "VND",
+            "period": "2025-09-30",
+            "source_row_period": "2026-09-30",
+            "observation_age_days": 429,
+            "source_fetch_age_days": 0.005150462962962963,
+            "expected_context_sessions": null,
+            "source_publication_deadline": "unknown unless explicitly supplied by source",
+            "evaluated_at": "2026-12-03T03:21:38+00:00",
+            "policy_id": "research_field/3",
+            "policy_sha256": "9a587ead49f8c9c80fb938724f62600f0708336de793849937a2628614374d87",
+            "policy": {
+              "max_observation_age_days": 800,
+              "max_fetch_age_days": 3,
+              "allowed_data_kinds": [
+                "published_level",
+                "stock",
+                "flow",
+                "ratio",
+                "price_index",
+                "reported_statement_sample"
+              ],
+              "allow_forecast": false,
+              "allow_preliminary": false
+            }
+          }
+        },
+        {
+          "dataset": "vietnam_hpg_issuer_reviewed_quarter",
+          "field": "cfo_ytd_vnd",
+          "decision": {
+            "ready": true,
+            "reasons": [],
+            "value": 20936329304403,
+            "raw_value": 20936329304403,
+            "field": "cfo_ytd_vnd",
+            "unit": "VND",
+            "period": "2026-09-30",
+            "source_row_period": "2026-09-30",
+            "observation_age_days": 64,
+            "source_fetch_age_days": 0.005150462962962963,
+            "expected_context_sessions": null,
+            "source_publication_deadline": "unknown unless explicitly supplied by source",
+            "evaluated_at": "2026-12-03T03:21:38+00:00",
+            "policy_id": "research_field/3",
+            "policy_sha256": "9a587ead49f8c9c80fb938724f62600f0708336de793849937a2628614374d87",
+            "policy": {
+              "max_observation_age_days": 800,
+              "max_fetch_age_days": 3,
+              "allowed_data_kinds": [
+                "published_level",
+                "stock",
+                "flow",
+                "ratio",
+                "price_index",
+                "reported_statement_sample"
+              ],
+              "allow_forecast": false,
+              "allow_preliminary": false
+            }
+          }
+        },
+        {
+          "dataset": "vietnam_hpg_issuer_reviewed_quarter",
+          "field": "cfo_prior_ytd_vnd",
+          "decision": {
+            "ready": true,
+            "reasons": [],
+            "value": 8801561079151,
+            "raw_value": 8801561079151,
+            "field": "cfo_prior_ytd_vnd",
+            "unit": "VND",
+            "period": "2025-09-30",
+            "source_row_period": "2026-09-30",
+            "observation_age_days": 429,
+            "source_fetch_age_days": 0.005150462962962963,
+            "expected_context_sessions": null,
+            "source_publication_deadline": "unknown unless explicitly supplied by source",
+            "evaluated_at": "2026-12-03T03:21:38+00:00",
+            "policy_id": "research_field/3",
+            "policy_sha256": "9a587ead49f8c9c80fb938724f62600f0708336de793849937a2628614374d87",
+            "policy": {
+              "max_observation_age_days": 800,
+              "max_fetch_age_days": 3,
+              "allowed_data_kinds": [
+                "published_level",
+                "stock",
+                "flow",
+                "ratio",
+                "price_index",
+                "reported_statement_sample"
+              ],
+              "allow_forecast": false,
+              "allow_preliminary": false
+            }
+          }
+        }
+      ],
+      "missing_dependencies": [],
+      "ready_for_current_valuation": false,
+      "scope": "Configured HPG consolidated VND: FY2025 plus nine months 2026 minus comparative nine months 2025. Raw reported-basis scenario; cross-regime restatement reconciliation remains required.",
+      "period": "2026-09-30"
+    }
+  ],
+  "offline_replay_verified": true,
+  "offline_replay_checks": 29,
+  "integrity_failures": []
+}
