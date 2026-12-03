@@ -32,10 +32,10 @@
     },
     {
       "id": "vietnam", "page": "vietnam", "label": "Chứng khoán VN", "icon": "▤",
-      "description": "Giá, thanh khoản và báo cáo doanh nghiệp trong danh sách theo dõi.",
-      "scope": "Phạm vi hiện tại: HPG · HOSE",
-      "assets": ["hpg"], "primary_assets": ["hpg"],
-      "notice": "Hiện có dữ liệu mẫu HPG. Trang này chưa đại diện cho VN-Index, toàn bộ cổ phiếu hoặc các ngành.",
+      "description": "Toàn bộ cổ phiếu niêm yết và đăng ký giao dịch trên HOSE, HNX, UPCoM; VN-Index và các chỉ số tham chiếu.",
+      "scope": "HOSE · HNX · UPCoM",
+      "assets": ["vnindex", "hpg"], "primary_assets": ["vnindex"],
+      "notice": "Giá và thống kê được cập nhật theo toàn bộ danh sách mã của nguồn. Dữ liệu báo cáo doanh nghiệp đã đối chiếu hiện có riêng cho HPG.",
       "drivers": [
         {"kind": "research", "id": "vietnam_hpg_prices", "field": "matched_volume", "label": "Khối lượng khớp lệnh HPG", "required_unit": "shares", "previous_native_session": true, "note": "Số cổ phiếu khớp lệnh của phiên trước gần nhất trong nguồn."},
         {"kind": "research", "id": "vietnam_hpg_issuer_reviewed_quarter", "field": "net_revenue_ytd_vnd", "label": "Doanh thu thuần HPG", "required_unit": "VND", "display_multiplier": 1e-9, "display_unit": "tỷ VND", "note": "Hợp nhất; lũy kế chín tháng, giữ đúng kỳ báo cáo."},

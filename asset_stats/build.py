@@ -276,6 +276,11 @@ def _build(cfg, config_path, source_dir, output_dir, as_of, context):
             macro = dict(schema_version=1, as_of_date=as_of.isoformat(), status="error", indicators={},
                          errors=[str(exc)], indicator_count=0, published_count=0, computed_count=0)
             errors.append(f"macro: {exc}")
+    vietnam=None
+    vn_config=cfg.get('vietnam_data',{})
+    if vn_config.get('enabled') and reader.path(vn_config['directory']+'/manifest.json').exists():
+        from .vietnam import export_vietnam
+        vietnam=export_vietnam(reader,output_dir,context,as_of,cfg['defaults'],vn_config)
     status = "incomplete" if errors else "ok"
     metadata = dict(**context, status=status, asset_count=len(assets),
                     upstream=dict(**cfg["upstream"], **git_metadata(source_dir)),
@@ -297,13 +302,18 @@ def _build(cfg, config_path, source_dir, output_dir, as_of, context):
     export_history(series, assets, output_dir, context)
     export_source_evidence(series, output_dir, context)
     operational=health(assets,macro,context)
+    if vietnam:operational['vietnam']=vietnam
     if research is not None:
         from .research import export_research
         operational['research']=export_research(research,assets,macro,output_dir,context)
+    if vietnam:
+        from .vietnam import register_catalog
+        register_catalog(output_dir,context)
     operational['independent_comparison']=dict(status=comparison['status'],checked_at=comparison.get('checked_at'),path='source_comparison.json')
     atomic_text(output_dir/'health.json',json_text(operational))
     atomic_text(output_dir/'source_comparison.json',json_text(comparison))
     return dict(generated_at=datetime.now(timezone.utc).isoformat(timespec="seconds"), **metadata,
+                vietnam=vietnam,
                 macro_status=macro["status"] if macro is not None else "disabled",
                 macro_indicator_count=macro["indicator_count"] if macro is not None else 0,
                 macro_warnings=macro.get("warnings", []) if macro is not None else [],

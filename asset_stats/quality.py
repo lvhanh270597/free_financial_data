@@ -97,6 +97,11 @@ def row_usability(row):
 
 
 def source_fetch(reader, spec, as_of):
+    if spec.get('vietnam_index'):
+        source=spec['vietnam_source']
+        return normalize_fetch(dict(status=source.get('status','unknown'),last_attempt_status=source.get('last_attempt_status'),
+            last_attempt_at=source.get('last_attempt_at'),last_successful_fetch_at=source.get('last_successful_fetch_at'),
+            evidence_path='vietnam_data/data/manifest.json',scope='VNINDEX'),as_of)
     report_path, state, fetched, scope = None, "unknown", None, None
     attempts = {}
     if spec.get("auto_price"):

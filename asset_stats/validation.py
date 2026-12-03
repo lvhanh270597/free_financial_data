@@ -76,7 +76,30 @@ def validate_document(value,path):
     # published identity while validating the equivalent canonical IANA zone.
     ZoneInfo('Asia/Ho_Chi_Minh' if value['as_of_timezone']=='Asia/Saigon' else value['as_of_timezone'])
     if value.get('schema_revision') not in ('1.2','1.3'):return
-    if path.startswith('assets/'):
+    if path.startswith('vietnam/assets/'):
+        from .vietnam import SYMBOL,COLUMNS,valid
+        symbol=value['asset']['symbol']
+        require(SYMBOL.fullmatch(symbol) and path=='vietnam/assets/'+symbol+'.json','Vietnam asset path/identity mismatch')
+        require(value['artifact_kind']=='vietnam_price_asset/1' and value['history']['columns']==COLUMNS,'Invalid Vietnam price schema')
+        rows=value['history']['rows'];dates=[r[0] for r in rows]
+        require(dates==sorted(set(dates)),'Vietnam price periods must be unique and sorted')
+        for r in rows:
+            require(len(r)==8 and isinstance(r[7],list),'Invalid Vietnam OHLCV row');iso_day(r[0])
+            for number in r[1:7]:numeric(number)
+        quote=value['quote']
+        if quote['ready']:
+            require(quote['value'] is not None and not quote['reasons'] and value['source']['unit_verified'],'Unverified Vietnam quote approved')
+            matched=next((r for r in rows if r[0]==quote['period']),None)
+            require(matched is not None and valid(matched) and matched[4]==quote['value'] and matched[0]<value['as_of_date'],'Vietnam quote requires its exact completed native observation')
+        else:require(quote['value'] is None,'Refused Vietnam value must be null')
+    elif path=='vietnam/index.json':
+        from .vietnam import SYMBOL
+        items=value['instruments'];symbols=[i['symbol'] for i in items]
+        require(len(symbols)==len(set(symbols))==value['stock_count']+value['index_count'],'Vietnam universe count/identity mismatch')
+        for item in items:
+            require(SYMBOL.fullmatch(item['symbol']) and item['path']==f"vietnam/assets/{item['symbol']}.json",'Unsafe Vietnam index reference')
+            require(len(item['sha256'])==64 and item['bytes']>0,'Vietnam artifact integrity reference missing')
+    elif path.startswith('assets/'):
         price_snapshot(value)
     elif path=='statistics.json':
         for item in value['assets'].values():price_snapshot(item)

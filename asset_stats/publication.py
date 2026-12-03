@@ -153,6 +153,8 @@ def finalize(stage, context):
 
 
 def manifest_for(stage, context):
+    from .vietnam import finalize_index
+    finalize_index(stage)
     files = []
     for path in sorted(stage.rglob("*")):
         if path.is_file():
