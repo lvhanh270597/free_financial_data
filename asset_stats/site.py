@@ -118,7 +118,10 @@ def build_site(data_dir, output_dir, web_dir, config_path, pipeline_status_overr
         for filename in ("source_manifest.json", "chart_series.json"):
             if (data_dir / filename).exists():
                 atomic_text(output_dir / "data" / filename, (data_dir / filename).read_text(encoding="utf-8"))
-    return dict(pages=len(PAGES), assets=len(stats["assets"]), status=stats["status"], as_of_date=stats["as_of_date"], output=str(output_dir))
+    package_bytes=sum(path.stat().st_size for path in output_dir.rglob('*') if path.is_file())
+    require(package_bytes<=900_000_000,'Pages package exceeds the 900 MB publication budget; inspect storage before deploying')
+    return dict(pages=len(PAGES), assets=len(stats["assets"]), status=stats["status"], as_of_date=stats["as_of_date"], output=str(output_dir),
+        package_bytes=package_bytes,package_budget_bytes=900_000_000)
 
 
 def main(argv=None):

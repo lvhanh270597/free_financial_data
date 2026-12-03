@@ -2,6 +2,7 @@
 import hashlib
 import csv
 import json
+import io
 import math
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
@@ -126,15 +127,16 @@ def validate_document(value,path):
             require(row.get('is_closed') is None or type(row['is_closed']) is bool,'Invalid closed-bar enum')
 
 
-def validate_cross_files(folder):
-    stats=json.loads((folder/'statistics.json').read_text(encoding='utf-8'))
+def validate_cross_files(folder,read_bytes=None):
+    read_bytes=read_bytes or (lambda name:(folder/name).read_bytes())
+    stats=json.loads(read_bytes('statistics.json'))
     if stats.get('schema_revision') not in ('1.2','1.3'):return
-    skill=json.loads((folder/'skill_inputs.json').read_text(encoding='utf-8'))
-    with (folder/'latest.csv').open(encoding='utf-8',newline='') as stream:
+    skill=json.loads(read_bytes('skill_inputs.json'))
+    with io.StringIO(read_bytes('latest.csv').decode('utf-8'),newline='') as stream:
         latest={row['asset_id']:row for row in csv.DictReader(stream)}
     for pid,item in stats['assets'].items():
         if item['status']=='error':continue
-        history=json.loads((folder/f'history/{pid}.json').read_text(encoding='utf-8'))
+        history=json.loads(read_bytes(f'history/{pid}.json'))
         source=item['latest_source_observation']
         last=history['observations'][-1]
         require((last['date'],last['close'])==(source['date'],source['value']),f'History/source mismatch: {pid}')
@@ -147,7 +149,7 @@ def validate_cross_files(folder):
         require(latest[pid]['date']==last['date'],f'Latest CSV/history date mismatch: {pid}')
         csv_value=float(latest[pid]['latest_value']) if latest[pid]['latest_value'] else None
         require(csv_value==last['close'],f'Latest CSV/history value mismatch: {pid}')
-        asset=json.loads((folder/f'assets/{pid}.json').read_text(encoding='utf-8'))
+        asset=json.loads(read_bytes(f'assets/{pid}.json'))
         require(all(asset.get(key)==value for key,value in item.items()) and asset.get('upstream')==stats.get('upstream'),f'Asset/statistics mismatch: {pid}')
         require(last['quality_flags']==source['quality_flags'],f'Flags mismatch: {pid}')
         for days,window in item['calendar_windows'].items():

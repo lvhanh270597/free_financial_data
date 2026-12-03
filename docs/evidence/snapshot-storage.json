@@ -1,0 +1,37 @@
+{
+  "status": "local_verified",
+  "migration": {
+    "status": "ok",
+    "checked_at": "2026-12-03T12:54:25.146166+00:00",
+    "build_id": "20261203T032138Z-03cbd66a93df",
+    "before_bytes": 776540237,
+    "after_bytes": 240582937,
+    "saved_bytes": 535957300,
+    "reduction_percent": 69.01861287581934,
+    "retained_builds": [
+      "20261202T160001Z-960766bbec11",
+      "20261202T162537Z-0ec051429cfa",
+      "20261203T032138Z-03cbd66a93df"
+    ],
+    "verified_historical_artifacts": 572,
+    "verified_current_aliases": 216,
+    "original_manifests_unchanged": true,
+    "current_alias_bytes_unchanged": true,
+    "convention": "Gzip transport only; original JSON/CSV bytes, data identities and hashes are preserved. Snapshot filenames gain .gz; current aliases stay plain JSON/CSV."
+  },
+  "build_id": "20261203T032138Z-03cbd66a93df",
+  "site_before_bytes": 787706809,
+  "site_after_bytes": 251749621,
+  "data_after_bytes": 240583049,
+  "normalized_aliases_identical_to_previous_commit": true,
+  "html_and_frontend_content_unchanged": true,
+  "html_comparison": "Compared to Git with CRLF normalized to LF; JSON/CSV aliases were compared byte for byte",
+  "public_tests": 135,
+  "source_data_rebuilt": false,
+  "snapshot_transport": {
+    "encoding": "gzip",
+    "path_suffix": ".gz",
+    "integrity": "Manifest bytes/sha256 describe the original decompressed JSON/CSV; output_manifest.json stays uncompressed"
+  },
+  "site_reduction_percent": 68.04018727226719
+}

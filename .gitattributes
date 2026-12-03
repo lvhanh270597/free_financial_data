@@ -1,3 +1,6 @@
 # Output manifests hash exact UTF-8/LF bytes, including on Windows checkouts.
 data/** text eol=lf
 site/data/** text eol=lf
+
+# Snapshot transport bytes must never undergo line-ending conversion.
+*.gz binary

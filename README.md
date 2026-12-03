@@ -4,6 +4,8 @@ Tính thống kê từ CSV của repo [`lvhanh270597/financial_data`](https://gi
 
 ## Dashboard HTML và GitHub Pages
 
+Các snapshot đã chuyển sang [lưu gzip không mất dữ liệu](docs/snapshot-storage.md), giảm gói Pages từ khoảng **788 MB xuống 252 MB**. JSON/CSV hiện tại mà skills đang đọc giữ nguyên URL và nội dung; reader của repo tự giải nén snapshot rồi kiểm tra hash gốc.
+
 Bản hợp đồng **1.3** bổ sung [danh mục dữ liệu](https://lvhanh270597.github.io/free_financial_data/coverage.html), catalog máy đọc, dữ liệu chuyên biệt và chính sách theo từng trường. Xem [báo cáo bàn giao tổng thể](docs/complete-build-report.md), [đợt mở rộng 151 dataset ngày 03/12/2026](docs/coverage-expansion-2026-12-03.md) và [reader mẫu](examples/read_research.py) để ghim snapshot, kiểm tra độ mới, nguồn và phát lại offline. Trường còn thiếu, có xung đột hoặc chưa được xác minh được ghi rõ trong `data/blocked_sources.json`.
 
 Mở dashboard tại **[lvhanh270597.github.io/free_financial_data](https://lvhanh270597.github.io/free_financial_data/)** sau khi triển khai Pages, hoặc mở trực tiếp [`site/index.html`](site/index.html) trên máy. Trang dùng HTML/CSS/JavaScript và dữ liệu đóng gói cùng repo; không cần server, CDN hay API khi xem local.

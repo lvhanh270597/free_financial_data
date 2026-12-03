@@ -11,7 +11,7 @@ from pathlib import Path
 from urllib.parse import urlencode, urljoin
 from urllib.request import Request, urlopen
 
-from .publication import BUILD_ID, IDENTITY_FIELDS, safe_path, verify_current, verify_payload
+from .publication import BUILD_ID, IDENTITY_FIELDS, safe_path, verify_current, verify_payload,decode_snapshot
 from .sources import require
 
 
@@ -39,6 +39,8 @@ def verify_remote(base_url, expected_build):
     require(manifest.get("manifest_kind") == "output_artifacts", "Wrong manifest kind")
     for key in IDENTITY_FIELDS:
         require(manifest.get(key) == pointer.get(key), f"Remote pointer/manifest metadata mismatch: {key}")
+    transport=pointer.get('snapshot_transport')
+    if transport is not None:require(isinstance(transport,dict) and transport.get('encoding')=='gzip' and transport.get('path_suffix')=='.gz','Unsupported remote snapshot transport')
     seen = set()
     jobs = []
     for entry in manifest["files"]:
@@ -46,19 +48,20 @@ def verify_remote(base_url, expected_build):
         safe_path(Path("manifest-path-validation"), path)
         require(path not in seen, "Duplicate remote manifest path")
         seen.add(path)
-        jobs.extend([(urljoin(base_url, path), entry), (urljoin(base_url, f"snapshots/{expected_build}/{path}"), entry)])
+        jobs.extend([(urljoin(base_url, path), entry,False), (urljoin(base_url, f"snapshots/{expected_build}/{path}"+('.gz' if transport else '')), entry,bool(transport))])
     require({"skill_inputs.json", "statistics.json", "source_manifest.json", "chart_series.json", "history/index.json"} <= seen,
             "Missing required public endpoints")
     if "macro.json" in seen:
         require("macro_skill_inputs.json" in seen, "Macro skill inputs missing")
     failures = []
 
-    def check(url, entry):
-        verify_payload(download(url, expected_build), entry, expected_build, manifest)
+    def check(url, entry,packed):
+        payload=download(url, expected_build)
+        verify_payload(decode_snapshot(payload,entry) if packed else payload, entry, expected_build, manifest)
         return url
 
     with ThreadPoolExecutor(max_workers=5) as pool:
-        futures = {pool.submit(check, url, entry): url for url, entry in jobs}
+        futures = {pool.submit(check, url, entry,packed): url for url, entry,packed in jobs}
         for future in as_completed(futures):
             try:
                 future.result()

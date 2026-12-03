@@ -9,7 +9,7 @@ from urllib.error import HTTPError
 from urllib.parse import urljoin
 from urllib.request import Request, urlopen
 
-from .publication import BASE_URL, BUILD_ID, IDENTITY_FIELDS, safe_path, verify_payload
+from .publication import BASE_URL, BUILD_ID, IDENTITY_FIELDS, safe_path, verify_payload,decode_snapshot
 from .readiness import evaluate
 from .readiness import VN
 from .sources import require
@@ -82,6 +82,8 @@ class SnapshotSession:
         require(manifest.get('schema_version')==1 and manifest.get('build_id')==self.build_id,'Manifest identity mismatch')
         require(manifest.get('schema_revision') in ('1.1','1.2','1.3'),'Unsupported manifest schema revision')
         for key in IDENTITY_FIELDS:require(manifest.get(key)==self.pointer.get(key),'Pointer/manifest metadata mismatch: '+key)
+        transport=self.pointer.get('snapshot_transport')
+        if transport is not None:require(isinstance(transport,dict) and transport.get('encoding')=='gzip' and transport.get('path_suffix')=='.gz','Unsupported snapshot transport')
         if manifest.get('schema_revision') in ('1.2','1.3'):
             validate_document(self.pointer,'current.json')
             validate_document(manifest,'output_manifest.json')
@@ -118,15 +120,27 @@ class SnapshotSession:
         cached=safe_path(self.folder,name) if self.folder else None
         raw=cached.read_bytes() if cached and cached.exists() else None
         if raw is None:
-            url=urljoin(self.base_url,f'snapshots/{self.build_id}/{name}')
+            packed=bool(self.pointer.get('snapshot_transport'))
+            url=urljoin(self.base_url,f'snapshots/{self.build_id}/{name}'+('.gz' if packed else ''))
             try:raw=self.loader(url)
             except HTTPError as exc:
                 if exc.code==404:
-                    try:self.loader(urljoin(self.base_url,self.pointer['manifest_path']))
-                    except HTTPError as missing:
-                        if missing.code==404:raise SnapshotExpired(self.build_id) from missing
-                raise ArtifactUnavailable(url+': '+str(exc)) from exc
+                    # An old pinned pointer can outlive the storage migration.
+                    # Retry only the same build/artifact's lossless gzip form.
+                    if not packed:
+                        try:raw=self.loader(url+'.gz');packed=True
+                        except HTTPError as missing:
+                            if missing.code!=404:raise ArtifactUnavailable(url+': '+str(missing)) from missing
+                        except OSError as missing:raise ArtifactUnavailable(url+': '+str(missing)) from missing
+                        else:exc=None
+                    if exc is not None:
+                        try:self.loader(urljoin(self.base_url,self.pointer['manifest_path']))
+                        except HTTPError as missing:
+                            if missing.code==404:raise SnapshotExpired(self.build_id) from missing
+                        raise ArtifactUnavailable(url+': '+str(exc)) from exc
+                else:raise ArtifactUnavailable(url+': '+str(exc)) from exc
             except OSError as exc:raise ArtifactUnavailable(url+': '+str(exc)) from exc
+            if packed:raw=decode_snapshot(raw,entry)
         verify_payload(raw,entry,self.build_id,self.manifest)
         if cached and not cached.exists():
             cached.parent.mkdir(parents=True,exist_ok=True)

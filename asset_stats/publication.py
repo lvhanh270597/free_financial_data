@@ -2,12 +2,16 @@
 from __future__ import annotations
 
 import csv
+import gzip
 import hashlib
 import io
 import json
+import os
 import re
 import shutil
+import tempfile
 import uuid
+import zlib
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 
@@ -52,8 +56,80 @@ def write_text(path, text):
     atomic_text(path, text)
 
 
+def atomic_bytes(path,payload):
+    path.parent.mkdir(parents=True,exist_ok=True)
+    if path.exists() and path.read_bytes()==payload:return
+    descriptor,name=tempfile.mkstemp(prefix=path.name+'.',suffix='.tmp',dir=path.parent)
+    temporary=Path(name)
+    try:
+        with os.fdopen(descriptor,'wb') as stream:stream.write(payload)
+        os.replace(temporary,path)
+    finally:temporary.unlink(missing_ok=True)
+
+
 def encode(value):
     return json.dumps(value, ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n"
+
+
+def gzip_bytes(payload):
+    """Stable gzip header: no filename, creation clock or host OS metadata."""
+    output=io.BytesIO()
+    with gzip.GzipFile(fileobj=output,mode='wb',filename='',mtime=0,compresslevel=6) as stream:stream.write(payload)
+    return output.getvalue()
+
+
+def decode_snapshot(payload,entry):
+    limit=entry['bytes']
+    require(type(limit) is int and 0<=limit<=64_000_000,'Invalid snapshot expansion size')
+    try:
+        with gzip.GzipFile(fileobj=io.BytesIO(payload),mode='rb') as stream:decoded=stream.read(limit+1)
+    except (OSError,EOFError,zlib.error) as exc:raise ValueError('Invalid gzip snapshot: '+entry['path']) from exc
+    require(len(decoded)==limit,'Gzip snapshot expansion size mismatch: '+entry['path'])
+    # The original manifest pins the decompressed bytes, including for older
+    # snapshots whose manifest predates this lossless storage representation.
+    require(hashlib.sha256(decoded).hexdigest()==entry['sha256'],'Gzip snapshot SHA-256 mismatch: '+entry['path'])
+    return decoded
+
+
+def read_snapshot_payload(folder,entry):
+    path=safe_path(folder,entry['path'])
+    if path.exists():return path.read_bytes()
+    packed=safe_path(folder,entry['path']+'.gz')
+    return decode_snapshot(packed.read_bytes(),entry)
+
+
+def pack_snapshot(folder):
+    """Change storage only; preserve every original manifest byte and hash."""
+    manifest=verify_snapshot(folder);changed=False
+    for entry in manifest['files']:
+        path=safe_path(folder,entry['path'])
+        if not path.exists():continue
+        original=path.read_bytes();packed=safe_path(folder,entry['path']+'.gz')
+        payload=gzip_bytes(original)
+        require(decode_snapshot(payload,entry)==original,'Snapshot compression changed original bytes')
+        atomic_bytes(packed,payload)
+        require(decode_snapshot(packed.read_bytes(),entry)==original,'Stored snapshot compression failed verification')
+        path.unlink();changed=True
+    if changed:verify_snapshot(folder,manifest['build_id'])
+    return manifest
+
+
+def compressed_pointer(pointer):
+    return dict(pointer,snapshot_transport=dict(encoding='gzip',path_suffix='.gz',
+        integrity='Manifest bytes/sha256 describe the original decompressed JSON/CSV; output_manifest.json stays uncompressed'),
+        read_protocol='Pin current.json and its original output manifest; append snapshot_transport.path_suffix to snapshot artifact URLs, decompress, then verify original bytes/hash. Current legacy JSON/CSV aliases remain uncompressed.')
+
+
+def pack_snapshots(output):
+    pointer,manifest=verify_current(output)
+    for folder in sorted((output/'snapshots').iterdir()):
+        if folder.is_dir() and BUILD_ID.fullmatch(folder.name):
+            require(not folder.is_symlink() and folder.resolve().parent==(output/'snapshots').resolve(),'Unsafe snapshot packing target')
+            pack_snapshot(folder)
+    pointer=compressed_pointer(pointer)
+    write_text(output/'current.json',encode(pointer))
+    verify_current(output)
+    return pointer
 
 
 def finalize(stage, context):
@@ -124,12 +200,13 @@ def verify_snapshot(folder, expected_id=None):
     for entry in manifest["files"]:
         require(entry["path"] not in seen, "Duplicate manifest path")
         seen.add(entry["path"])
-        verify_payload(safe_path(folder, entry["path"]).read_bytes(), entry, build_id, manifest)
+        verify_payload(read_snapshot_payload(folder,entry), entry, build_id, manifest)
     require({"statistics.json", "skill_inputs.json", "chart_series.json", "source_manifest.json", "history/index.json"} <= seen,
             "Required endpoint missing from manifest")
     if manifest.get('schema_revision') in ('1.2','1.3'):
         from .validation import validate_cross_files
-        validate_cross_files(folder)
+        entries={entry['path']:entry for entry in manifest['files']}
+        validate_cross_files(folder,lambda name:read_snapshot_payload(folder,entries[name]))
     return manifest
 
 
@@ -194,7 +271,7 @@ def publish(stage, output, context):
     # Compatibility aliases may be read independently; consistent multi-file readers must pin this pointer.
     write_text(output / "current.json", encode(pointer))
     prune_snapshots(output / "snapshots", context["build_id"])
-    return pointer
+    return pack_snapshots(output)
 
 
 def verify_current(data_dir, verify_aliases=True):
@@ -227,8 +304,15 @@ def copy_public_data(data_dir, destination):
         if not folder.is_dir() or not BUILD_ID.fullmatch(folder.name):
             continue
         old = verify_snapshot(folder)
-        for relative in [entry["path"] for entry in old["files"]] + ["output_manifest.json"]:
-            write_text(safe_path(destination / "snapshots" / folder.name, relative), safe_path(folder, relative).read_text(encoding="utf-8"))
-    write_text(destination / "current.json", (data_dir / "current.json").read_text(encoding="utf-8"))
+        target=destination/'snapshots'/folder.name
+        # Copy exact compressed bytes when present, then pack any legacy source
+        # snapshot. Current JSON aliases above retain their original URLs/bytes.
+        for entry in old['files']:
+            relative=entry['path'];source=safe_path(folder,relative)
+            if source.exists():write_text(safe_path(target,relative),source.read_text(encoding='utf-8'))
+            else:atomic_bytes(safe_path(target,relative+'.gz'),safe_path(folder,relative+'.gz').read_bytes())
+        write_text(target/'output_manifest.json',(folder/'output_manifest.json').read_text(encoding='utf-8'))
+        pack_snapshot(target)
+    write_text(destination / "current.json", encode(compressed_pointer(pointer)))
     prune_snapshots(destination / "snapshots", pointer["build_id"])
     verify_current(destination)

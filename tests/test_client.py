@@ -8,7 +8,7 @@ from unittest.mock import MagicMock,patch
 from urllib.error import HTTPError
 
 from asset_stats.client import ArtifactUnavailable,SnapshotExpired,SnapshotSession,download
-from asset_stats.publication import publish
+from asset_stats.publication import publish,gzip_bytes
 NOW=datetime(2026,1,1,12,tzinfo=timezone.utc)
 
 
@@ -49,7 +49,7 @@ class SessionTests(unittest.TestCase):
             root=Path(temp)
             fixture(root,1)
             def loader(url):
-                if url.endswith('chart_series.json'):return b'{}'
+                if url.endswith('chart_series.json.gz'):return gzip_bytes(b'{}')
                 return (root/'data'/url.removeprefix('https://example.invalid/data/')).read_bytes()
             session=SnapshotSession('https://example.invalid/data/',loader,now=NOW)
             with self.assertRaisesRegex(ValueError,'mismatch'):session.get('chart_series.json')

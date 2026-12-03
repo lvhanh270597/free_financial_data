@@ -10,7 +10,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from unittest.mock import patch
 
-from asset_stats.publication import copy_public_data, encode, publish, prune_snapshots, safe_path, verify_current, verify_payload
+from asset_stats.publication import copy_public_data, encode, publish, prune_snapshots, safe_path, verify_current, verify_payload,read_snapshot_payload
 from asset_stats.smoke import verify_remote
 
 
@@ -58,9 +58,10 @@ class SnapshotTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             old = publish(stage(root, 1), root / 'data', context(1))
-            original = (root / 'data' / old['snapshot_path'] / 'skill_inputs.json').read_bytes()
+            entry=next(e for e in verify_current(root/'data')[1]['files'] if e['path']=='skill_inputs.json')
+            original = read_snapshot_payload(root/'data'/old['snapshot_path'],entry)
             publish(stage(root, 2), root / 'data', context(2))
-            self.assertEqual(original, (root / 'data' / old['snapshot_path'] / 'skill_inputs.json').read_bytes())
+            self.assertEqual(original, read_snapshot_payload(root/'data'/old['snapshot_path'],entry))
             (root / 'data/skill_inputs.json').write_bytes(original)
             with self.assertRaisesRegex(ValueError, 'mismatch'):
                 verify_current(root / 'data')
@@ -124,7 +125,7 @@ class SnapshotTests(unittest.TestCase):
             copy_public_data(root / 'data', root / 'site/data')
             for directory in (root / 'data', root / 'site/data'):
                 self.assertFalse((directory / 'history/removed.json').exists())
-                self.assertTrue((directory / previous['snapshot_path'] / 'history/removed.json').exists())
+                self.assertTrue((directory / previous['snapshot_path'] / 'history/removed.json.gz').exists())
 
     def test_manifest_path_escape_is_rejected(self):
         for path in ('../secret.json', '/etc/passwd', 'a/../../secret', 'a\\secret.json'):
