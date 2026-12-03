@@ -16,7 +16,9 @@ from .sources import require
 
 
 def download(url, expected):
-    target = url + ("&" if "?" in url else "?") + urlencode(dict(build=expected))
+    # Storage may migrate without a new numerical build. Revalidate its pointer
+    # even when the same build ID was already checked on the previous deploy.
+    target = url + ("&" if "?" in url else "?") + urlencode(dict(build=expected,verification=time.time_ns()))
     with urlopen(Request(target, headers={"User-Agent":"FinancialDataSnapshotVerifier/1.1", "Cache-Control":"no-cache"}), timeout=30) as response:
         require(response.status == 200, f"HTTP {response.status}: {url}")
         payload = response.read(64_000_001)
