@@ -33,7 +33,7 @@ def main():
     scheduled=os.environ.get('GITHUB_EVENT_NAME')=='schedule'
     slot={'15 1 * * *':'primary','15 16 * * *':'retry'}.get(event.get('schedule'))
     day=datetime.now(ZoneInfo('Asia/Ho_Chi_Minh')).date().isoformat()
-    deadline=time.monotonic()+(3000 if scheduled else 25)
+    deadline=time.monotonic()+(3600 if scheduled else 25)
     last=''
     while True:
         try:

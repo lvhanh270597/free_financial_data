@@ -4,6 +4,7 @@
   const reasonText=reasons=>{
     const text=(reasons || []).join(" ");
     if(text.includes("source_policy_not_accepted"))return "Cần chấp nhận nguồn";
+    if(text.includes("no_matched_trades"))return "Không có khớp lệnh";
     if(text.includes("restricted"))return "Hạn chế công bố";
     if(text.includes("preliminary"))return "Số liệu sơ bộ";
     if(text.includes("fetch") || text.includes("source_unavailable"))return "Nguồn cần cập nhật";
@@ -19,11 +20,14 @@
     return Number.isNaN(+d)?"Chưa rõ thời điểm":new Intl.DateTimeFormat("vi-VN",{dateStyle:"short",timeStyle:"short",timeZone:"Asia/Ho_Chi_Minh"}).format(d);
   };
   const unitText=value=>({percent:"%",percent_per_year:"% / năm",percent_native_repo_rate:"% / kỳ hạn",ratio:"tỷ lệ",index:"điểm",index_points:"điểm",contracts:"hợp đồng",metric_tonnes:"tấn",Troy_Ounce:"oz t",BTC:"BTC",USD_per_BTC:"USD / BTC",USD_per_barrel:"USD / thùng",shares:"cổ phiếu"}[value] || String(value || "").replaceAll("_"," "));
+  const nativeFormatters=new Map();
   function checked(quote){
     const q={...(quote || {})},reasons=[...(q.reasons || [])],now=new Date();
     if(q.period){
       try{
-        const nativeDay=new Intl.DateTimeFormat("sv-SE",{timeZone:q.source_timezone || "UTC",year:"numeric",month:"2-digit",day:"2-digit"}).format(now);
+        const zone=q.source_timezone || 'UTC';
+        if(!nativeFormatters.has(zone))nativeFormatters.set(zone,new Intl.DateTimeFormat("sv-SE",{timeZone:zone,year:"numeric",month:"2-digit",day:"2-digit"}));
+        const nativeDay=nativeFormatters.get(zone).format(now);
         const age=q.period.includes("T")?(now-new Date(q.period))/86400000:(Date.parse(nativeDay)-Date.parse(q.period))/86400000;
         if(age<0)reasons.push("future_observation");
         if(age>(q.max_observation_age_days ?? 7))reasons.push("observation_stale");

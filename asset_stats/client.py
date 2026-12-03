@@ -39,6 +39,14 @@ def download(url):
 
 
 class SnapshotSession:
+    def vietnam(self,symbol):
+        from .vietnam import SYMBOL,approved
+        require(isinstance(symbol,str) and SYMBOL.fullmatch(symbol),'Invalid Vietnam symbol')
+        doc=self.get('vietnam/assets/'+symbol+'.json')
+        require(doc['asset']['symbol']==symbol,'Vietnam symbol mismatch')
+        return dict(build_id=self.build_id,asset=doc['asset'],quote=approved(doc,self.now),
+                    calendar_windows=doc['calendar_windows'],technical=doc.get('technical'),conventions=doc['conventions'])
+
     def __init__(self,base_url=BASE_URL,loader=None,cache_dir=None,now=None):
         self.base_url=base_url.rstrip('/')+'/'
         self.loader=loader or download

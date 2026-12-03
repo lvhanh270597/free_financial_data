@@ -38,7 +38,7 @@ jobs:
       build_id: ${{ steps.snapshot.outputs.build_id }}
       code_commit: ${{ steps.revision.outputs.commit }}
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -75,7 +75,7 @@ jobs:
       github.event_name != 'pull_request' &&
       github.ref_name == (github.event.repository.default_branch || 'main')
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     permissions:
       contents: read
       pages: write

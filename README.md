@@ -14,7 +14,7 @@ Mở dashboard tại **[lvhanh270597.github.io/free_financial_data](https://lvha
 | --- | --- |
 | [`Tổng quan`](site/index.html) | Ba thị trường chính, bối cảnh vĩ mô và danh sách theo dõi gọn |
 | [`Crypto`](site/crypto.html) | BTC, ETH, tỷ lệ ETH/BTC; dữ liệu mạng, ETF và phái sinh theo nguồn |
-| [`Chứng khoán VN`](site/vietnam.html) | Phạm vi hiện có: HPG; giá VND/cổ phiếu, thanh khoản và báo cáo doanh nghiệp |
+| [`Chứng khoán VN`](site/vietnam.html) | Toàn bộ 1.517 cổ phiếu HOSE/HNX/UPCoM; VN-Index, VN30, HNX-Index, UPCoM-Index; tìm kiếm, lọc sàn và thống kê từng mã |
 | [`Hàng hóa & năng lượng`](site/commodities.html) | Bạc, đồng, WTI, Brent, khí tự nhiên và chênh lệch dầu |
 | [`Tài sản`](site/asset.html?asset=bitcoin) | Giá & thống kê 30/60/365 ngày, chuyên sâu, rủi ro, nguồn & chất lượng |
 | [`Vàng`](site/gold.html) | SJC mua/giữa/bán so với quốc tế quy đổi, premium, GSR futures/SMA200 và heatmap hiệu suất tháng |
@@ -25,7 +25,7 @@ Mở dashboard tại **[lvhanh270597.github.io/free_financial_data](https://lvha
 | [`Trạng thái cập nhật`](site/updates.html) | Biên nhận hoàn tất và nguồn cần kiểm tra |
 | [`Tải dữ liệu / API`](site/downloads.html) | Các đầu vào JSON/CSV và snapshot |
 
-Xem [cấu trúc dashboard theo thị trường](docs/dashboard-markets.md). Mỗi trang chỉ tải phần dữ liệu cần thiết; lịch sử giá được dùng chung giữa các trang. Trang VN hiện có HPG, chưa đại diện toàn thị trường.
+Xem [cấu trúc dashboard theo thị trường](docs/dashboard-markets.md) và [dữ liệu toàn thị trường Việt Nam](docs/vietnam-whole-market.md). Mỗi trang chỉ tải phần dữ liệu cần thiết; mở một cổ phiếu chỉ tải lịch sử của mã đó. Giá và thống kê có cho toàn bộ danh sách mã; báo cáo doanh nghiệp đã đối chiếu giữ phạm vi HPG riêng.
 
 Biểu đồ giữ khoảng trống của dữ liệu bị loại và giữ cả giá âm WTI. Ma trận không biến giá trị thiếu thành 0; đường chéo chỉ có 1 khi đủ mẫu và variance khác 0. Trạng thái cập nhật và tuổi giá được kiểm tra lại theo ngày hiện tại khi mở trang.
 

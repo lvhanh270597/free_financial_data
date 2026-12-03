@@ -17,7 +17,7 @@
   const iso = value => new Date(value).toISOString().slice(0,10);
   const names = {gold_world:"Vàng COMEX",sjc_buy:"SJC giá mua",sjc_sell:"SJC giá bán",sjc_mid:"SJC giá giữa",sjc_premium_mid_pct:"Premium SJC",usdvnd:"USD/VND",bitcoin:"Bitcoin",ethereum:"Ethereum",copper:"Đồng",silver:"Bạc",natural_gas:"Khí tự nhiên",wti:"Dầu WTI",brent:"Dầu Brent",gold_silver_ratio:"Vàng / Bạc",brent_wti_spread:"Brent − WTI",eth_btc_ratio:"ETH / BTC"};
   const labels = {gold_world:"Vàng",sjc_buy:"SJC mua",sjc_sell:"SJC bán",sjc_mid:"SJC giữa",usdvnd:"USD/VND",bitcoin:"BTC",ethereum:"ETH",copper:"Đồng",silver:"Bạc",natural_gas:"Gas",wti:"WTI",brent:"Brent"};
-  const core = ["gold_world","silver","copper","wti","brent","natural_gas","bitcoin","ethereum","usdvnd"];
+  const core = ["gold_world","silver","copper","wti","brent","natural_gas","bitcoin","ethereum","usdvnd","vnindex"];
   const palette = {gold:"#bc8728",blue:"#4775c4",gray:"#bbc7d5",red:"#bd7771",green:"#418b79"};
   const rangeNames = {"1m":"1T","3m":"3T","6m":"6T","1y":"1N","3y":"3N",all:"Tất cả"};
   const ranges = {};
@@ -31,6 +31,7 @@
   const unit = s => {
     const m = s?.asset || {};
     if (m.currency === "percentage_points") return "điểm %";
+    if (m.currency === "index_points") return "điểm";
     if (m.unit === "silver_troy_ounces_per_gold_troy_ounce") return "oz bạc / oz vàng";
     return `${m.currency || ""} / ${{troy_ounce:"oz t",pound:"lb",barrel:"thùng",luong:"lượng"}[m.unit] || m.unit || "đơn vị"}`;
   };

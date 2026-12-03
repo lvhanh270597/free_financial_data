@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#142033">
   <meta name="description" content="Giá tài sản, thống kê lịch sử, phân tích vàng và ma trận tương quan từ dữ liệu tài chính công khai.">
   <title>Chứng khoán VN · Financial Atlas</title>
-  <link rel="stylesheet" href="assets/styles.css?v=ed76b1516601a178">
-  <script src="assets/routes.js?v=8447a98a9470ce8b" defer></script>
-  <script src="assets/loader.js?v=ed76b1516601a178" defer></script>
+  <link rel="stylesheet" href="assets/styles.css?v=9a41c3f2a8569cfc">
+  <script src="assets/routes.js?v=1681ea45e921cd45" defer></script>
+  <script src="assets/loader.js?v=9a41c3f2a8569cfc" defer></script>
 </head>
 <body data-page="vietnam">
   <a href="#main" class="skip-link">Đến nội dung chính</a>
@@ -48,13 +48,11 @@
       <div class="breadcrumbs">Nghiên cứu thị trường <span aria-hidden="true">/</span> <strong>Chứng khoán VN</strong></div>
       <div class="topbar-right"><span id="data-status" class="status-pill">Đang đọc dữ liệu</span><span class="asof-label">Ngày tính <strong id="asof-date">—</strong></span></div>
     </header>
-    <main id="main" tabindex="-1"><div id="load-status" class="load-status" role="status">Đang tải dữ liệu cho trang…</div><section class="page-heading"><div><div class="eyebrow">THỊ TRƯỜNG</div><h1 id="market-title"></h1><p id="market-description"></p></div><span id="market-scope" class="scope-pill"></span></section>
-<div id="market-notice" class="notice" hidden></div>
-<section id="market-cards" class="metric-grid market-cards" aria-label="Giá các tài sản"></section>
-<section class="panel chart-panel"><div class="panel-heading"><div><div class="eyebrow">GIÁ &amp; LỊCH SỬ</div><h2 id="market-chart-title"></h2></div><label>Chọn tài sản <select id="market-asset"></select></label></div><div class="chart-toolbar"><div class="range-control" data-for="market"></div><a id="market-detail-link" class="text-link" href="asset.html">Phân tích tài sản →</a></div><div id="market-chart" class="chart"></div><p id="market-chart-note" class="chart-note"></p></section>
-<section class="section-heading"><div><div class="eyebrow">ĐỌC THÊM BỐI CẢNH</div><h2>Yếu tố ảnh hưởng</h2><p>Mỗi chỉ tiêu giữ ngày quan sát và nguồn riêng. Trạng thái thiếu được ghi ngay tại chỉ tiêu.</p></div></section>
-<section id="market-drivers" class="driver-grid"></section>
-<section class="panel"><div class="panel-heading"><h2>Danh sách theo dõi</h2></div><div class="table-scroll"><table class="data-table"><thead><tr><th>Tài sản</th><th>Giá</th><th>Ngày quan sát</th><th>Trạng thái</th><th></th></tr></thead><tbody id="market-table"></tbody></table></div></section>
+    <main id="main" tabindex="-1"><div id="load-status" class="load-status" role="status">Đang tải dữ liệu cho trang…</div><section class="page-heading"><div><div class="eyebrow">THỊ TRƯỜNG VIỆT NAM</div><h1>Chứng khoán VN</h1><p id="vn-scope">HOSE · HNX · UPCoM · Chỉ số thị trường</p></div><a class="button button-secondary" href="data/vietnam/index.json">Danh mục dữ liệu</a></section>
+<div id="vn-cards" class="metric-grid"></div>
+<section class="panel"><div class="panel-heading"><div><div class="eyebrow">GIÁ &amp; LỊCH SỬ</div><h2 id="vn-chart-title">VN-Index</h2></div><div class="range-control" data-for="vn-market"></div></div><div class="chart-toolbar"><label>Chọn mã <select id="vn-asset" aria-label="Chọn cổ phiếu hoặc chỉ số"></select></label><a id="vn-detail-link" class="text-link" href="asset.html?asset=vn_vnindex">Phân tích tài sản</a></div><div id="vn-chart" class="chart"></div><p id="vn-chart-note" class="chart-note">Đang tải lịch sử đã xác minh.</p></section>
+<section class="panel"><div class="panel-heading"><div><div class="eyebrow">TOÀN BỘ DANH SÁCH MÃ</div><h2>Cổ phiếu &amp; chỉ số</h2></div><span id="vn-count" class="muted"></span></div><div class="filter-bar"><label class="search-field">Tìm mã hoặc doanh nghiệp<input id="vn-search" placeholder="FPT, VNM, ngân hàng…" type="search"></label><label>Sàn<select id="vn-exchange"><option value="">Tất cả</option><option>HOSE</option><option>HNX</option><option>UPCOM</option><option>INDEX</option></select></label><label>Trạng thái<select id="vn-state"><option value="">Tất cả</option><option value="ready">Có giá dùng được</option><option value="check">Cần kiểm tra</option></select></label><label>Sắp xếp<select id="vn-sort"><option value="symbol">Mã A–Z</option><option value="price">Giá giảm dần</option><option value="std">Std 365 ngày giảm dần</option><option value="corr">Tương quan VN-Index giảm dần</option></select></label></div>
+<div class="table-wrap"><table><thead><tr><th>Mã</th><th>Doanh nghiệp</th><th>Sàn</th><th>Giá phiên hoàn tất</th><th>Ngày</th><th>Mean 365N</th><th>Std 365N</th><th>Tương quan VN-Index</th><th>Trạng thái</th></tr></thead><tbody id="vn-table"></tbody></table></div><div class="vn-pagination"><button id="vn-prev" type="button">Trang trước</button><span id="vn-page"></span><button id="vn-next" type="button">Trang sau</button></div><p class="panel-footnote">Nguồn danh sách mã được đối chiếu giữa VNDIRECT và Vietcap. Giá gốc VND/cổ phiếu; chỉ số tính bằng điểm. Phiên không khớp lệnh, dữ liệu cũ và lỗi nguồn giữ trạng thái riêng. Dữ liệu tài chính doanh nghiệp đã đối chiếu hiện có riêng cho HPG.</p></section>
 </main>
     <footer class="footer"><span>Financial Atlas · Dữ liệu có nguồn, thống kê có ngữ cảnh.</span><span id="source-summary"></span></footer>
   </div>

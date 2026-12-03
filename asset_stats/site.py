@@ -98,7 +98,7 @@ def write_page_payloads(output,stats,chart,macro,catalog,research,cfg,views,pipe
         ('pboc_native_repo_operations','repo_overnight_rate_percent','PBOC · reverse repo overnight')]]),['macro.js'])
     write('coverage',dict(research=research,research_catalog=catalog),['coverage.js'])
     receipt=views.read('pipeline_receipt.json',{});health=views.read('health.json',{})
-    write('updates',dict(operations=dict(receipt={k:receipt[k] for k in ('status','finished_at') if k in receipt},health={'summary':health.get('summary',{})},
+    write('updates',dict(operations=dict(receipt={k:receipt[k] for k in ('status','finished_at') if k in receipt},health={'summary':health.get('summary',{})},vietnam=health.get('vietnam'),
         catalog_count=catalog.get('count',0),specialist_count=catalog.get('specialist_count',0),
         source_issues=[dict(id=r['id'],name=r['name'],status=r.get('source_fetch',{}).get('last_attempt_status'),at=r.get('source_fetch',{}).get('last_attempt_at'))
             for r in catalog.get('datasets',[]) if r.get('source_fetch',{}).get('last_attempt_status')=='error'])),['operations.js'])
@@ -107,6 +107,7 @@ def write_page_payloads(output,stats,chart,macro,catalog,research,cfg,views,pipe
         ('Đầu vào vĩ mô','macro_skill_inputs.json','Giữ đúng kỳ và ngưỡng độ mới của từng chỉ tiêu.'),
         ('Thống kê tài sản','statistics.json','Các cửa sổ, chỉ báo, mô tả rủi ro và nguồn.'),
         ('Danh mục dữ liệu','catalog.json','Toàn bộ định nghĩa, phạm vi và nguồn dữ liệu.'),
+        ('Cổ phiếu & chỉ số Việt Nam','vietnam/index.json','Danh sách toàn thị trường, giá phiên hoàn tất và đường dẫn thống kê từng mã.'),
         ('Mô hình tự tính','models.json','Namespace, giả định và giới hạn của từng phép tính.'),
         ('Bảng giá CSV','latest.csv','Giá quan sát gần nhất và các cờ chất lượng.'),
         ('Ma trận tương quan CSV','correlations.csv','Các cặp return thực sự trùng kỳ.'),
@@ -116,10 +117,12 @@ def write_page_payloads(output,stats,chart,macro,catalog,research,cfg,views,pipe
         detail=views.asset_detail(pid);detail.pop('points',None)
         name='asset-'+pid;write(name,dict(asset_view=detail,charts=dict(series={})),['asset.js'],[pid])
         asset_routes[pid]=routes.pop(name)
-    routes['asset']=dict(payloads=[],scripts=['asset.js'])
+    write('stock-asset',dict(stock_drivers_hpg=views.drivers(next(m for m in views.cfg['markets'] if m['id']=='vietnam'))),['asset.js'])
+    stock_route=routes.pop('stock-asset')
+    routes['asset']=dict(payloads=[],scripts=['asset.js'],vietnam=stock_route)
     # Only remove obsolete generated payloads; public aliases/snapshots are unrelated.
     expected={name+'.js' for name in sizes}
-    owned=r'(?:series-[a-z][a-z0-9_]*|asset-[a-z][a-z0-9_]*|index|gold|crypto|vietnam|commodities|statistics|correlations|macro|coverage|updates|downloads)\.js'
+    owned=r'(?:series-[a-z][a-z0-9_]*|asset-[a-z][a-z0-9_]*|stock-asset|index|gold|crypto|vietnam|commodities|statistics|correlations|macro|coverage|updates|downloads)\.js'
     for path in (output/'assets/payloads').glob('*.js'):
         if re.fullmatch(owned,path.name) and path.name not in expected:path.unlink()
     return routes,asset_routes,sizes
@@ -190,6 +193,11 @@ def build_site(data_dir, output_dir, web_dir, config_path, pipeline_status_overr
         if path.is_file():ui_hash.update(path.relative_to(web_dir).as_posix().encode()+path.read_bytes())
     ui_version=ui_hash.hexdigest()[:16]
     route_data=dict(build_id=stats.get('build_id','legacy'),ui_version=ui_version,pages=routes,assets=asset_routes)
+    vn_index=data_dir/'vietnam/index.json'
+    if vn_index.exists():
+        raw=vn_index.read_bytes()
+        route_data['vietnam']=dict(path='vietnam/index.json',sha256=hashlib.sha256(raw).hexdigest(),bytes=len(raw))
+        routes['vietnam']['scripts']=['vietnam.js']
     encoded=json.dumps(route_data,ensure_ascii=False,separators=(',',':'))
     atomic_text(output_dir/'assets/routes.js','window.ATLAS_ROUTES='+encoded+';\n')
     route_version=hashlib.sha256((output_dir/'assets/routes.js').read_bytes()).hexdigest()[:16]
@@ -199,6 +207,7 @@ def build_site(data_dir, output_dir, web_dir, config_path, pipeline_status_overr
     shell=(web_dir/'layout.html').read_text(encoding='utf-8')
     for page,title in pages.items():
         template='market' if page in {m['page'] for m in market_cfg['markets']} and page!='gold' else page
+        if page=='vietnam' and vn_index.exists():template='vietnam'
         document=shell.replace('{{title}}',html.escape(title)).replace('{{page}}',page).replace('{{navigation}}',navigation(page,market_cfg['markets']))
         document=document.replace('{{content}}',(web_dir/'pages'/f'{template}.html').read_text(encoding='utf-8'))
         scripts=f'<script src="assets/routes.js?v={route_version}" defer></script>\n  <script src="assets/loader.js?v={ui_version}" defer></script>'

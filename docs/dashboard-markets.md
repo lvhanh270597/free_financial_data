@@ -9,7 +9,7 @@ Giao diện được tổ chức theo ba nhu cầu: chọn thị trường, phâ
 | Tổng quan | `index.html` | Ba thị trường chính và danh sách theo dõi |
 | Thị trường | `gold.html` | Biểu đồ SJC/quốc tế, premium, GSR, mùa vụ và dữ liệu chuyên sâu |
 | Thị trường | `crypto.html` | BTC, ETH, ETH/BTC; Bitview, IBIT và Deribit |
-| Thị trường | `vietnam.html` | Mẫu HPG trên HOSE; giá gốc VND/cổ phiếu và báo cáo doanh nghiệp |
+| Thị trường | `vietnam.html` | Toàn bộ cổ phiếu HOSE/HNX/UPCoM và bốn chỉ số; giá gốc và thống kê từng mã |
 | Thị trường | `commodities.html` | Bạc, đồng, WTI, Brent, khí tự nhiên và Brent–WTI |
 | Tài sản | `asset.html?asset=bitcoin` | Mẫu dùng chung cho 17 tài sản/chuỗi hiển thị |
 | Phân tích | `macro.html` | Vĩ mô và lãi suất công cụ gốc Fed, ECB, BoJ, PBOC |
@@ -21,7 +21,7 @@ Giao diện được tổ chức theo ba nhu cầu: chọn thị trường, phâ
 
 Trang tài sản có bốn tab: Giá & thống kê, Chuyên sâu, Rủi ro, Nguồn & chất lượng. Thống kê mô tả dùng cửa sổ 30/60/365 ngày lịch, hiển thị N và ngày kết thúc. Trang thống kê tổng hợp vẫn giữ các cửa sổ và chỉ báo đầy đủ.
 
-Phạm vi VN hiện chỉ có HPG, chưa bao gồm VN-Index hoặc toàn thị trường. Giá HPG trên giao diện lấy phiên trước gần nhất trong nguồn, đúng đơn vị VND/cổ phiếu. Phiên sơ bộ, giá sai đơn vị và kỳ thiếu giữ khoảng trống; không lùi sang một giá cũ có số để thay thế kỳ thiếu. Báo cáo doanh nghiệp giữ đúng kỳ lũy kế; giao diện đổi VND sang tỷ VND chỉ lúc trình bày. Rủi ro năm hóa HPG và định giá TTM chưa xác minh không được hiển thị thành kết quả sẵn dùng.
+Phạm vi giá VN đã mở rộng sang [toàn bộ danh sách mã và VN-Index](vietnam-whole-market.md). Các trang `asset.html?asset=vn_fpt` dùng thống kê giá gốc và tải riêng dữ liệu từng mã. Các trang tài sản cũ vẫn giữ đường dẫn. Phiên sơ bộ, giá sai đơn vị và kỳ thiếu giữ khoảng trống; không lùi sang một giá cũ có số để thay thế kỳ thiếu. Báo cáo doanh nghiệp đã đối chiếu hiện có riêng HPG, giữ đúng kỳ lũy kế; giao diện đổi VND sang tỷ VND chỉ lúc trình bày. Rủi ro năm hóa HPG và định giá TTM chưa xác minh không được hiển thị thành kết quả sẵn dùng.
 
 ## Cấu trúc mã và dữ liệu tải
 

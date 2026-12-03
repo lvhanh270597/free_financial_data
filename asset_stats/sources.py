@@ -49,7 +49,7 @@ def checked_keys(value, allowed, name):
 
 def load_config(path):
     cfg = load_json(path)
-    checked_keys(cfg, ("version", "upstream", "defaults", "market_data", "macro_data", "series", "derived_series"), "config")
+    checked_keys(cfg, ("version", "upstream", "defaults", "market_data", "macro_data", "vietnam_data", "series", "derived_series"), "config")
     require(type(cfg.get("version")) is int and cfg["version"] == 1, "Require config version=1")
     upstream = cfg["upstream"]
     checked_keys(upstream, ("repository", "ref"), "upstream")
@@ -69,6 +69,9 @@ def load_config(path):
     require(isinstance(defaults["exclude_quality_flags"], list)
             and all(isinstance(flag, str) and flag for flag in defaults["exclude_quality_flags"]), "Invalid exclusion flags")
     market = cfg["market_data"]
+    if 'vietnam_data' in cfg:
+        checked_keys(cfg['vietnam_data'],('enabled','directory'),'vietnam_data')
+        require(type(cfg['vietnam_data'].get('enabled')) is bool and isinstance(cfg['vietnam_data'].get('directory'),str),'Invalid Vietnam source configuration')
     if "macro_data" in cfg:
         macro = cfg["macro_data"]
         checked_keys(macro, ("enabled", "config", "directory"), "macro_data")
@@ -189,6 +192,16 @@ def build_specs(cfg, reader):
                               fields=dict(price="close", open="open", high="high", low="low", volume="volume", buy="buy", sell="sell"),
                               auto_price=True, expected_identity=expected))
             specs[-1]['provider_instrument_type']=product['source'].get('instrument_type')
+    vietnam=cfg.get('vietnam_data',{})
+    if vietnam.get('enabled') and reader.path(vietnam['directory']+'/manifest.json').exists():
+        registry=reader.json(vietnam['directory']+'/manifest.json');item=registry['instruments'].get('VNINDEX',{})
+        if registry.get('last_attempt_status')=='error':item=dict(item,last_attempt_status='error',last_attempt_at=registry.get('last_attempt_at'))
+        if item.get('artifact'):
+            require(item['artifact']['path']=='prices/VNINDEX.csv','Unsafe VN-Index artifact')
+            specs.append(dict(id='vnindex',name='VN-Index',symbol='VNINDEX',instrument_type='vietnam_equity_index',
+                currency='index_points',unit='index_point',kind='price',annualization_periods=252,source_timezone='Asia/Ho_Chi_Minh',
+                path=vietnam['directory']+'/prices/VNINDEX.csv',fields=dict(price='close',open='open',high='high',low='low',volume='volume'),
+                vietnam_index=True,vietnam_source=item,source_artifact_sha256=item['artifact']['sha256']))
     ids = [item["id"] for item in specs] + [item["id"] for item in cfg["derived_series"]]
     require(len(ids) == len(set(ids)), "Static, automatic and derived series IDs must be unique")
     return specs
@@ -197,6 +210,8 @@ def build_specs(cfg, reader):
 def read_series(spec, reader, defaults, as_of):
     from .evidence import load_price_evidence
     provider_evidence=load_price_evidence(spec,reader)
+    if spec.get('vietnam_index'):
+        require(hashlib.sha256(reader.payload(spec['path'])).hexdigest()==spec['source_artifact_sha256'],'VN-Index CSV integrity failure')
     fields, raw_rows = reader.csv(spec["path"])
     required = set(spec["fields"].values()) | set(spec.get("price_fields", [])) | set(spec.get("required_values", {}))
     require(required <= set(fields), f"{spec['id']}: missing CSV columns {sorted(required - set(fields))}")
@@ -207,6 +222,7 @@ def read_series(spec, reader, defaults, as_of):
         seen.add(day)
         if day > as_of:
             continue
+        if spec.get('vietnam_index') and day>=as_of:continue
         for field, expected in spec.get("expected_identity", {}).items():
             require(raw.get(field) == expected, f"{spec['id']}: {field} differs from configured identity")
         if "symbol" in raw and spec.get("symbol"):
@@ -224,6 +240,10 @@ def read_series(spec, reader, defaults, as_of):
         reasons += [f"{key}_not_{expected}" for key, expected in spec.get("required_values", {}).items() if raw[key] != expected]
         if values.get("price") is None:
             reasons.append("missing_price")
+        if spec.get('vietnam_index') and values.get('price') is not None and values['price']<=0:
+            reasons.append('nonpositive_index_level')
+        if spec.get('vietnam_index') and 'preliminary_source_bar' in raw.get('flags','').split(';'):
+            reasons.append('preliminary_source_bar')
         if values.get("buy") is not None and values.get("sell") is not None:
             require(values["buy"] <= values["sell"], f"{spec['id']}: bid exceeds ask on {day}")
         volume = values.get("volume")
@@ -253,6 +273,7 @@ def read_series(spec, reader, defaults, as_of):
                          flags=sorted(set(flags)), ohlc_eligible=ohlc_ok, source_timezone=source_timezone,
                          source_url=raw.get("source_url") or raw.get("sjc_source_url"), quote_at=raw.get("quote_at") or raw.get("sjc_quote_at"),
                          **values))
+        if spec.get('vietnam_index'):rows[-1]['source_url']=spec['vietnam_source'].get('source_url')
         if provider_evidence:
             rows[-1]['source_time_evidence']=provider_evidence['observations'].get(day.isoformat())
             if rows[-1]['source_time_evidence']:

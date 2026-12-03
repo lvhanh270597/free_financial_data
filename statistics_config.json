@@ -25,6 +25,7 @@
     "config": "macro_data/series.json",
     "directory": "macro_data/data"
   },
+  "vietnam_data": {"enabled": true, "directory": "vietnam_data/data"},
   "series": [
     {
       "id": "gold_world",

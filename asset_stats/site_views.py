@@ -24,6 +24,7 @@ def load_markets(path):
 
 
 def unit(meta):
+    if meta.get('currency')=='index_points':return 'điểm'
     if meta.get('currency')=='percentage_points':return 'điểm %'
     if meta.get('currency')=='ratio':return 'tỷ lệ'
     names=dict(troy_ounce='oz t',pound='lb',barrel='thùng',luong='lượng')
@@ -127,7 +128,7 @@ class SiteViews:
             source_url=latest.get('source_url'),download='data/assets/'+pid+'.json',source_timezone=latest.get('source_timezone','UTC'))
         p=self.chart.get('series',{}).get(pid,{}).get('points',[])
         out=dict(meta,quote=quote,points=p if full else p[-90:],change_pct=latest.get('return_from_previous_observation_pct'),
-            change_gap_days=latest.get('return_gap_calendar_days'),description=s.get('asset',{}).get('benchmark',''),
+            change_gap_days=latest.get('return_gap_calendar_days'),description=f"{meta['symbol']} · {meta['unit']}",
             coverage=s.get('coverage',{}),stats_rows=[],risk=[],indicators=[],source_note='Giá và thống kê theo các quan sát thực có; giữ đúng benchmark của nguồn.')
         if full:
             for days in ('30','60','365'):
