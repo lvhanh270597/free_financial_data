@@ -16,6 +16,7 @@ def main():
     parser.add_argument('--period')
     parser.add_argument('--accept-kind',action='append')
     parser.add_argument('--allow-forecast',action='store_true')
+    parser.add_argument('--allow-preliminary',action='store_true')
     parser.add_argument('--completed-sessions',type=int)
     args=parser.parse_args()
     session=SnapshotSession.from_archive(args.archive) if args.archive else SnapshotSession(cache_dir=args.cache_dir)
@@ -23,6 +24,7 @@ def main():
     if args.period:policy['period']=args.period
     if args.accept_kind:policy['allowed_data_kinds']=args.accept_kind
     if args.allow_forecast:policy['allow_forecast']=True
+    if args.allow_preliminary:policy['allow_preliminary']=True
     if args.completed_sessions:policy['required_completed_sessions']=args.completed_sessions
     doc,decision=session.research(args.dataset,args.field,policy)
     print(json.dumps(dict(build_id=session.build_id,dataset=args.dataset,decision=decision,

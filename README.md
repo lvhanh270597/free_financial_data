@@ -101,7 +101,7 @@ py -3 -m unittest discover -s tests -v
 
 ## GitHub Actions
 
-Workflow [`Update asset statistics`](.github/workflows/update-statistics.yml) chạy lúc **08:15 giờ Việt Nam**, với lượt thử lại nguồn công bố muộn lúc **19:15** (`15 1 * * *` và `15 12 * * *` UTC). Job chờ biên nhận hoàn tất cùng ngày/lượt từ repo nguồn rồi ghim đúng commit đó để tính toán. GitHub có thể xếp lịch trễ.
+Workflow [`Update asset statistics`](.github/workflows/update-statistics.yml) chạy lúc **08:15 giờ Việt Nam**, với lượt thử lại nguồn công bố muộn lúc **23:15** (`15 1 * * *` và `15 16 * * *` UTC). Job chờ biên nhận hoàn tất cùng ngày/lượt từ repo nguồn rồi ghim đúng commit đó để tính toán. GitHub có thể xếp lịch trễ.
 
 1. Chạy kiểm thử và validate config.
 2. Đọc `upstream.repository`/`upstream.ref` từ `statistics_config.json`, checkout nguồn vào `_source/`.
@@ -127,7 +127,7 @@ Thiếu dữ liệu thì trả `null` và trạng thái cụ thể. Không thay 
 
 ## Dashboard vĩ mô và dữ liệu cho skill
 
-Xem [trang vĩ mô](https://lvhanh270597.github.io/free_financial_data/macro.html) và [tài liệu macro](docs/macro.md): 32 chuỗi gốc, 29 chỉ báo tự tính, rolling thống kê và JSON/CSV cho skill. Luồng hằng ngày bắt đầu thu thập lúc 08:15 và thử lại lúc 19:15 giờ Việt Nam; thống kê chờ đúng biên nhận nguồn. Không cần thêm secret ngoài token đọc repo nguồn đã cấu hình.
+Xem [trang vĩ mô](https://lvhanh270597.github.io/free_financial_data/macro.html) và [tài liệu macro](docs/macro.md): 32 chuỗi gốc, 29 chỉ báo tự tính, rolling thống kê và JSON/CSV cho skill. Luồng hằng ngày bắt đầu thu thập lúc 08:15 và thử lại lúc 23:15 giờ Việt Nam; thống kê chờ đúng biên nhận nguồn. Không cần thêm secret ngoài token đọc repo nguồn đã cấu hình.
 
 ## Snapshot và hợp đồng dữ liệu 1.2
 

@@ -13,6 +13,20 @@ BASE='research_data/data/'
 PRECISION='parsed_source_precision_no_display_rounding/1'
 
 
+def verify_derived_ocr(reader,descriptor,original_sha256):
+    path=descriptor['path']
+    require(re.fullmatch(r'derived/ocr/[0-9a-f]{64}\.json',path),'Unsafe derived OCR path')
+    payload=reader.payload(BASE+path)
+    require(hashlib.sha256(payload).hexdigest()==descriptor['sha256'],'Derived OCR artifact hash mismatch')
+    doc=json.loads(payload)
+    require(doc.get('schema_version')==1 and doc.get('inputs',{}).get('source_pdf_sha256')==original_sha256==descriptor['source_pdf_sha256'],'Derived OCR original/source identity mismatch')
+    def digest(value):return hashlib.sha256(json.dumps(value,sort_keys=True,ensure_ascii=False,separators=(',',':'),allow_nan=False).encode()).hexdigest()
+    require(digest(doc['inputs'])==path.rsplit('/',1)[1][:-5],'Derived OCR cache-key identity mismatch')
+    require(doc.get('integrity_sha256')==digest({k:v for k,v in doc.items() if k!='integrity_sha256'}),'Derived OCR cache content integrity mismatch')
+    return dict(path=BASE+path,sha256=descriptor['sha256'],bytes=len(payload),original_pdf_sha256=original_sha256,
+        kind='derived_ocr_not_original_publisher_bytes',access='Derived page OCR retained in pinned private upstream Git; original PDF remains the publisher evidence')
+
+
 def encode_research(value):
     return json.dumps(value,ensure_ascii=False,allow_nan=False,separators=(',',':'))+'\n'
 
@@ -34,7 +48,7 @@ def load_research(reader):
     registry=reader.json('research_data/catalog.json')
     require(registry.get('version')==1,'Unsupported research registry')
     manifest=reader.json(BASE+'fetch_manifest.json')
-    datasets={};lookup={};failures=[];verified={}
+    datasets={};lookup={};derived_lookup={};failures=[];verified={}
     def archive(digest,path,url):
         require(re.fullmatch('[0-9a-f]{64}',digest or ''),'Invalid original payload hash')
         require(path==f'raw/{digest}.raw','Unexpected source archive path')
@@ -60,6 +74,11 @@ def load_research(reader):
                 provenance=row['provenance'];archive(provenance['payload_sha256'],provenance['payload_path'],provenance['source_url'])
                 evidence=row.get('issuer_evidence')
                 if evidence:archive(evidence['payload_sha256'],evidence['payload_path'],evidence['url'])
+                benchmark=row.get('benchmark_evidence')
+                if benchmark:archive(benchmark['payload_sha256'],benchmark['payload_path'],benchmark['url'])
+                for support in row.get('supporting_evidence',[]):archive(support['payload_sha256'],support['payload_path'],support['url'])
+                for derived in row.get('derived_evidence',[]):
+                    derived_lookup[derived['sha256']]=verify_derived_ocr(reader,derived,provenance['payload_sha256'])
             track=state.get('tracking') or doc.get('tracking')
             if track:
                 payload=reader.payload(BASE+'tracking/'+pid+'.json')
@@ -87,7 +106,7 @@ def load_research(reader):
                     field.update(status='source_restricted',latest_source_value=None,latest_populated_value=None)
                 doc.pop('revision_log',None)
                 doc.pop('definition_revision_log',None)
-                doc['public_values_withheld_reason']='Issuer workbook redistribution restriction; publish metadata and source link only'
+                doc['public_values_withheld_reason']=doc.get('provider_metadata',{}).get('publication_restriction') or 'Issuer workbook redistribution restriction; publish metadata and source link only'
             datasets[pid]=redact(doc)
         except Exception as exc:
             failures.append(dict(id=pid,error=str(exc),category='integrity_or_schema_failure' if state.get('path') else 'source_gap'))
@@ -131,7 +150,7 @@ def load_research(reader):
     for cal in calendars.get('calendars',{}).values():
         if cal.get('source_payload_sha256'):archive(cal['source_payload_sha256'],cal['source_payload_path'],cal['source_url'])
     receipt=reader.json('pipeline/run_status.json') if reader.path('pipeline/run_status.json').exists() else dict(status='unavailable',reason='No collection completion receipt in this upstream commit')
-    return dict(datasets=datasets,lookup=lookup,calendars=calendars,failures=failures,receipt=receipt,upstream=git_metadata(reader.root))
+    return dict(datasets=datasets,lookup=lookup,derived_lookup=derived_lookup,calendars=calendars,failures=failures,receipt=receipt,upstream=git_metadata(reader.root))
 
 
 def unavailable_research(reader,error):
@@ -197,6 +216,9 @@ def assess_field(document,field,now,policy=None,calendars=None):
     value=selected['fields'].get(field) if selected else None
     if value is not None and type(value) not in (int,float):reasons.append('field_is_metadata_not_numeric_financial_input')
     if coverage is None:reasons.append('unknown_field')
+    latest_filing=document.get('provider_metadata',{}).get('latest_consolidated_filing')
+    if latest_filing and not latest_filing.get('matches_reviewed_source') and not policy.get('period'):
+        reasons.append('newer_or_unverified_latest_issuer_filing_requires_mapping_review')
     if value is None:reasons.append('source_field_missing')
     unit=(coverage or {}).get('unit')
     if unit is None or any(x in unit.lower() for x in ('unverified','pending')):reasons.append('unit_not_verified')
@@ -218,10 +240,17 @@ def assess_field(document,field,now,policy=None,calendars=None):
         fields=selected['fields']
         if field in ('total_assets','liabilities','equity') and selected.get('accounting_checks',{}).get('assets_equals_liabilities_plus_equity'):
             if fields['total_assets']!=fields['liabilities']+fields['equity']:reasons.append('accounting_identity_mismatch_after_normalization')
-        if selected.get('is_preliminary') and not policy.get('allow_preliminary'):reasons.append('preliminary_or_estimated_value_requires_acceptance')
+        if (selected.get('is_preliminary') or selected.get('field_is_preliminary',{}).get(field)) and not policy.get('allow_preliminary'):reasons.append('preliminary_or_estimated_value_requires_acceptance')
         if selected.get('field_issues',{}).get(field):reasons.extend(selected['field_issues'][field])
         if selected.get('observation_kind')=='forecast' and not policy.get('allow_forecast'):reasons.append('forecast_not_allowed')
-        age=(now.date()-date.fromisoformat(field_period[:10])).days
+        try:
+            native_day=now.astimezone(ZoneInfo(spec.get('source_timezone','UTC'))).date()
+        except (ValueError,KeyError):
+            native_day=now.date();reasons.append('source_timezone_unverified')
+        if 'T' in field_period:
+            observed=instant(field_period)
+            age=(now-observed).total_seconds()/86400
+        else:age=(native_day-date.fromisoformat(field_period)).days
         if age<0 and not policy.get('allow_forecast'):reasons.append('future_observation')
         if age>policy.get('max_observation_age_days',spec['max_observation_age_days']):reasons.append('observation_stale')
     else:age=None;field_period=None
@@ -241,7 +270,7 @@ def assess_field(document,field,now,policy=None,calendars=None):
     effective=dict(max_observation_age_days=spec['max_observation_age_days'],max_fetch_age_days=spec['max_fetch_age_days'],
         allowed_data_kinds=default_kinds,allow_forecast=False,allow_preliminary=False,**{k:v for k,v in policy.items() if k not in ('max_observation_age_days','max_fetch_age_days','allowed_data_kinds','allow_forecast','allow_preliminary')})
     effective.update(policy)
-    policy_id='research_field/2'
+    policy_id='research_field/3'
     policy_hash=hashlib.sha256(json.dumps(dict(id=policy_id,config=effective),sort_keys=True,separators=(',',':')).encode()).hexdigest()
     return dict(ready=not reasons,reasons=reasons,value=value if not reasons else None,raw_value=value,field=field,unit=unit,
         period=field_period,source_row_period=selected['period'] if selected else None,observation_age_days=age,source_fetch_age_days=fetch_age,
@@ -256,7 +285,7 @@ def export_research(bundle,assets,macro,output,context):
         value['upstream']=bundle['upstream']
         value['numeric_precision']=PRECISION
         atomic_text(output/name,encode_research(value))
-    from .models import mining_electricity_model,realized_metrics
+    from .models import mining_electricity_model,realized_metrics,bitview_realized_metrics,hpg_native_ttm_bridge
     scenarios=[]
     dependencies=[('hashrate_th_s','btc_hashrate','value'),('efficiency_j_th','cambridge_mining_hardware_efficiency','estimated_hardware_efficiency_j_th'),
         ('electricity_usd_kwh','cambridge_mining_cost_survey_2025','median_electricity_usd_kwh'),('subsidy_btc','bitcoin_chain_tip','subsidy_btc'),
@@ -283,7 +312,26 @@ def export_research(bundle,assets,macro,output,context):
         result=realized_metrics(fields['market_cap_usd'],fields['realized_cap_usd'],fields['supply_btc']) if valid else None,
         missing_dependencies=[k for k in ('market_cap_usd','realized_cap_usd','supply_btc') if fields.get(k) is None],
         scope='No last-nonnull substitution for missing current realized cap; provider MVRV and model values use separate namespaces'))
-    write('models.json',dict(models=scenarios,convention='Scenarios are not reported observations or automated investment valuations'))
+    if any(pid.startswith('btc_bitview_') for pid in bundle['datasets']):
+        scenarios.append(bitview_realized_metrics(bundle['datasets'],now,assess_field))
+    if 'vietnam_hpg_issuer_reviewed_quarter' in bundle['datasets']:
+        scenarios.append(hpg_native_ttm_bridge(bundle['datasets'],now,assess_field))
+    write('models.json',dict(models=scenarios,convention='Scenarios and derived metrics retain their own namespace and are not automated investment valuations'))
+    related={
+        'fed_policy_decisions':['fed_fomc_implementation'],
+        'ecb_policy_decisions':['ecb_native_monetary_decision','ecb_policy_rate_history'],
+        'boj_policy_decisions':['boj_native_overnight_target'],
+        'pboc_policy_decisions':['pboc_native_repo_operations'],
+        'sp_global_pmi':['sp_us_manufacturing_public_release'],
+        'silver_supply_demand_cost':['silver_institute_public_supply_demand','usgs_silver_production','silver_primary_aisc_h1_2026'],
+        'copper_supply_demand_cost':['icsg_copper_public_ytd','usgs_copper_production','cochilco_chile_copper_c1_cost'],
+        'wti_dated_contract_curve':['cme_wti_bulletin_settlements','wti_contract_2027_01','wti_contract_2027_06'],
+        'iea_upstream_investment':['iea_upstream_investment_2026'],
+        'bitcoin_holder_cohorts':['btc_bitview_lth_supply','btc_bitview_sth_supply','btc_bitview_realized_price','btc_bitview_mvrv'],
+        'vietnam_hpg_financial_filings':['vietnam_hpg_issuer_reviewed_quarter','vietnam_hpg_issuer_reviewed_annual','vietnam_hpg_native_annual_income_ocr'],
+        'vietnam_hpg_corporate_actions':['vietnam_hpg_vsdc_cash_dividend','vietnam_hpg_vsdc_stock_dividend','vietnam_hpg_vsdc_registered_shares'],
+        'btc_binance_funding':['btc_binance_archive_funding','btc_binance_archive_metrics'],
+        'eth_binance_funding':['eth_binance_archive_funding','eth_binance_archive_metrics']}
     for pid,doc in bundle['datasets'].items():
         spec=doc['dataset'];fields={}
         for field,cov in doc['field_coverage'].items():
@@ -296,11 +344,13 @@ def export_research(bundle,assets,macro,output,context):
                 source_urls=spec['urls'],attempts=doc.get('source_fetch',{}).get('attempts',[]),error=doc.get('error') or doc.get('source_fetch',{}).get('error'),
                 source_limitations=doc.get('provider_metadata',{}).get('limitations') or doc.get('provider_metadata',{}).get('limitation') or spec.get('limitation'),
                 alternate_source_check=doc.get('provider_metadata',{}).get('alternate_source_check'),
+                related_verified_datasets=[i for i in related.get(pid,[]) if i in bundle['datasets']],
+                related_dataset_convention='Discover usable subsets here; these are not automatic fallbacks or proof of the entire original requirement',
                 resolution_conditions='Fresh validated native field, matching definition/unit/universe, explicit acceptance where appropriate; no substitution with different economics'))
         entry=dict(spec,implementation_status=status,output=f'datasets/{pid}.json',schema='research-dataset/1',
             coverage=doc.get('coverage'),fields=fields,provider_metadata=doc.get('provider_metadata',{}),
             pipeline_frequency='daily primary plus bounded daily late-source retry',source_fetch=doc.get('source_fetch',{}),
-            fallbacks=[],verification_scope='Per-field parser checks and original payload hashes; a document retrieval does not verify its requested structured fields',
+            fallbacks=[],related_verified_datasets=[i for i in related.get(pid,[]) if i in bundle['datasets']],verification_scope='Per-field parser checks and original payload hashes; a document retrieval does not verify its requested structured fields',
             purposes=dict(supported=spec.get('supports',[]),default_ready_fields=[k for k,v in fields.items() if v['consumer_default']['ready']],missing_fields=unavailable))
         catalog.append(entry)
         summaries.append({k:entry[k] for k in ('id','name','group','implementation_status','frequency','data_kind','output','coverage','purposes')})
@@ -369,7 +419,7 @@ def export_research(bundle,assets,macro,output,context):
         comparisons.append(dict(id=name,status='not_comparable_or_source_unavailable',kind='economic_definition_review',reason=reason))
     write('research_comparison.json',dict(comparisons=comparisons,
         distinction='Economic comparisons above are separate from archive SHA, parser schema and internal accounting checks'))
-    write('source_lookup.json',dict(payloads=bundle['lookup'],count=len(bundle['lookup']),
+    write('source_lookup.json',dict(payloads=bundle['lookup'],count=len(bundle['lookup']),derived_evidence=bundle.get('derived_lookup',{}),
         lookup_basis='Each exported specialist observation references a preserved original SHA; hash is integrity evidence, not independent economic validation. Legacy price source_evidence envelopes retain the latest payload; earlier unarchived originals are not reconstructed.',
         retention='Original archives and forward revisions retained in private upstream Git; public normalized snapshots follow output-manifest retention',
         upstream_commit_required=True))

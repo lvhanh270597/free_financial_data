@@ -10,8 +10,8 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 
-def receipt_matches(receipt,day,slot):
-    return receipt.get('schema_version')==1 and receipt.get('as_of_date')==day and receipt.get('slot')==slot and receipt.get('status') in ('completed','completed_with_gaps') and bool(receipt.get('finished_at'))
+def receipt_matches(receipt,day,slot,cron=None):
+    return receipt.get('schema_version')==1 and receipt.get('as_of_date')==day and receipt.get('slot')==slot and receipt.get('status') in ('completed','completed_with_gaps') and bool(receipt.get('finished_at')) and (cron is None or receipt.get('scheduled_cron')==cron)
 
 
 def api(path):
@@ -31,9 +31,9 @@ def main():
     cfg=json.loads(Path('statistics_config.json').read_text(encoding='utf-8'))['upstream'];repo=cfg['repository'];ref=cfg['ref']
     event=json.loads(Path(os.environ['GITHUB_EVENT_PATH']).read_text(encoding='utf-8'))
     scheduled=os.environ.get('GITHUB_EVENT_NAME')=='schedule'
-    slot={'15 1 * * *':'primary','15 12 * * *':'retry'}.get(event.get('schedule'))
+    slot={'15 1 * * *':'primary','15 16 * * *':'retry'}.get(event.get('schedule'))
     day=datetime.now(ZoneInfo('Asia/Ho_Chi_Minh')).date().isoformat()
-    deadline=time.monotonic()+(2400 if scheduled else 25)
+    deadline=time.monotonic()+(3000 if scheduled else 25)
     last=''
     while True:
         try:
@@ -42,7 +42,7 @@ def main():
                 if slot is None:raise ValueError('Unrecognized scheduled collection slot')
                 entry=api(repo+'/contents/pipeline/run_status.json?ref='+commit)
                 receipt=json.loads(base64.b64decode(entry['content']))
-                if not receipt_matches(receipt,day,slot):raise ValueError('Matching source collection has not completed')
+                if not receipt_matches(receipt,day,slot,event.get('schedule')):raise ValueError('Matching source collection has not completed')
             with open(os.environ['GITHUB_OUTPUT'],'a',encoding='utf-8') as output:output.write('commit='+commit+'\n')
             print(json.dumps(dict(upstream_commit=commit,slot=slot or 'manual',date=day)))
             return 0

@@ -4,7 +4,7 @@ on:
   schedule:
     # Same source slots; wait for its matching completion receipt, then pin SHA.
     - cron: '15 1 * * *'
-    - cron: '15 12 * * *'
+    - cron: '15 16 * * *'
   workflow_dispatch:
     inputs:
       rebuild:
