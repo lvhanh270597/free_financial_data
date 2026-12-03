@@ -1,5 +1,5 @@
 {
-  "status": "local_verified",
+  "status": "deployed_verified",
   "migration": {
     "status": "ok",
     "checked_at": "2026-12-03T12:54:25.146166+00:00",
@@ -33,5 +33,61 @@
     "path_suffix": ".gz",
     "integrity": "Manifest bytes/sha256 describe the original decompressed JSON/CSV; output_manifest.json stays uncompressed"
   },
-  "site_reduction_percent": 68.04018727226719
+  "site_reduction_percent": 68.04018727226719,
+  "deployment": {
+    "run_id": 47113228867,
+    "url": "https://github.com/lvhanh270597/free_financial_data/actions/runs/47113228867",
+    "status": "success",
+    "commit": "c4a52140ea0e3caa4d20850c2d0027306b076569",
+    "tests": 135,
+    "package": {
+      "pages": 6,
+      "assets": 16,
+      "status": "ok",
+      "as_of_date": "2026-12-03",
+      "output": "/home/runner/work/free_financial_data/free_financial_data/site",
+      "package_bytes": 251748848,
+      "package_budget_bytes": 900000000
+    }
+  },
+  "endpoint_verification": {
+    "status": "ok",
+    "build_id": "20261203T032138Z-03cbd66a93df",
+    "endpoints_checked": 435,
+    "files": 216,
+    "base_url": "https://lvhanh270597.github.io/free_financial_data/data/"
+  },
+  "retained_snapshot_verification": {
+    "status": "ok",
+    "checked_at": "2026-12-03T13:15:24.062353+00:00",
+    "current_build_id": "20261203T032138Z-03cbd66a93df",
+    "retained_builds": [
+      {
+        "build_id": "20261202T160001Z-960766bbec11",
+        "manifest_sha256": "a6136e1d3bad0341385c3b140799a040737b2015850174acb55c9f8168ce09a2",
+        "artifacts": 176
+      },
+      {
+        "build_id": "20261202T162537Z-0ec051429cfa",
+        "manifest_sha256": "d93a526a989131b93494b5576979737d7088f8fa8bafa64bf1def9f9a446d30a",
+        "artifacts": 180
+      },
+      {
+        "build_id": "20261203T032138Z-03cbd66a93df",
+        "manifest_sha256": "b65b59e5f014170171d86145a7880b4d191611f8783d85e703cc83d0730becf0",
+        "artifacts": 216
+      }
+    ],
+    "verified_gzip_artifacts": 572,
+    "verified_manifests": 3,
+    "compressed_bytes": 30910058,
+    "original_bytes": 566867540,
+    "convention": "All retained original manifests match Git exactly; all compressed artifacts decompress to their original manifest bytes/hash and pass schema/build verification"
+  },
+  "live_reader_checks": 29,
+  "offline_replay_checks": 29,
+  "fresh_gzip_reader_downloads": 26,
+  "published_package_bytes": 251748848,
+  "before_commit": "5a026a35e2128580b6326b5141c24c36c356ace1",
+  "storage_commit": "5e0afe7ba0313cb1c1bacdd1ec33556936ecdf7f"
 }

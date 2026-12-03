@@ -1,0 +1,27 @@
+{
+  "status": "ok",
+  "checked_at": "2026-12-03T13:15:24.062353+00:00",
+  "current_build_id": "20261203T032138Z-03cbd66a93df",
+  "retained_builds": [
+    {
+      "build_id": "20261202T160001Z-960766bbec11",
+      "manifest_sha256": "a6136e1d3bad0341385c3b140799a040737b2015850174acb55c9f8168ce09a2",
+      "artifacts": 176
+    },
+    {
+      "build_id": "20261202T162537Z-0ec051429cfa",
+      "manifest_sha256": "d93a526a989131b93494b5576979737d7088f8fa8bafa64bf1def9f9a446d30a",
+      "artifacts": 180
+    },
+    {
+      "build_id": "20261203T032138Z-03cbd66a93df",
+      "manifest_sha256": "b65b59e5f014170171d86145a7880b4d191611f8783d85e703cc83d0730becf0",
+      "artifacts": 216
+    }
+  ],
+  "verified_gzip_artifacts": 572,
+  "verified_manifests": 3,
+  "compressed_bytes": 30910058,
+  "original_bytes": 566867540,
+  "convention": "All retained original manifests match Git exactly; all compressed artifacts decompress to their original manifest bytes/hash and pass schema/build verification"
+}
