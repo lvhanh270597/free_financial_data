@@ -5,7 +5,8 @@
     let bucket=0;const quotes=new Map();
     const quote=item=>{const next=Math.floor(Date.now()/60000);if(next!==bucket){quotes.clear();bucket=next;}if(!quotes.has(item.symbol))quotes.set(item.symbol,A.checked({...item.quote,last_successful_fetch_at:item.source_fetch.last_successful_fetch_at,max_observation_age_days:7,max_fetch_age_days:3,source_timezone:'Asia/Ho_Chi_Minh'}));return quotes.get(item.symbol);};
     $('vn-scope').textContent=`${index.stock_count.toLocaleString('vi-VN')} cổ phiếu · ${Object.entries(index.counts).map(([k,v])=>`${k}: ${v}`).join(' · ')} · ${index.index_count} chỉ số`;
-    $('vn-cards').innerHTML=items.filter(item=>item.kind==='index').map(item=>A.marketCard({id:VietnamData.id(item.symbol),label:item.name,symbol:item.symbol,unit:'điểm',quote:quote(item)})).join('');
+    const indexOrder=['VNINDEX','VN30','HNX','UPCOM'];
+    $('vn-cards').innerHTML=items.filter(item=>item.kind==='index').sort((a,b)=>indexOrder.indexOf(a.symbol)-indexOrder.indexOf(b.symbol)).map(item=>A.marketCard({id:VietnamData.id(item.symbol),label:item.name,symbol:item.symbol,unit:'điểm',quote:quote(item)})).join('');
     $('vn-asset').innerHTML=[...items].sort((a,b)=>(a.kind==='index'?0:1)-(b.kind==='index'?0:1)||a.symbol.localeCompare(b.symbol)).map(item=>`<option value="${esc(item.symbol)}">${esc(item.symbol)} · ${esc(item.name)}</option>`).join('');
     $('vn-asset').value='VNINDEX';
     async function chart(){

@@ -1,0 +1,64 @@
+{
+  "status": "success",
+  "run": "https://github.com/lvhanh270597/financial_data/actions/runs/47158510074",
+  "code_commit": "50ab31967b124489a847f739100d9d28d2e84f2c",
+  "stock_count": 1517,
+  "counts": {
+    "HOSE": 412,
+    "HNX": 299,
+    "UPCOM": 806
+  },
+  "indices": 4,
+  "whole_market_daily_responses": 15,
+  "history_checks": {
+    "ACV": {
+      "rows": 1248,
+      "first": "2021-11-30",
+      "last": "2026-12-03",
+      "unit_verified": true
+    },
+    "FPT": {
+      "rows": 1248,
+      "first": "2021-11-30",
+      "last": "2026-12-03",
+      "unit_verified": true
+    },
+    "HNX": {
+      "rows": 1248,
+      "first": "2021-11-30",
+      "last": "2026-12-03",
+      "unit_verified": true
+    },
+    "HPG": {
+      "rows": 1248,
+      "first": "2021-11-30",
+      "last": "2026-12-03",
+      "unit_verified": true
+    },
+    "SHS": {
+      "rows": 1248,
+      "first": "2021-11-30",
+      "last": "2026-12-03",
+      "unit_verified": true
+    },
+    "UPCOM": {
+      "rows": 1248,
+      "first": "2021-11-30",
+      "last": "2026-12-03",
+      "unit_verified": true
+    },
+    "VN30": {
+      "rows": 1248,
+      "first": "2021-11-30",
+      "last": "2026-12-03",
+      "unit_verified": true
+    },
+    "VNINDEX": {
+      "rows": 1248,
+      "first": "2021-11-30",
+      "last": "2026-12-03",
+      "unit_verified": true
+    }
+  },
+  "interpretation": "Hosted runner verified complete dual-registry listing, complete daily market responses and representative five-year histories; production source manifest covers all 1521 instruments."
+}

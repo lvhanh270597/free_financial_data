@@ -242,6 +242,8 @@ def read_series(spec, reader, defaults, as_of):
             reasons.append("missing_price")
         if spec.get('vietnam_index') and values.get('price') is not None and values['price']<=0:
             reasons.append('nonpositive_index_level')
+        if spec.get('vietnam_index') and 'preliminary_source_bar' in raw.get('flags','').split(';'):
+            reasons.append('preliminary_source_bar')
         if values.get("buy") is not None and values.get("sell") is not None:
             require(values["buy"] <= values["sell"], f"{spec['id']}: bid exceeds ask on {day}")
         volume = values.get("volume")

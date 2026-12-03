@@ -32,7 +32,7 @@
     cache.set(symbol,promise);try{return await promise;}catch(error){cache.delete(symbol);throw error;}
   }
   const id=symbol=>'vn_'+symbol.toLowerCase();
-  const points=doc=>doc.history.rows.map(r=>[r[0],r[0]<doc.as_of_date && r[4]>0 && !r[7].some(f=>['missing_or_nonpositive_close','no_matched_trades','trade_value_unit_mismatch'].includes(f))?r[4]:null]);
+  const points=doc=>doc.history.rows.map(r=>[r[0],r[0]<doc.as_of_date && r[4]>0 && !r[7].some(f=>['missing_or_nonpositive_close','no_matched_trades','trade_value_unit_mismatch','preliminary_source_bar'].includes(f))?r[4]:null]);
   function view(doc){
     const meta=doc.asset,source=doc.source,quote={...doc.quote,source_url:source.source_url,download:`data/vietnam/assets/${meta.symbol}.json`,
       max_observation_age_days:source.max_observation_age_days,max_fetch_age_days:source.max_fetch_age_days,

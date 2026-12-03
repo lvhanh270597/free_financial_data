@@ -9,7 +9,7 @@
     $("asset-selector").innerHTML=(D.asset_index || []).map(item=>`<option value="${esc(item.id)}"${item.id===v.id?" selected":""}>${esc(item.label)} · ${esc(item.symbol)}</option>`).join("");
     $("asset-selector").addEventListener("change",()=>{location.href=`asset.html?asset=${encodeURIComponent($("asset-selector").value)}`;});
     $("asset-quote").innerHTML=`<div><span class="eyebrow">${esc(v.symbol)}</span><strong>${fmt(q.value)} <small>${esc(v.unit)}</small></strong></div><div><span class="mini-status ${q.ready?"":"warn"}">${q.ready?"Có dữ liệu":esc(A.reasonText(q.reasons))}</span><p>Quan sát ${esc(A.periodText(q.period))}</p></div>`;
-    if(v.source_doc?.latest_source_observation){const latest=v.source_doc.latest_source_observation;const host=$('asset-latest-source');host.hidden=false;host.textContent=`Quan sát nguồn mới nhất: ${fmt(latest.value)} ${v.unit} · ${A.periodText(latest.period)}${latest.is_preliminary?' · phiên hiện tại, chưa duyệt đóng cửa':''}.`}
+    if(v.source_doc?.latest_source_observation){const latest=v.source_doc.latest_source_observation;const host=$('asset-latest-source');host.hidden=false;host.textContent=`Quan sát nguồn mới nhất: ${fmt(latest.value)} ${v.unit} · ${A.periodText(latest.period)}${latest.is_preliminary?' · chưa xác minh đóng cửa':''}.`}
     function chart(){lineChart("asset-chart",[{name:v.label,color:v.market==="gold"?palette.gold:palette.blue,points:A.viewPoints(v)}],{range:ranges['asset-price'],label:v.label});}
     rangeControl('asset-price',chart);resizeCallbacks.push(chart);chart();
     $("asset-chart-note").textContent=v.quote.note || "Khoảng trống được giữ nguyên. Giá và benchmark theo nguồn, phù hợp bối cảnh dữ liệu ngày.";

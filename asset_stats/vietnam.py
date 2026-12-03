@@ -29,7 +29,7 @@ def approved(doc,now):
 
 
 def valid(row):
-    return row[4] is not None and row[4]>0 and not set(row[7])&{'missing_or_nonpositive_close','no_matched_trades','trade_value_unit_mismatch'}
+    return row[4] is not None and row[4]>0 and not set(row[7])&{'missing_or_nonpositive_close','no_matched_trades','trade_value_unit_mismatch','preliminary_source_bar'}
 
 
 def observed_returns(rows,session_pairs):
@@ -70,7 +70,7 @@ def stock_document(meta,rows,manifest,as_of,defaults,benchmark_rows,context,sour
     quote=dict(period=latest[0] if latest else None,value=latest[4] if latest and valid(latest) else None,
         ready=bool(latest and valid(latest) and not reasons),reasons=reasons,unit=meta['unit'])
     output=dict(**context,artifact_kind='vietnam_price_asset/1',asset={k:meta.get(k) for k in ('symbol','name','company_name','exchange','kind','unit','isin','listed_date')},
-        source=source,quote=quote,latest_source_observation=dict(period=rows[-1][0],value=rows[-1][4],is_preliminary=rows[-1][0]>=as_of.isoformat(),flags=rows[-1][7]) if rows else None,
+        source=source,quote=quote,latest_source_observation=dict(period=rows[-1][0],value=rows[-1][4],is_preliminary=rows[-1][0]>=as_of.isoformat() or 'preliminary_source_bar' in rows[-1][7],flags=rows[-1][7]) if rows else None,
         history=dict(columns=COLUMNS,rows=rows,excluded_current_native_day=True),calendar_windows={},
         conventions=dict(price='VND/share for stocks; points for indices; unadjusted source close',
             daily_returns='Adjacent observed VN-Index sessions, both endpoints valid; exclude provider adjustment-factor changes >0.5%; not total return',

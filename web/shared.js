@@ -31,6 +31,7 @@
   const unit = s => {
     const m = s?.asset || {};
     if (m.currency === "percentage_points") return "điểm %";
+    if (m.currency === "index_points") return "điểm";
     if (m.unit === "silver_troy_ounces_per_gold_troy_ounce") return "oz bạc / oz vàng";
     return `${m.currency || ""} / ${{troy_ounce:"oz t",pound:"lb",barrel:"thùng",luong:"lượng"}[m.unit] || m.unit || "đơn vị"}`;
   };

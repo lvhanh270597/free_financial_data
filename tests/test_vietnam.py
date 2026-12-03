@@ -57,5 +57,9 @@ class VietnamPrices(unittest.TestCase):
         self.assertIsNone(w['returns']['annualized_log_volatility_pct'])
         self.assertEqual(w['returns']['annualization_status'],'exchange_calendar_unverified')
 
+    def test_provisional_row_does_not_auto_finalize_when_calendar_date_passes(self):
+        self.rows[-2][7]=['preliminary_source_bar']
+        doc=self.doc();self.assertFalse(doc['quote']['ready']);self.assertIsNone(doc['quote']['value'])
+
 
 if __name__=='__main__':unittest.main()
