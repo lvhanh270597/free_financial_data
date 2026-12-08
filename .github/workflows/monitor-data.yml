@@ -1,0 +1,42 @@
+name: Monitor statistics workflows
+
+on:
+  schedule:
+    - cron: '47 * * * *'
+  workflow_run:
+    workflows: ['Update asset statistics']
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: statistics-workflow-watchdog
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check source readiness before recovering statistics
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SOURCE_READ_TOKEN: ${{ secrets.FINANCIAL_DATA_READ_TOKEN || github.token }}
+        run: python -m asset_stats.watchdog --kind consumer --workflow update-statistics.yml --output "$RUNNER_TEMP/watchdog-report.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: workflow-watchdog-report
+          path: ${{ runner.temp }}/watchdog-report.json
+          retention-days: 30

@@ -1,4 +1,5 @@
 name: Update asset statistics
+run-name: "${{ inputs.recovery_of && format('Recovery #{0}', inputs.recovery_of) || github.workflow }}"
 
 on:
   schedule:
@@ -7,6 +8,10 @@ on:
     - cron: '15 16 * * *'
   workflow_dispatch:
     inputs:
+      recovery_of:
+        description: 'Original run ID for bounded automatic recovery'
+        required: false
+        type: string
       rebuild:
         description: 'Recalculate data before publishing (disable to republish the verified snapshot)'
         type: boolean

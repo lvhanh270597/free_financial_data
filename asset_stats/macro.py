@@ -148,7 +148,7 @@ def build_macro(reader, config, as_of, research=None):
                 tracked=reader.json(track_path)
                 require(tracked.get('schema_version')==1 and tracked.get('record_fields')==['value','first_seen_at','value_first_seen_at'],'Unsupported observation tracking schema')
                 payload=reader.payload(f"{directory}/{provenance['payload_path']}")
-                require(hashlib.sha256(payload).hexdigest()==provenance['payload_sha256'],'Original FRED payload hash mismatch')
+                require(hashlib.sha256(payload).hexdigest()==provenance['payload_sha256'],'Original macro publisher payload hash mismatch')
                 observation_log[spec['code']]=dict(tracked,latest_original_utf8_text=payload.decode('utf-8'),latest_payload_sha256=provenance['payload_sha256'])
                 last=output[pid]['latest']
                 record=tracked['records'].get(last['date'])
