@@ -49,10 +49,11 @@ def decide(runs,now,branch,kind,blockers=(),recovery_from=None):
     if current and current.get('conclusion')=='success' and (now-moment(current.get('updated_at',current['created_at']))).total_seconds()<=26*3600 and not blockers:
         return dict(info,status='healthy',reason='Latest workflow and data freshness checks passed')
     today=now.astimezone(VN).date()
-    recoveries=[r for r in relevant if r.get('display_title','').startswith(PREFIX) and moment(r['created_at']).astimezone(VN).date()==today]
+    automatic=[r for r in relevant if r.get('display_title','').startswith(PREFIX)]
+    recoveries=[r for r in automatic if moment(r['created_at']).astimezone(VN).date()==today]
     info['automatic_recoveries_today']=len(recoveries)
     if len(recoveries)>=2:return dict(info,status='exhausted',reason='Daily recovery budget exhausted; preserve the failure and diagnostics for investigation')
-    if recoveries and (now-moment(recoveries[0]['created_at'])).total_seconds()<3600:
+    if automatic and (now-moment(automatic[0]['created_at'])).total_seconds()<3600:
         return dict(info,status='cooldown',reason='Wait at least 60 minutes between automatic recovery starts')
     success=next((r for r in relevant if r.get('conclusion')=='success'),None)
     last_good=moment(success['created_at']).astimezone(VN).date() if success else today-timedelta(days=2)

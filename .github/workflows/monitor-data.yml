@@ -26,6 +26,11 @@ jobs:
         with:
           ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /asset_stats/
+            /statistics_config.json
+            /reports/build_report.json
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'

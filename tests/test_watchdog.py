@@ -54,6 +54,13 @@ class RecoveryPolicy(unittest.TestCase):
         result=decide([run(result='success')],NOW,'main','collector',['macro_not_ready:eurusd'],date(2026,11,23))
         self.assertEqual(result['inputs']['backfill_from'],'2026-11-24')
 
+    def test_midnight_resets_daily_budget_but_never_resets_cooldown(self):
+        now=NOW.replace(hour=17,minute=10)  # 00:10 next day in Vietnam.
+        recent=run(title='Recovery #1');recent['created_at']=(now-timedelta(minutes=20)).isoformat()
+        result=decide([recent],now,'main','collector')
+        self.assertEqual(result['automatic_recoveries_today'],0)
+        self.assertEqual(result['status'],'cooldown')
+
     def test_recheck_prevents_dispatch_when_a_manual_run_starts_during_monitor(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)
