@@ -26,6 +26,24 @@ def download(url, expected):
     return payload
 
 
+def wait_for_publication(base_url,expected_build,seconds):
+    """Wait for the new pointer before downloading and hashing the whole site."""
+    require(BUILD_ID.fullmatch(expected_build),'Invalid expected build')
+    require(0<seconds<=600,'Publication wait must be 1..600 seconds')
+    url=urljoin(base_url.rstrip('/')+'/', 'current.json')
+    deadline=time.monotonic()+seconds
+    while True:
+        try:
+            pointer=json.loads(download(url,expected_build))
+            require(pointer.get('schema_version')==1 and pointer.get('build_id')==expected_build,'Pages still serves a different snapshot')
+            return
+        except Exception as error:last_error=str(error)
+        remaining=deadline-time.monotonic()
+        require(remaining>0,'Published snapshot did not become ready: '+last_error)
+        print('Waiting for Pages publication: '+last_error,flush=True)
+        time.sleep(min(10,remaining))
+
+
 def verify_remote(base_url, expected_build):
     require(BUILD_ID.fullmatch(expected_build), "Invalid expected build")
     base_url = base_url.rstrip("/") + "/"
@@ -84,15 +102,20 @@ def main(argv=None):
     parser.add_argument("--base-url")
     parser.add_argument("--expected-build")
     parser.add_argument("--attempts", type=int, default=1)
+    parser.add_argument('--publication-wait-seconds',type=int,default=0)
     parser.add_argument("--report", type=Path)
     parser.add_argument("--github-output", action="store_true")
     args = parser.parse_args(argv)
     require(1 <= args.attempts <= 6, "Attempts must be 1..6")
+    require(0<=args.publication_wait_seconds<=600,'Publication wait must be 0..600 seconds')
+    require(not args.publication_wait_seconds or args.base_url,'Publication wait requires --base-url')
     failures = []
     report = None
     for attempt in range(args.attempts):
         try:
             if args.base_url:
+                if attempt==0 and args.publication_wait_seconds:
+                    wait_for_publication(args.base_url,args.expected_build,args.publication_wait_seconds)
                 report = verify_remote(args.base_url, args.expected_build)
             else:
                 require(args.data_dir is not None, "Require --data-dir or --base-url")

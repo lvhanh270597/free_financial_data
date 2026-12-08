@@ -99,7 +99,7 @@ jobs:
         env:
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
           EXPECTED_BUILD: ${{ needs.build.outputs.build_id }}
-        run: python -m asset_stats.smoke --base-url "${PAGE_URL}data/" --expected-build "$EXPECTED_BUILD" --attempts 6 --report reports/deploy_smoke.json
+        run: python -m asset_stats.smoke --base-url "${PAGE_URL}data/" --expected-build "$EXPECTED_BUILD" --publication-wait-seconds 600 --attempts 6 --report reports/deploy_smoke.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
