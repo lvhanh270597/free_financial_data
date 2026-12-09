@@ -1,16 +1,22 @@
 import hashlib
 import json
+import math
 import tempfile
 import unittest
 from datetime import date, timedelta
 from pathlib import Path
 
-from asset_stats.binance_beta import WINDOWS, load_history
+from asset_stats.binance_beta import WINDOWS, load_history, validate_estimate
 from asset_stats.site import beta_history_payload
 from asset_stats.sources import Reader
 
 
 class BinanceBetaHistory(unittest.TestCase):
+    def test_btc_benchmark_roundoff(self):
+        validate_estimate("BTC", "ok", math.nextafter(1.0, 0.0), 365, 365)
+        with self.assertRaisesRegex(ValueError, "BTC benchmark beta"):
+            validate_estimate("BTC", "ok", 0.9999, 365, 365)
+
     def test_history_preserves_null_and_rejects_a_conflicting_latest_point(self):
         latest_day = "2026-12-09T00:00:00Z"
         asset = dict(asset_id="ETH", ticker="ETH")

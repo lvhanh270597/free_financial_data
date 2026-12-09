@@ -23,7 +23,7 @@ def validate_estimate(ticker, status, beta, pairs, expected):
     else:
         require(beta is None, "Unavailable beta must be null")
     if ticker == "BTC" and status == "ok":
-        require(beta == 1, "BTC benchmark beta must equal one")
+        require(abs(beta - 1) <= math.ulp(1.0), "BTC benchmark beta must equal one within floating-point precision")
 
 
 def load_history(reader, latest):
