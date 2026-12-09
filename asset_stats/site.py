@@ -99,7 +99,12 @@ def write_page_payloads(output,stats,chart,macro,catalog,research,cfg,views,pipe
         ('pboc_native_repo_operations','repo_overnight_rate_percent','PBOC · reverse repo overnight')]]),['macro.js'])
     write('coverage',dict(research=research,research_catalog=catalog),['coverage.js'])
     beta = views.read('binance_beta/beta_latest.json', {})
-    write('binance-beta', dict(binance_beta=beta), ['binance-beta.js'])
+    history_path = views.data / 'binance_beta/beta_history.json'
+    beta_history = None
+    if history_path.exists():
+        raw = history_path.read_bytes()
+        beta_history = dict(path='data/binance_beta/beta_history.json', sha256=hashlib.sha256(raw).hexdigest())
+    write('binance-beta', dict(binance_beta=beta, binance_beta_history=beta_history), ['binance-beta.js'])
     receipt=views.read('pipeline_receipt.json',{});health=views.read('health.json',{})
     write('updates',dict(operations=dict(receipt={k:receipt[k] for k in ('status','finished_at') if k in receipt},health={'summary':health.get('summary',{})},vietnam=health.get('vietnam'),
         catalog_count=catalog.get('count',0),specialist_count=catalog.get('specialist_count',0),

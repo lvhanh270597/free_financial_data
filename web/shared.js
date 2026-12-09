@@ -108,20 +108,21 @@
     const begin=rangeStart(end,config.range || "1y");
     const sources=datasets.map(s => ({...s,points:s.points.filter(p=>p[0]>=begin && p[0]<=end)}));
     const usable=sources.flatMap(s=>s.points.filter(p=>finite(p[1])));
-    if(!usable.length){host.innerHTML=empty("Không có giá hợp lệ trong khoảng đã chọn.");return;}
+    if(!usable.length){host.innerHTML=empty(`Không có ${config.noun || "giá"} hợp lệ trong khoảng đã chọn.`);return;}
     const width=Math.max(300,host.clientWidth-32),height=285,left=73,right=25,top=20,bottom=40;
     const startTime=Math.min(...sources.flatMap(s=>s.points.length?[stamp(s.points[0][0])]:[]));
     const endTime=Math.max(stamp(end),startTime+86400000);
     let low=Math.min(...usable.map(p=>p[1])),high=Math.max(...usable.map(p=>p[1]));
     if(config.zero){low=Math.min(0,low);high=Math.max(0,high);}
+    if(finite(config.guide)){low=Math.min(config.guide,low);high=Math.max(config.guide,high);}
     const pad=high===low?Math.abs(high)*.07 || 1:(high-low)*.12;
     low-=pad;high+=pad;
     const x=day=>left+(stamp(day)-startTime)/(endTime-startTime)*(width-left-right);
     const y=value=>top+(high-value)/(high-low)*(height-top-bottom);
-    let svg=`<svg viewBox="0 0 ${width} ${height}" role="img" tabindex="0" aria-label="${esc(config.label || "Biểu đồ giá")}. Từ ${dayText(iso(startTime))} đến ${dayText(end)}. Dùng phím trái/phải để xem giá."><defs><linearGradient id="${id}-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${sources[0].color}" stop-opacity=".13"/><stop offset="100%" stop-color="${sources[0].color}" stop-opacity="0"/></linearGradient></defs>`;
+    let svg=`<svg viewBox="0 0 ${width} ${height}" role="img" tabindex="0" aria-label="${esc(config.label || "Biểu đồ giá")}. Từ ${dayText(iso(startTime))} đến ${dayText(end)}. Dùng phím trái/phải để xem ${esc(config.noun || "giá")}."><defs><linearGradient id="${id}-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${sources[0].color}" stop-opacity=".13"/><stop offset="100%" stop-color="${sources[0].color}" stop-opacity="0"/></linearGradient></defs>`;
     for(let i=0;i<5;i++){
       const value=low+(high-low)*i/4,py=y(value);
-      svg+=`<line class="chart-grid" x1="${left}" x2="${width-right}" y1="${py}" y2="${py}"/><text class="chart-axis" x="${left-12}" y="${py+4}" text-anchor="end">${esc(axisValue(value))}</text>`;
+      svg+=`<line class="chart-grid" x1="${left}" x2="${width-right}" y1="${py}" y2="${py}"/><text class="chart-axis" x="${left-12}" y="${py+4}" text-anchor="end">${esc(config.axis ? config.axis(value) : axisValue(value))}</text>`;
     }
     for(let i=0;i<5;i++){
       const time=startTime+(endTime-startTime)*i/4,day=iso(time);
@@ -129,6 +130,7 @@
       svg+=`<text class="chart-axis" x="${left+(width-left-right)*i/4}" y="${height-12}" text-anchor="middle">${text}</text>`;
     }
     if(low<0 && high>0)svg+=`<line x1="${left}" x2="${width-right}" y1="${y(0)}" y2="${y(0)}" stroke="#b5c2d3" stroke-dasharray="4 4"/>`;
+    if(finite(config.guide))svg+=`<line class="chart-guide" x1="${left}" x2="${width-right}" y1="${y(config.guide)}" y2="${y(config.guide)}" stroke="#d6ac65" stroke-dasharray="5 5"/>`;
     sources.forEach((source,index)=>{
       const segments=[];let active=[];
       for(const p of source.points){if(finite(p[1]))active.push(p);else if(active.length){segments.push(active);active=[];}}
@@ -151,6 +153,7 @@
       cross.setAttribute("x1",px);cross.setAttribute("x2",px);cross.setAttribute("visibility","visible");
       dot.setAttribute("visibility",finite(p[1])?"visible":"hidden");if(finite(p[1])){dot.setAttribute("cx",px);dot.setAttribute("cy",y(p[1]));}
       tooltip.innerHTML=`${dayText(p[0])}${sources.map((s,i)=>`<strong>${esc(s.name)}: ${esc(fmt(maps[i].get(p[0])))}${config.suffix?` ${esc(config.suffix)}`:""}</strong>`).join("")}`;
+      if(config.detail)tooltip.insertAdjacentHTML("beforeend",`<span>${esc(config.detail(p[0]))}</span>`);
       tooltip.hidden=false;const scaled=px/width*drawing.getBoundingClientRect().width;
       tooltip.style.left=`${Math.max(8,Math.min(scaled+10,host.clientWidth-tooltip.offsetWidth-12))}px`;tooltip.style.top="8px";
     }

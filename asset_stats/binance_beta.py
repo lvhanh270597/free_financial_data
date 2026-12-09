@@ -3,13 +3,66 @@ import csv
 import io
 import math
 from collections import Counter
-from datetime import datetime
+from datetime import date, datetime
 
 from .sources import load_json, require
 
 WINDOWS = {"1d": 288, "30d": 30, "90d": 90, "180d": 180, "365d": 365}
 STATUS = {"ok", "by_definition", "insufficient_history", "no_price_route",
           "insufficient_coverage", "zero_benchmark_variance"}
+
+
+def validate_estimate(ticker, status, beta, pairs, expected):
+    require(status in STATUS and type(pairs) is int and 0 <= pairs <= expected,
+            "Invalid Binance beta window coverage")
+    if status == "ok":
+        require(type(beta) in (float, int) and math.isfinite(beta) and pairs >= math.ceil(0.9 * expected),
+                "Invalid Binance beta estimate")
+    elif status == "by_definition":
+        require(ticker == "USDT" and beta == 0, "Invalid beta numeraire")
+    else:
+        require(beta is None, "Unavailable beta must be null")
+    if ticker == "BTC" and status == "ok":
+        require(beta == 1, "BTC benchmark beta must equal one")
+
+
+def load_history(reader, latest):
+    path = reader.path("binance_beta/data/beta_history.json")
+    if not path.is_file():
+        return None
+    data = load_json(path)
+    require(data.get("schema_version") == 1 and data.get("benchmark") == "BTCUSDT"
+            and data.get("cadence") == "1d" and data.get("windows") == list(WINDOWS)
+            and data.get("as_of_utc") == latest["as_of_utc"], "Binance beta history and latest cutoff differ")
+    days, statuses = data["cutoffs"], data["statuses"]
+    require(0 < len(days) <= 90 and days == sorted(set(days)) and days[-1] == latest["as_of_utc"][:10],
+            "Invalid Binance beta history cutoffs")
+    dates = [date.fromisoformat(day) for day in days]
+    require([day.isoformat() for day in dates] == days and (dates[-1] - dates[0]).days < 90,
+            "Invalid Binance beta history day or retention")
+    require(len(statuses) == len(STATUS) and set(statuses) == STATUS, "Invalid Binance beta history statuses")
+    latest_assets = {asset["asset_id"]: asset for asset in latest["assets"]}
+    matched = set()
+    for asset_id, asset in data["assets"].items():
+        for window, points in asset["series"].items():
+            require(window in WINDOWS and points, "Invalid Binance beta history window")
+            last_index = -1
+            for index, beta, pairs, status_id in points:
+                require(type(index) is int and last_index < index < len(days)
+                        and type(status_id) is int and 0 <= status_id < len(statuses),
+                        "Invalid or duplicate Binance beta point")
+                last_index = index
+                status = statuses[status_id]
+                validate_estimate(asset["ticker"], status, beta, pairs, WINDOWS[window])
+                if index == len(days) - 1:
+                    require(asset_id in latest_assets, "Unexpected asset at latest Binance beta cutoff")
+                    current = latest_assets[asset_id]
+                    require(current["ticker"] == asset["ticker"] and (beta, pairs, status) == (
+                        current[f"beta_{window}"], current[f"valid_pairs_{window}"], current[f"status_{window}"]),
+                        "Binance beta history final point differs from latest")
+                    matched.add((asset_id, window))
+    require(len(matched) == len(latest_assets) * len(WINDOWS), "Missing latest Binance beta history points")
+    return data
 
 
 def load(reader, as_of):
@@ -31,17 +84,8 @@ def load(reader, as_of):
             status = asset[f"status_{key}"]
             beta = asset[f"beta_{key}"]
             pairs = asset[f"valid_pairs_{key}"]
-            require(status in STATUS and asset[f"expected_pairs_{key}"] == expected
-                    and type(pairs) is int and 0 <= pairs <= expected, "Invalid Binance beta window coverage")
-            if status == "ok":
-                require(type(beta) in (float, int) and math.isfinite(beta) and pairs >= math.ceil(0.9 * expected),
-                        "Invalid Binance beta estimate")
-            elif status == "by_definition":
-                require(asset["ticker"] == "USDT" and beta == 0, "Invalid beta numeraire")
-            else:
-                require(beta is None, "Unavailable beta must be null")
-            if asset["ticker"] == "BTC" and status == "ok":
-                require(beta == 1, "BTC benchmark beta must equal one")
+            require(asset[f"expected_pairs_{key}"] == expected, "Invalid Binance beta window length")
+            validate_estimate(asset["ticker"], status, beta, pairs, expected)
             counts[key][status] += 1
     require(counts == data["counts_by_window"], "Binance beta status counts differ")
     table = (root / "beta_latest.csv").read_text(encoding="utf-8")

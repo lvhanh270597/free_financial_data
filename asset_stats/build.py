@@ -306,12 +306,20 @@ def _build(cfg, config_path, source_dir, output_dir, as_of, context):
     if research is not None:
         from .research import export_research
         operational['research']=export_research(research,assets,macro,output_dir,context)
-    from .binance_beta import load as load_binance_beta
+    from .binance_beta import load as load_binance_beta, load_history as load_binance_beta_history
     try:
         beta, beta_csv = load_binance_beta(reader, as_of)
     except (ValueError, OSError, KeyError, TypeError) as exc:
         beta, beta_csv = dict(schema_version=1, status="invalid_source", assets=[], error=str(exc)), None
     if beta is not None:
+        if beta_csv is not None:
+            try:
+                beta_history = load_binance_beta_history(reader, beta)
+                if beta_history is not None:
+                    atomic_text(output_dir / "binance_beta/beta_history.json", json_text(beta_history))
+                    beta["history_days"] = len(beta_history["cutoffs"])
+            except (ValueError, OSError, KeyError, TypeError, AttributeError) as exc:
+                beta["history_error"] = str(exc)
         atomic_text(output_dir / "binance_beta/beta_latest.json", json_text(beta))
         operational["binance_beta"] = {key: beta.get(key) for key in ("status", "as_of_utc", "active_assets", "stale")}
     if beta_csv is not None:

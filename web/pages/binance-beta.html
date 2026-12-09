@@ -1,27 +1,88 @@
-<section class="page-head">
-  <h1>Beta Binance Spot</h1>
-  <p>Độ nhạy của lợi suất từng tài sản với BTC/USDT. Cửa sổ 24 giờ dùng nến 5 phút. Các cửa sổ dài hơn dùng nến ngày.</p>
-</section>
-<section class="panel" aria-labelledby="beta-heading">
-  <h2 id="beta-heading">Beta theo tài sản</h2>
-  <p id="beta-summary" role="status"></p>
-  <p id="beta-downloads" hidden><a href="data/binance_beta/beta_latest.csv">Tải CSV</a> · <a href="data/binance_beta/beta_latest.json">Xem JSON</a></p>
-  <div class="filters">
-    <label>Tìm mã <input id="beta-query" type="search" autocomplete="off"></label>
-    <label>Sắp xếp <select id="beta-sort">
-      <option value="ticker">Tên tài sản</option>
-      <option value="1d">Beta 24 giờ giảm dần</option>
-      <option value="30d">Beta 30 ngày giảm dần</option>
-      <option value="90d">Beta 90 ngày giảm dần</option>
-      <option value="180d">Beta 180 ngày giảm dần</option>
-      <option value="365d">Beta 365 ngày giảm dần</option>
-    </select></label>
+<section class="beta-intro">
+  <div>
+    <h1>Beta rolling so với BTC</h1>
+    <p>Theo dõi độ nhạy của từng tài sản Binance Spot qua thời gian.</p>
   </div>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>Mã</th><th>24 giờ</th><th>30 ngày</th><th>90 ngày</th><th>180 ngày</th><th>365 ngày</th></tr></thead>
+  <div class="beta-downloads" id="beta-downloads" hidden>
+    <a href="data/binance_beta/beta_history.json" id="beta-history-download" hidden>Chuỗi lịch sử <span aria-hidden="true">↓</span></a>
+    <a href="data/binance_beta/beta_latest.csv">CSV mới nhất <span aria-hidden="true">↓</span></a>
+  </div>
+</section>
+
+<section class="beta-explorer" aria-labelledby="beta-chart-title">
+  <header class="beta-explorer-header">
+    <div>
+      <h2 id="beta-chart-title">Diễn biến beta</h2>
+      <p id="beta-chart-period">Đang đọc mốc dữ liệu…</p>
+    </div>
+    <label class="beta-field">Tài sản
+      <select id="beta-asset" aria-label="Tài sản trên biểu đồ"></select>
+    </label>
+  </header>
+  <div class="beta-toolbar">
+    <div class="beta-windows" id="beta-windows" role="group" aria-label="Cửa sổ ước lượng"></div>
+    <label class="beta-field beta-range">Lịch sử
+      <select id="beta-range" aria-label="Khoảng ngày trên biểu đồ">
+        <option value="all">Toàn bộ</option>
+      </select>
+    </label>
+  </div>
+  <div class="beta-stats">
+    <div>
+      <span class="beta-stat-label">Beta mới nhất</span>
+      <strong id="beta-current">—</strong>
+    </div>
+    <div>
+      <span class="beta-stat-label">Cặp lợi suất hợp lệ</span>
+      <strong id="beta-pairs">—</strong>
+    </div>
+    <div>
+      <span class="beta-stat-label">Mốc có ước lượng</span>
+      <strong id="beta-valid">—</strong>
+    </div>
+  </div>
+  <div class="chart beta-chart" id="beta-chart" aria-label="Biểu đồ beta theo thời gian"></div>
+  <footer class="beta-chart-foot">
+    <span id="beta-chart-note" role="status"></span>
+    <span class="beta-guide">Tham chiếu BTC · β = 1</span>
+  </footer>
+</section>
+
+<section class="beta-market" aria-labelledby="beta-heading">
+  <header class="beta-market-header">
+    <div>
+      <h2 id="beta-heading">Các tài sản tại mốc mới nhất</h2>
+      <p id="beta-summary" role="status"></p>
+    </div>
+    <div class="beta-filters">
+      <label class="beta-field">Tìm mã
+        <input id="beta-query" type="search" placeholder="Ví dụ: ETH" autocomplete="off">
+      </label>
+      <label class="beta-field">Sắp xếp
+        <select id="beta-sort">
+          <option value="beta">Beta cao trước</option>
+          <option value="ascending">Beta thấp trước</option>
+          <option value="ticker">Theo mã</option>
+        </select>
+      </label>
+    </div>
+  </header>
+  <div class="beta-table-scroll" tabindex="0" aria-label="Bảng beta có thể cuộn ngang">
+    <table class="beta-table">
+      <thead><tr id="beta-table-head"></tr></thead>
       <tbody id="beta-rows"></tbody>
     </table>
   </div>
-  <p class="muted">Mỗi ô hiển thị số cặp lợi suất hợp lệ. Xem trạng thái và phương pháp trong tệp JSON.</p>
+  <nav class="beta-pagination" aria-label="Phân trang tài sản">
+    <button type="button" id="beta-prev">Trước</button>
+    <span id="beta-page" aria-live="polite"></span>
+    <button type="button" id="beta-next">Tiếp</button>
+  </nav>
 </section>
+
+<details class="beta-method">
+  <summary>Cách tính và giới hạn dữ liệu</summary>
+  <p>Mỗi điểm là một lần hồi quy lợi suất log của tài sản theo lợi suất BTC/USDT, kết thúc lúc 00:00 UTC (07:00 Việt Nam). Beta 24 giờ dùng nến 5 phút. Các cửa sổ 30–365 ngày dùng nến ngày.</p>
+  <p>Mỗi cửa sổ cần ít nhất 90% số cặp lợi suất hợp lệ. Khoảng trống biểu thị ngày chưa đủ dữ liệu hoặc thiếu mốc tính. USDT có beta bằng 0 theo định nghĩa.</p>
+  <p id="beta-limitations"></p>
+</details>
