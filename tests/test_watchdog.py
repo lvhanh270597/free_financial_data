@@ -64,11 +64,11 @@ class RecoveryPolicy(unittest.TestCase):
     def test_recheck_prevents_dispatch_when_a_manual_run_starts_during_monitor(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)
-            for path,value in [('pipeline/run_status.json',dict(status='completed',finished_at=datetime.now(timezone.utc).isoformat())),('macro_data/series.json',dict(series=[])),('macro_data/data/fetch_manifest.json',dict(series={}))]:
+            for path,value in [('pipeline/run_status.json',dict(status='completed',finished_at=NOW.isoformat())),('macro_data/series.json',dict(series=[])),('macro_data/data/fetch_manifest.json',dict(series={}))]:
                 target=root/path;target.parent.mkdir(parents=True,exist_ok=True);target.write_text(json.dumps(value))
             api=MagicMock();api.request.return_value=dict(default_branch='main');api.runs.side_effect=[[run()],[run(status='queued')]]
             with patch('asset_stats.watchdog.ROOT',root),patch('asset_stats.watchdog.GitHub',return_value=api),patch.dict('os.environ',dict(GITHUB_REPOSITORY='owner/repo',GITHUB_TOKEN='test',GITHUB_STEP_SUMMARY='')):
-                self.assertEqual(main(['--kind','collector','--workflow','collect.yml','--output',str(root/'result.json')]),0)
+                self.assertEqual(main(['--kind','collector','--workflow','collect.yml','--output',str(root/'result.json')],now=NOW),0)
             self.assertEqual(json.loads((root/'result.json').read_text())['status'],'running')
             api.request.assert_called_once_with('')
 

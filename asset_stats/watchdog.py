@@ -100,13 +100,13 @@ class GitHub:
         return json.loads(base64.b64decode(result['content']))
 
 
-def main(argv=None):
+def main(argv=None, *, now=None):
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--workflow',required=True)
     parser.add_argument('--kind',choices=['collector','consumer'],required=True)
     parser.add_argument('--output',type=Path,required=True)
     parser.add_argument('--dry-run',action='store_true')
-    args=parser.parse_args(argv);now=datetime.now(timezone.utc)
+    args=parser.parse_args(argv);now=now or datetime.now(timezone.utc)
     try:
         api=GitHub(os.environ['GITHUB_REPOSITORY'],os.environ['GITHUB_TOKEN'])
         repo=api.request('');branch=repo['default_branch'];blockers=[];recovery_from=None
