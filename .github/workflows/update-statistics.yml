@@ -16,6 +16,10 @@ on:
         description: 'Recalculate data before publishing (disable to republish the verified snapshot)'
         type: boolean
         default: true
+      source_run_id:
+        description: 'Require the receipt from this successful upstream collection run'
+        type: string
+        required: false
   push:
     paths:
       - 'asset_stats/**'
@@ -87,6 +91,7 @@ jobs:
         id: completed
         env:
           SOURCE_READ_TOKEN: ${{ secrets.FINANCIAL_DATA_READ_TOKEN || github.token }}
+          EXPECTED_SOURCE_RUN_ID: ${{ inputs.source_run_id }}
         run: python -m asset_stats.upstream_wait
       - name: Check out the upstream price datasets
         uses: actions/checkout@v4

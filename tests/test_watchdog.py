@@ -10,8 +10,8 @@ from asset_stats.watchdog import decide,source_health,main
 NOW=datetime(2026,12,8,13,tzinfo=timezone.utc)
 
 
-def run(rid=1,result='failure',hours=2,title='Collect',event='schedule',status='completed'):
-    return dict(id=rid,head_branch='main',event=event,status=status,conclusion=result,created_at=(NOW-timedelta(hours=hours)).isoformat(),display_title=title,html_url='https://example.com/'+str(rid))
+def run(rid=1,result='failure',hours=2,title='Collect',event='schedule',status='completed',now=NOW):
+    return dict(id=rid,head_branch='main',event=event,status=status,conclusion=result,created_at=(now-timedelta(hours=hours)).isoformat(),display_title=title,html_url='https://example.com/'+str(rid))
 
 
 class RecoveryPolicy(unittest.TestCase):
@@ -62,15 +62,37 @@ class RecoveryPolicy(unittest.TestCase):
         self.assertEqual(result['status'],'cooldown')
 
     def test_recheck_prevents_dispatch_when_a_manual_run_starts_during_monitor(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root=Path(tmp)
-            for path,value in [('pipeline/run_status.json',dict(status='completed',finished_at=NOW.isoformat())),('macro_data/series.json',dict(series=[])),('macro_data/data/fetch_manifest.json',dict(series={}))]:
-                target=root/path;target.parent.mkdir(parents=True,exist_ok=True);target.write_text(json.dumps(value))
-            api=MagicMock();api.request.return_value=dict(default_branch='main');api.runs.side_effect=[[run()],[run(status='queued')]]
-            with patch('asset_stats.watchdog.ROOT',root),patch('asset_stats.watchdog.GitHub',return_value=api),patch.dict('os.environ',dict(GITHUB_REPOSITORY='owner/repo',GITHUB_TOKEN='test',GITHUB_STEP_SUMMARY='')):
-                self.assertEqual(main(['--kind','collector','--workflow','collect.yml','--output',str(root/'result.json')],now=NOW),0)
-            self.assertEqual(json.loads((root/'result.json').read_text())['status'],'running')
-            api.request.assert_called_once_with('')
+        cutoffs = (
+            NOW.replace(hour=16, minute=59),  # Vietnam 23:59.
+            NOW.replace(hour=17, minute=1),   # Vietnam 00:01 next day.
+            NOW.replace(hour=23, minute=59),
+            NOW.replace(hour=0, minute=1) + timedelta(days=1),  # UTC next day.
+            NOW + timedelta(days=31),
+        )
+        for cutoff in cutoffs:
+            with self.subTest(cutoff=cutoff), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                inputs = {
+                    'pipeline/run_status.json': dict(status='completed', finished_at=cutoff.isoformat()),
+                    'macro_data/series.json': dict(series=[]),
+                    'macro_data/data/fetch_manifest.json': dict(series={}),
+                }
+                for path, value in inputs.items():
+                    target = root / path
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    target.write_text(json.dumps(value), encoding='utf-8')
+                api = MagicMock()
+                api.request.return_value = dict(default_branch='main')
+                api.runs.side_effect = [[run(now=cutoff)], [run(status='queued', hours=0, now=cutoff)]]
+                output = root / 'result.json'
+                with patch('asset_stats.watchdog.ROOT', root), patch('asset_stats.watchdog.GitHub', return_value=api), patch.dict(
+                    'os.environ', dict(GITHUB_REPOSITORY='owner/repo', GITHUB_TOKEN='test', GITHUB_STEP_SUMMARY='')
+                ):
+                    self.assertEqual(main(['--kind', 'collector', '--workflow', 'collect.yml', '--output', str(output)], now=cutoff), 0)
+                result = json.loads(output.read_text(encoding='utf-8'))
+                self.assertEqual(result['status'], 'running')
+                self.assertEqual(result['checked_at'], cutoff.isoformat())
+                api.request.assert_called_once_with('')
 
 
 if __name__=='__main__':unittest.main()

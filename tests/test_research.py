@@ -10,7 +10,7 @@ from zoneinfo import ZoneInfo
 from asset_stats.research import assess_field,cboe_fallback,expected_context_sessions,redact,encode_research
 from asset_stats.publication import verify_payload,safe_path
 from asset_stats.sampling import pair_sampling
-from asset_stats.upstream_wait import receipt_matches
+from asset_stats.upstream_wait import receipt_matches,receipt_matches_run
 
 NOW=datetime(2026,12,2,13,tzinfo=timezone.utc)
 
@@ -204,6 +204,15 @@ class Operations(unittest.TestCase):
         self.assertFalse(receipt_matches(good,'2026-12-02','retry'))
         self.assertFalse(receipt_matches(dict(good,status='running'),'2026-12-02','primary'))
         self.assertFalse(receipt_matches(good,'2026-12-03','primary'))
+        self.assertFalse(receipt_matches(dict(good,component_errors=['macro']),'2026-12-02','primary'))
+
+    def test_manual_rehearsal_rejects_wrong_run_date_and_failed_component(self):
+        good = dict(schema_version=1, as_of_date='2026-12-10', slot='manual', status='completed_with_gaps',
+                    run_id='12345', finished_at='2026-12-09T17:02:00+00:00', component_errors=[])
+        self.assertTrue(receipt_matches_run(good, '2026-12-10', '12345'))
+        self.assertFalse(receipt_matches_run(good, '2026-12-09', '12345'))
+        self.assertFalse(receipt_matches_run(good, '2026-12-10', '12346'))
+        self.assertFalse(receipt_matches_run(dict(good, component_errors=['vietnam']), '2026-12-10', '12345'))
 
     def test_unknown_revision_and_unsafe_paths_rejected(self):
         raw=json.dumps(dict(schema_version=1,schema_revision='9',build_id='example')).encode()
