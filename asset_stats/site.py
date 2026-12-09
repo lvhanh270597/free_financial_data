@@ -32,6 +32,24 @@ def script_payload(path,value):
     atomic_text(path,'window.MARKET_DATA='+javascript_json(value)+';\n')
 
 
+def beta_history_payload(output, history_path):
+    if not history_path.is_file():
+        return None
+    history = json.loads(history_path.read_bytes())
+    shards = [{} for _ in range(16)]
+    for asset_id, asset in history.pop("assets").items():
+        index = sum(map(ord, asset_id)) % len(shards)
+        shards[index][asset_id] = asset
+    parts = []
+    for index, assets in enumerate(shards):
+        payload = json.dumps(dict(history, assets=assets), ensure_ascii=False, allow_nan=False,
+                             separators=(",", ":")) + "\n"
+        path = f"assets/payloads/beta-history-{index}.json"
+        atomic_text(output / path, payload)
+        parts.append(dict(path=path, sha256=hashlib.sha256((output / path).read_bytes()).hexdigest()))
+    return dict(path="data/binance_beta/beta_history.json", parts=parts)
+
+
 def navigation(page,markets):
     groups=[('',[('index','Tổng quan','◫')]),
         ('Thị trường',[(m['page'],m['label'],m['icon']) for m in markets]),
@@ -99,11 +117,7 @@ def write_page_payloads(output,stats,chart,macro,catalog,research,cfg,views,pipe
         ('pboc_native_repo_operations','repo_overnight_rate_percent','PBOC · reverse repo overnight')]]),['macro.js'])
     write('coverage',dict(research=research,research_catalog=catalog),['coverage.js'])
     beta = views.read('binance_beta/beta_latest.json', {})
-    history_path = views.data / 'binance_beta/beta_history.json'
-    beta_history = None
-    if history_path.exists():
-        raw = history_path.read_bytes()
-        beta_history = dict(path='data/binance_beta/beta_history.json', sha256=hashlib.sha256(raw).hexdigest())
+    beta_history = beta_history_payload(output, views.data / 'binance_beta/beta_history.json')
     write('binance-beta', dict(binance_beta=beta, binance_beta_history=beta_history), ['binance-beta.js'])
     receipt=views.read('pipeline_receipt.json',{});health=views.read('health.json',{})
     write('updates',dict(operations=dict(receipt={k:receipt[k] for k in ('status','finished_at') if k in receipt},health={'summary':health.get('summary',{})},vietnam=health.get('vietnam'),

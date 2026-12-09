@@ -36,8 +36,10 @@
     let win = Object.hasOwn(windows, params.get("window")) ? params.get("window") : "30d";
     let page = 0;
     let history;
-    let loading = Boolean(ref);
+    let loading = false;
     let historyError;
+    const fetchedHistory = new Map();
+    let activeRequest = 0;
     const assetControl = $("beta-asset");
     const rangeControl = $("beta-range");
     const windowControls = $("beta-windows");
@@ -167,7 +169,7 @@
       assetId = id;
       assetControl.value = id;
       shareState();
-      renderChart();
+      loadAssetHistory();
       renderTable();
     }
     assetControl.addEventListener("change", () => selectAsset(assetControl.value));
@@ -194,21 +196,47 @@
     $("beta-prev").addEventListener("click", () => { page--; renderTable(); });
     $("beta-next").addEventListener("click", () => { page++; renderTable(); });
     resizeCallbacks.push(renderChart);
-    renderChart();
-    renderTable();
-    if (ref) {
-      fetchHistory(ref).then(data => {
-        history = data;
-        const span = Math.round((stamp(data.cutoffs.at(-1)) - stamp(data.cutoffs[0])) / dayMs) + 1;
-        const ranges = [7, 30, 60].filter(days => days < span);
-        for (const days of ranges) rangeControl.add(new Option(`${days} ngày`, String(days)));
-        rangeControl.disabled = !ranges.length;
-      }).catch(error => {
-        historyError = error.message || "Không đọc được chuỗi lịch sử.";
-      }).finally(() => {
-        loading = false;
+    async function loadAssetHistory() {
+      if (!ref || !assetId) {
         renderChart();
-      });
+        return;
+      }
+      const index = [...assetId].reduce((total, letter) => total + letter.codePointAt(0), 0);
+      const part = ref.parts ? ref.parts[index % ref.parts.length] : ref;
+      const request = ++activeRequest;
+      if (history?.assets?.[assetId]) {
+        loading = false;
+        historyError = undefined;
+        renderChart();
+        return;
+      }
+      history = undefined;
+      historyError = undefined;
+      loading = true;
+      renderChart();
+      try {
+        if (!fetchedHistory.has(part.path)) fetchedHistory.set(part.path, fetchHistory(part));
+        const data = await fetchedHistory.get(part.path);
+        if (request !== activeRequest) return;
+        history = data;
+        if (rangeControl.options.length === 1) {
+          const span = Math.round((stamp(data.cutoffs.at(-1)) - stamp(data.cutoffs[0])) / dayMs) + 1;
+          const ranges = [7, 30, 60, 90, 180, 365].filter(days => days <= span);
+          for (const days of ranges) rangeControl.add(new Option(`${days} ngày`, String(days)));
+          rangeControl.disabled = !ranges.length;
+        }
+      } catch (error) {
+        fetchedHistory.delete(part.path);
+        if (request !== activeRequest) return;
+        historyError = error.message || "Không đọc được chuỗi lịch sử.";
+      } finally {
+        if (request === activeRequest) {
+          loading = false;
+          renderChart();
+        }
+      }
     }
+    loadAssetHistory();
+    renderTable();
   };
 })();

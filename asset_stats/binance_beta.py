@@ -35,10 +35,10 @@ def load_history(reader, latest):
             and data.get("cadence") == "1d" and data.get("windows") == list(WINDOWS)
             and data.get("as_of_utc") == latest["as_of_utc"], "Binance beta history and latest cutoff differ")
     days, statuses = data["cutoffs"], data["statuses"]
-    require(0 < len(days) <= 90 and days == sorted(set(days)) and days[-1] == latest["as_of_utc"][:10],
+    require(0 < len(days) <= 365 and days == sorted(set(days)) and days[-1] == latest["as_of_utc"][:10],
             "Invalid Binance beta history cutoffs")
     dates = [date.fromisoformat(day) for day in days]
-    require([day.isoformat() for day in dates] == days and (dates[-1] - dates[0]).days < 90,
+    require([day.isoformat() for day in dates] == days and (dates[-1] - dates[0]).days < 365,
             "Invalid Binance beta history day or retention")
     require(len(statuses) == len(STATUS) and set(statuses) == STATUS, "Invalid Binance beta history statuses")
     latest_assets = {asset["asset_id"]: asset for asset in latest["assets"]}

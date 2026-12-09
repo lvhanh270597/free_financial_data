@@ -1,9 +1,12 @@
+import hashlib
 import json
 import tempfile
 import unittest
+from datetime import date, timedelta
 from pathlib import Path
 
 from asset_stats.binance_beta import WINDOWS, load_history
+from asset_stats.site import beta_history_payload
 from asset_stats.sources import Reader
 
 
@@ -35,3 +38,16 @@ class BinanceBetaHistory(unittest.TestCase):
             path.write_text(json.dumps(history), encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "final point differs"):
                 load_history(Reader(root), latest)
+
+            cutoff = date.fromisoformat(latest_day[:10])
+            history["cutoffs"] = [(cutoff - timedelta(days=days)).isoformat() for days in range(364, -1, -1)]
+            for window, points in series.items():
+                points[-1] = [364, 1.2, WINDOWS[window], 0]
+            path.write_text(json.dumps(history), encoding="utf-8")
+            data = load_history(Reader(root), latest)
+            self.assertEqual(len(data["cutoffs"]), 365)
+            parts = beta_history_payload(root, path)["parts"]
+            ref = parts[sum(map(ord, "ETH")) % len(parts)]
+            payload = (root / ref["path"]).read_bytes()
+            self.assertEqual(hashlib.sha256(payload).hexdigest(), ref["sha256"])
+            self.assertEqual(json.loads(payload), data)
