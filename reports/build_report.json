@@ -1,24 +1,24 @@
 {
-  "generated_at": "2026-12-09T16:52:11+00:00",
+  "generated_at": "2026-12-09T18:44:12+00:00",
   "schema_version": 1,
   "schema_revision": "1.3",
-  "build_id": "20261209T165033Z-2df8bde39f8b",
-  "generated_at_utc": "2026-12-09T16:50:33+00:00",
-  "as_of_date": "2026-12-09",
+  "build_id": "20261209T184203Z-3c5c2110ac87",
+  "generated_at_utc": "2026-12-09T18:42:03+00:00",
+  "as_of_date": "2026-12-10",
   "as_of_timezone": "Asia/Saigon",
   "producer": {
-    "commit": "e17b94b5fa41588140bbb057626ad7ef3eebad03",
+    "commit": "434a3ae56f0d739eec3d8fa134bf8ce173e92139",
     "working_tree_dirty": false,
-    "code_sha256": "0621bf21114966df2df4e6886561b5ded4f1eb1f9ee227c24d595ab4bbb198b9",
+    "code_sha256": "9832784134bbdc220b6fb3158ca690f99f87091db6929a34c442c39360391cae",
     "config_sha256": "97ba9620d23a00504fd45a5dc8778b12e4a4a25684d74464874e4d4c57047128",
     "formula_version": "asset_stats/1.3"
   },
-  "status": "ok",
+  "status": "incomplete",
   "asset_count": 17,
   "upstream": {
     "repository": "lvhanh270597/financial_data",
     "ref": "main",
-    "commit": "bad8917f7ee824bf8ebae38a05728e6771ddef3f",
+    "commit": "3ca848155e9fc6690caaecf91e11d2da0ce55fdc",
     "working_tree_dirty": false
   },
   "statistics_config_sha256": "97ba9620d23a00504fd45a5dc8778b12e4a4a25684d74464874e4d4c57047128",
@@ -15461,8 +15461,8 @@
   "vietnam": {
     "stock_count": 1516,
     "index_count": 4,
-    "ready_count": 868,
-    "unavailable_count": 652,
+    "ready_count": 0,
+    "unavailable_count": 1520,
     "counts": {
       "HOSE": 412,
       "HNX": 299,
@@ -15476,7 +15476,9 @@
     "us_cpi_yoy_pct: latest_input_period_not_computable, latest_source_period_missing, stale_observation_period",
     "us_core_cpi_yoy_pct: latest_input_period_not_computable, latest_source_period_missing, stale_observation_period"
   ],
-  "errors": [],
+  "errors": [
+    "vnindex: latest_excluded"
+  ],
   "assets": {
     "bitcoin": {
       "status": "ok",
@@ -15569,10 +15571,10 @@
       "latest_quoted_date": "2026-12-08"
     },
     "vnindex": {
-      "status": "ok",
-      "latest_date": "2026-12-08",
-      "latest_value": 1642.96,
-      "latest_quoted_date": "2026-12-08"
+      "status": "latest_excluded",
+      "latest_date": "2026-12-09",
+      "latest_value": 1671.98,
+      "latest_quoted_date": "2026-12-09"
     },
     "wti": {
       "status": "ok",
