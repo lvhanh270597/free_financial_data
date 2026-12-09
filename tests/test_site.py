@@ -61,8 +61,8 @@ class SiteBuildTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             data, output = self.fixture(Path(temp))
             result = self.build(data, output)
-            self.assertEqual(result["pages"], 12)
-            for page in ("index", "gold", "statistics", "correlations", "macro"):
+            self.assertEqual(result["pages"], 13)
+            for page in ("index", "gold", "statistics", "correlations", "macro", "binance-beta"):
                 text = (output / f"{page}.html").read_text(encoding="utf-8")
                 self.assertIn('<html lang="vi">', text)
                 self.assertIn('src="assets/routes.js?v=', text)
@@ -77,7 +77,8 @@ class SiteBuildTests(unittest.TestCase):
             self.assertFalse((output / "reports").exists())
             self.assertTrue((output / "data/assets/example.json").exists())
             routes=json.loads((output / "assets/routes.js").read_text(encoding="utf-8").removeprefix('window.ATLAS_ROUTES=').removesuffix(';\n'))
-            self.assertEqual(len(routes['pages']),12)
+            self.assertEqual(len(routes['pages']),13)
+            self.assertEqual(routes['pages']['binance-beta']['scripts'],['binance-beta.js'])
             self.assertEqual(len(routes['pages']['index']['payloads']),1)
             self.assertEqual(len(routes['assets']['example']['payloads']),2)
             self.assertTrue(routes['assets']['example']['payloads'][1].startswith('assets/payloads/series-example.js?v='))

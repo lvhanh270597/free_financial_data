@@ -19,6 +19,7 @@ from .site_views import SiteViews,load_markets
 
 PAGES = {"index": "Tổng quan", "gold": "Vàng", "statistics": "Thống kê", "correlations": "Tương quan", "macro": "Vĩ mô"}
 PAGES['coverage']='Danh mục dữ liệu'
+PAGES['binance-beta']='Beta Binance Spot'
 
 
 def javascript_json(value):
@@ -34,7 +35,7 @@ def script_payload(path,value):
 def navigation(page,markets):
     groups=[('',[('index','Tổng quan','◫')]),
         ('Thị trường',[(m['page'],m['label'],m['icon']) for m in markets]),
-        ('Phân tích',[('macro','Vĩ mô','◉'),('statistics','Thống kê & so sánh','▥'),('correlations','Tương quan','▦')]),
+        ('Phân tích',[('macro','Vĩ mô','◉'),('statistics','Thống kê & so sánh','▥'),('correlations','Tương quan','▦'),('binance-beta','Beta Binance Spot','β')]),
         ('Dữ liệu',[('coverage','Nguồn & độ phủ','▤'),('updates','Trạng thái cập nhật','◷'),('downloads','Tải dữ liệu / API','↓')])]
     result=[]
     for label,links in groups:
@@ -97,6 +98,8 @@ def write_page_payloads(output,stats,chart,macro,catalog,research,cfg,views,pipe
         ('boj_native_overnight_target','uncollateralized_overnight_call_rate_target_percent','BoJ · mục tiêu overnight'),
         ('pboc_native_repo_operations','repo_overnight_rate_percent','PBOC · reverse repo overnight')]]),['macro.js'])
     write('coverage',dict(research=research,research_catalog=catalog),['coverage.js'])
+    beta = views.read('binance_beta/beta_latest.json', {})
+    write('binance-beta', dict(binance_beta=beta), ['binance-beta.js'])
     receipt=views.read('pipeline_receipt.json',{});health=views.read('health.json',{})
     write('updates',dict(operations=dict(receipt={k:receipt[k] for k in ('status','finished_at') if k in receipt},health={'summary':health.get('summary',{})},vietnam=health.get('vietnam'),
         catalog_count=catalog.get('count',0),specialist_count=catalog.get('specialist_count',0),
@@ -122,7 +125,7 @@ def write_page_payloads(output,stats,chart,macro,catalog,research,cfg,views,pipe
     routes['asset']=dict(payloads=[],scripts=['asset.js'],vietnam=stock_route)
     # Only remove obsolete generated payloads; public aliases/snapshots are unrelated.
     expected={name+'.js' for name in sizes}
-    owned=r'(?:series-[a-z][a-z0-9_]*|asset-[a-z][a-z0-9_]*|stock-asset|index|gold|crypto|vietnam|commodities|statistics|correlations|macro|coverage|updates|downloads)\.js'
+    owned=r'(?:series-[a-z][a-z0-9_]*|asset-[a-z][a-z0-9_]*|stock-asset|index|gold|crypto|vietnam|commodities|statistics|correlations|macro|coverage|updates|downloads|binance-beta)\.js'
     for path in (output/'assets/payloads').glob('*.js'):
         if re.fullmatch(owned,path.name) and path.name not in expected:path.unlink()
     return routes,asset_routes,sizes

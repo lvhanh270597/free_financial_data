@@ -1,0 +1,27 @@
+<section class="page-head">
+  <h1>Beta Binance Spot</h1>
+  <p>Độ nhạy của lợi suất từng tài sản với BTC/USDT. Cửa sổ 24 giờ dùng nến 5 phút. Các cửa sổ dài hơn dùng nến ngày.</p>
+</section>
+<section class="panel" aria-labelledby="beta-heading">
+  <h2 id="beta-heading">Beta theo tài sản</h2>
+  <p id="beta-summary" role="status"></p>
+  <p id="beta-downloads" hidden><a href="data/binance_beta/beta_latest.csv">Tải CSV</a> · <a href="data/binance_beta/beta_latest.json">Xem JSON</a></p>
+  <div class="filters">
+    <label>Tìm mã <input id="beta-query" type="search" autocomplete="off"></label>
+    <label>Sắp xếp <select id="beta-sort">
+      <option value="ticker">Tên tài sản</option>
+      <option value="1d">Beta 24 giờ giảm dần</option>
+      <option value="30d">Beta 30 ngày giảm dần</option>
+      <option value="90d">Beta 90 ngày giảm dần</option>
+      <option value="180d">Beta 180 ngày giảm dần</option>
+      <option value="365d">Beta 365 ngày giảm dần</option>
+    </select></label>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Mã</th><th>24 giờ</th><th>30 ngày</th><th>90 ngày</th><th>180 ngày</th><th>365 ngày</th></tr></thead>
+      <tbody id="beta-rows"></tbody>
+    </table>
+  </div>
+  <p class="muted">Mỗi ô hiển thị số cặp lợi suất hợp lệ. Xem trạng thái và phương pháp trong tệp JSON.</p>
+</section>

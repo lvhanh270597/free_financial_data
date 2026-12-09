@@ -306,6 +306,16 @@ def _build(cfg, config_path, source_dir, output_dir, as_of, context):
     if research is not None:
         from .research import export_research
         operational['research']=export_research(research,assets,macro,output_dir,context)
+    from .binance_beta import load as load_binance_beta
+    try:
+        beta, beta_csv = load_binance_beta(reader, as_of)
+    except (ValueError, OSError, KeyError, TypeError) as exc:
+        beta, beta_csv = dict(schema_version=1, status="invalid_source", assets=[], error=str(exc)), None
+    if beta is not None:
+        atomic_text(output_dir / "binance_beta/beta_latest.json", json_text(beta))
+        operational["binance_beta"] = {key: beta.get(key) for key in ("status", "as_of_utc", "active_assets", "stale")}
+    if beta_csv is not None:
+        atomic_text(output_dir / "binance_beta/beta_latest.csv", beta_csv)
     if vietnam:
         from .vietnam import register_catalog
         register_catalog(output_dir,context)
