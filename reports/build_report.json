@@ -1,15 +1,15 @@
 {
-  "generated_at": "2026-12-09T13:06:57+00:00",
+  "generated_at": "2026-12-09T16:52:11+00:00",
   "schema_version": 1,
   "schema_revision": "1.3",
-  "build_id": "20261209T130537Z-9c688add4bbe",
-  "generated_at_utc": "2026-12-09T13:05:37+00:00",
+  "build_id": "20261209T165033Z-2df8bde39f8b",
+  "generated_at_utc": "2026-12-09T16:50:33+00:00",
   "as_of_date": "2026-12-09",
   "as_of_timezone": "Asia/Saigon",
   "producer": {
-    "commit": "4ab3e6c3f75cca21ecd22cabf11bace5d35d428e",
+    "commit": "e17b94b5fa41588140bbb057626ad7ef3eebad03",
     "working_tree_dirty": false,
-    "code_sha256": "7ae521e37580c5ffd253dc149ce6a5a97272f8c386db03e67b220aa2ce868821",
+    "code_sha256": "0621bf21114966df2df4e6886561b5ded4f1eb1f9ee227c24d595ab4bbb198b9",
     "config_sha256": "97ba9620d23a00504fd45a5dc8778b12e4a4a25684d74464874e4d4c57047128",
     "formula_version": "asset_stats/1.3"
   },
@@ -18,7 +18,7 @@
   "upstream": {
     "repository": "lvhanh270597/financial_data",
     "ref": "main",
-    "commit": "01eaec5f585a3d5960212f3a27da0b29623c6dfa",
+    "commit": "bad8917f7ee824bf8ebae38a05728e6771ddef3f",
     "working_tree_dirty": false
   },
   "statistics_config_sha256": "97ba9620d23a00504fd45a5dc8778b12e4a4a25684d74464874e4d4c57047128",
