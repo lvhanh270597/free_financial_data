@@ -30,6 +30,8 @@ class RecoveryPolicy(unittest.TestCase):
         self.assertEqual(decide([run(3,hours=.5,title='Recovery #1')],NOW,'main','collector')['status'],'cooldown')
         retry=decide([a],NOW,'main','consumer')
         self.assertEqual(retry['inputs'],dict(recovery_of='1',rebuild=True))
+        pinned=decide([a],NOW,'main','consumer',source_run_id='42')
+        self.assertEqual(pinned['inputs'],dict(recovery_of='1',rebuild=True,source_run_id='42'))
 
     def test_pr_and_other_branch_runs_cannot_trigger_privileged_recovery(self):
         other=run();other['head_branch']='feature'

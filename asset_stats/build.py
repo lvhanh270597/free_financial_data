@@ -66,6 +66,17 @@ def json_text(value):
     return json.dumps(clean(value), ensure_ascii=False, allow_nan=False, indent=2) + "\n"
 
 
+def same_day_preliminary_index(item, as_of, max_age_days):
+    latest = item.get("latest_source_observation", {})
+    verified = item.get("latest_usable")
+    if (item["status"] != "latest_excluded" or latest.get("date") != as_of.isoformat()
+            or latest.get("exclusion_reasons") != ["preliminary_source_bar"]
+            or item.get("quality", {}).get("source_fetch", {}).get("last_attempt_status") != "success"
+            or not verified or not verified.get("eligible_for_statistics")):
+        return False
+    return 0 < (as_of - date.fromisoformat(verified["date"])).days <= max_age_days
+
+
 def csv_text(rows, fields):
     output = io.StringIO(newline="")
     writer = csv.DictWriter(output, fieldnames=fields, lineterminator="\n")
@@ -260,7 +271,10 @@ def _build(cfg, config_path, source_dir, output_dir, as_of, context):
             item['quality']['component_input_context']=contexts
             apply_price_readiness(item,as_of)
         if item["status"] not in ("ok", "error"):
-            errors.append(f"{pid}: {item['status']}")
+            if pid == "vnindex" and same_day_preliminary_index(item, as_of, cfg["defaults"]["max_age_days"]):
+                LOG.info("VNINDEX %s is preliminary; using only verified observations for statistics", as_of)
+            else:
+                errors.append(f"{pid}: {item['status']}")
     macro = None
     if cfg.get("macro_data", {}).get("enabled"):
         try:

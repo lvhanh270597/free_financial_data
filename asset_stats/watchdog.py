@@ -12,6 +12,8 @@ from urllib.parse import quote
 from urllib.request import Request,urlopen
 from zoneinfo import ZoneInfo
 
+from .upstream_wait import receipt_matches_run
+
 VN=ZoneInfo('Asia/Ho_Chi_Minh')
 ROOT=Path(__file__).resolve().parents[1]
 ACTIVE={'queued','in_progress','waiting','requested','pending'}
@@ -37,7 +39,7 @@ def source_health(receipt,config,manifest,now):
     return blockers
 
 
-def decide(runs,now,branch,kind,blockers=(),recovery_from=None):
+def decide(runs,now,branch,kind,blockers=(),recovery_from=None,source_run_id=None):
     relevant=sorted((r for r in runs if r.get('head_branch')==branch and r.get('event') in ('schedule','workflow_dispatch')),key=lambda r:r['created_at'],reverse=True)
     current=relevant[0] if relevant else None
     info=dict(repository_branch=branch,kind=kind,checked_at=now.isoformat(),max_automatic_recoveries_per_day=2,cooldown_minutes=60,source_blockers=list(blockers))
@@ -65,6 +67,7 @@ def decide(runs,now,branch,kind,blockers=(),recovery_from=None):
     inputs=dict(recovery_of=recovery_of)
     if kind=='collector':inputs['backfill_from']=start.isoformat()
     else:inputs['rebuild']=True
+    if kind=='consumer' and source_run_id:inputs['source_run_id']=source_run_id
     return dict(info,status='recover',reason='Latest workflow failed, is missing, or data failed freshness checks',inputs=inputs)
 
 
@@ -109,7 +112,7 @@ def main(argv=None, *, now=None):
     args=parser.parse_args(argv);now=now or datetime.now(timezone.utc)
     try:
         api=GitHub(os.environ['GITHUB_REPOSITORY'],os.environ['GITHUB_TOKEN'])
-        repo=api.request('');branch=repo['default_branch'];blockers=[];recovery_from=None
+        repo=api.request('');branch=repo['default_branch'];blockers=[];recovery_from=None;source_run_id=None
         if args.kind=='collector':
             documents=[json.loads((ROOT/path).read_text(encoding='utf-8')) for path in ('pipeline/run_status.json','macro_data/series.json','macro_data/data/fetch_manifest.json')]
             blockers=source_health(*documents,now)
@@ -121,15 +124,19 @@ def main(argv=None, *, now=None):
             commit=upstream.request('/commits/'+quote(config['upstream']['ref'],safe=''))['sha']
             documents=[upstream.document(path,commit) for path in ('pipeline/run_status.json','macro_data/series.json','macro_data/data/fetch_manifest.json')]
             upstream_blockers=source_health(*documents,now)
+            source_run_id=str(documents[0].get('run_id') or '')
+            day=now.astimezone(VN).date().isoformat()
+            if not source_run_id.isascii() or not source_run_id.isdecimal() or int(source_run_id)==0 or not receipt_matches_run(documents[0],day,source_run_id):
+                upstream_blockers.append('missing_successful_collection_for_today')
             if upstream_blockers:
                 result=dict(status='waiting_for_upstream',checked_at=now.isoformat(),reason='Upstream watchdog must recover the source before rebuilding consumers',source_blockers=upstream_blockers)
             else:
                 report=json.loads((ROOT/'reports/build_report.json').read_text(encoding='utf-8'))
                 blockers=report.get('errors',[])
         if args.kind=='collector' or not upstream_blockers:
-            result=decide(api.runs(args.workflow,branch),now,branch,args.kind,blockers,recovery_from)
+            result=decide(api.runs(args.workflow,branch),now,branch,args.kind,blockers,recovery_from,source_run_id)
             if result['status']=='recover' and not args.dry_run:
-                result=decide(api.runs(args.workflow,branch),now,branch,args.kind,blockers,recovery_from)
+                result=decide(api.runs(args.workflow,branch),now,branch,args.kind,blockers,recovery_from,source_run_id)
                 if result['status']=='recover':
                     api.request('/actions/workflows/'+quote(args.workflow,safe='')+'/dispatches',dict(ref=branch,inputs=result['inputs']))
                     result['status']='recovery_requested'
@@ -143,7 +150,7 @@ def main(argv=None, *, now=None):
     if summary:
         with open(summary,'a',encoding='utf-8') as handle:
             handle.write('## Workflow watchdog\n\n```json\n'+json.dumps(result,indent=2)+'\n```\n')
-    return 1 if result['status'] in ('error','exhausted','stuck','waiting_for_upstream') else 0
+    return 1 if result['status'] in ('error','exhausted','stuck') else 0
 
 
 if __name__=='__main__':raise SystemExit(main())

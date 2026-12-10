@@ -11,6 +11,21 @@ from asset_stats.research import assess_field,cboe_fallback,expected_context_ses
 from asset_stats.publication import verify_payload,safe_path
 from asset_stats.sampling import pair_sampling
 from asset_stats.upstream_wait import receipt_matches,receipt_matches_run
+from asset_stats.build import same_day_preliminary_index
+
+
+class ProvisionalIndex(unittest.TestCase):
+    def test_only_fresh_same_day_preliminary_rows_are_expected(self):
+        day = date(2026, 12, 10)
+        observation = dict(date='2026-12-10', exclusion_reasons=['preliminary_source_bar'])
+        verified = dict(date='2026-12-09', eligible_for_statistics=True)
+        item = dict(status='latest_excluded', latest_source_observation=observation, latest_usable=verified,
+                    quality=dict(source_fetch=dict(last_attempt_status='success')))
+        self.assertTrue(same_day_preliminary_index(item, day, 7))
+        self.assertFalse(same_day_preliminary_index(item, date(2026, 12, 11), 7))
+        self.assertFalse(same_day_preliminary_index(dict(item, latest_usable=dict(verified, date='2026-12-02')), day, 7))
+        observation['exclusion_reasons'].append('missing_price')
+        self.assertFalse(same_day_preliminary_index(item, day, 7))
 
 NOW=datetime(2026,12,2,13,tzinfo=timezone.utc)
 
