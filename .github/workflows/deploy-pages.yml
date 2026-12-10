@@ -24,6 +24,11 @@ on:
         type: string
         default: 'ok'
   workflow_dispatch:
+    inputs:
+      verify_only:
+        description: 'Verify the published snapshot without redeploying it'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -34,6 +39,7 @@ concurrency:
 
 jobs:
   build:
+    if: github.event_name != 'workflow_dispatch' || !inputs.verify_only
     outputs:
       build_id: ${{ steps.snapshot.outputs.build_id }}
       code_commit: ${{ steps.revision.outputs.commit }}
@@ -99,7 +105,30 @@ jobs:
         env:
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
           EXPECTED_BUILD: ${{ needs.build.outputs.build_id }}
-        run: python -m asset_stats.smoke --base-url "${PAGE_URL}data/" --expected-build "$EXPECTED_BUILD" --publication-wait-seconds 600 --attempts 6 --report reports/deploy_smoke.json
+        run: python -m asset_stats.smoke --base-url "${PAGE_URL}data/" --expected-build "$EXPECTED_BUILD" --public-smoke --publication-wait-seconds 600 --attempts 6 --report reports/deploy_smoke.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pages-endpoint-verification
+          path: reports/deploy_smoke.json
+          retention-days: 14
+
+  verify_live:
+    if: github.event_name == 'workflow_dispatch' && inputs.verify_only
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p 'test_publication.py' -v
+      - name: Verify the current public snapshot
+        env:
+          DATA_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/data/
+        run: |
+          build_id="$(python -c 'import json; from pathlib import Path; print(json.loads(Path("data/current.json").read_text())["build_id"])')"
+          python -m asset_stats.smoke --base-url "$DATA_URL" --expected-build "$build_id" --public-smoke --publication-wait-seconds 300 --attempts 4 --report reports/deploy_smoke.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -138,16 +138,23 @@ class SnapshotTests(unittest.TestCase):
                 pass
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            publish(stage(root, 1), root / 'data', context(1))
+            staged = stage(root, 1)
+            optional = 'history/other.json'
+            (staged / optional).write_text('{}', encoding='utf-8')
+            publish(staged, root / 'data', context(1))
             server = ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(QuietHandler, directory=str(root)))
             worker = threading.Thread(target=server.serve_forever, daemon=True)
             worker.start()
             try:
                 base = f'http://127.0.0.1:{server.server_port}/data/'
                 self.assertEqual(verify_remote(base, context(1)['build_id'])['status'], 'ok')
+                (root / 'data' / optional).unlink()
+                with self.assertRaisesRegex(ValueError, optional):
+                    verify_remote(base, context(1)['build_id'])
+                self.assertEqual(verify_remote(base, context(1)['build_id'], public_smoke=True)['endpoints_checked'], 15)
                 (root / 'data/chart_series.json').unlink()
                 with self.assertRaisesRegex(ValueError, 'chart_series.json'):
-                    verify_remote(base, context(1)['build_id'])
+                    verify_remote(base, context(1)['build_id'], public_smoke=True)
             finally:
                 server.shutdown()
                 server.server_close()

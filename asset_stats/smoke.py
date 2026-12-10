@@ -1,4 +1,4 @@
-"""Verify a packaged or publicly deployed snapshot, including every output hash."""
+"""Verify packaged hashes and the endpoints served by a deployed snapshot."""
 from __future__ import annotations
 
 import argparse
@@ -13,6 +13,14 @@ from urllib.request import Request, urlopen
 
 from .publication import BUILD_ID, IDENTITY_FIELDS, safe_path, verify_current, verify_payload,decode_snapshot
 from .sources import require
+
+REQUIRED_PUBLIC = {"skill_inputs.json", "statistics.json", "source_manifest.json", "chart_series.json", "history/index.json"}
+PUBLIC_SMOKE = REQUIRED_PUBLIC | {
+    "index.json", "health.json", "latest.csv", "correlations.csv", "pipeline_receipt.json",
+    "macro.json", "macro_skill_inputs.json", "vietnam/index.json", "assets/vnindex.json",
+    "vietnam/assets/HPG.json", "binance_beta/beta_latest.csv", "binance_beta/beta_latest.json",
+    "binance_beta/beta_history.json",
+}
 
 
 def download(url, expected):
@@ -44,7 +52,7 @@ def wait_for_publication(base_url,expected_build,seconds):
         time.sleep(min(10,remaining))
 
 
-def verify_remote(base_url, expected_build):
+def verify_remote(base_url, expected_build, *, public_smoke=False):
     require(BUILD_ID.fullmatch(expected_build), "Invalid expected build")
     base_url = base_url.rstrip("/") + "/"
     pointer_url = urljoin(base_url, "current.json")
@@ -68,9 +76,10 @@ def verify_remote(base_url, expected_build):
         safe_path(Path("manifest-path-validation"), path)
         require(path not in seen, "Duplicate remote manifest path")
         seen.add(path)
+        if public_smoke and path not in PUBLIC_SMOKE:
+            continue
         jobs.extend([(urljoin(base_url, path), entry,False), (urljoin(base_url, f"snapshots/{expected_build}/{path}"+('.gz' if transport else '')), entry,bool(transport))])
-    require({"skill_inputs.json", "statistics.json", "source_manifest.json", "chart_series.json", "history/index.json"} <= seen,
-            "Missing required public endpoints")
+    require(REQUIRED_PUBLIC <= seen, "Missing required public endpoints")
     if "macro.json" in seen:
         require("macro_skill_inputs.json" in seen, "Macro skill inputs missing")
     failures = []
@@ -80,7 +89,7 @@ def verify_remote(base_url, expected_build):
         verify_payload(decode_snapshot(payload,entry) if packed else payload, entry, expected_build, manifest)
         return url
 
-    with ThreadPoolExecutor(max_workers=5) as pool:
+    with ThreadPoolExecutor(max_workers=2 if public_smoke else 5) as pool:
         futures = {pool.submit(check, url, entry,packed): url for url, entry,packed in jobs}
         for future in as_completed(futures):
             try:
@@ -93,13 +102,15 @@ def verify_remote(base_url, expected_build):
     except Exception as exc:
         failures.append(dict(endpoint=urljoin(base_url, "output_manifest.json"), error=str(exc)))
     require(not failures, json.dumps(failures, ensure_ascii=False))
-    return dict(status="ok", build_id=expected_build, endpoints_checked=len(jobs) + 3, files=len(seen), base_url=base_url)
+    return dict(status="ok", build_id=expected_build, endpoints_checked=len(jobs) + 3, files=len(seen),
+                base_url=base_url, verification="public_smoke" if public_smoke else "full")
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data-dir", type=Path)
     parser.add_argument("--base-url")
+    parser.add_argument("--public-smoke", action="store_true", help="Check the manifest and key hosted endpoints")
     parser.add_argument("--expected-build")
     parser.add_argument("--attempts", type=int, default=1)
     parser.add_argument('--publication-wait-seconds',type=int,default=0)
@@ -109,6 +120,7 @@ def main(argv=None):
     require(1 <= args.attempts <= 6, "Attempts must be 1..6")
     require(0<=args.publication_wait_seconds<=600,'Publication wait must be 0..600 seconds')
     require(not args.publication_wait_seconds or args.base_url,'Publication wait requires --base-url')
+    require(not args.public_smoke or args.base_url, "Public smoke requires --base-url")
     failures = []
     report = None
     for attempt in range(args.attempts):
@@ -116,7 +128,7 @@ def main(argv=None):
             if args.base_url:
                 if attempt==0 and args.publication_wait_seconds:
                     wait_for_publication(args.base_url,args.expected_build,args.publication_wait_seconds)
-                report = verify_remote(args.base_url, args.expected_build)
+                report = verify_remote(args.base_url, args.expected_build, public_smoke=args.public_smoke)
             else:
                 require(args.data_dir is not None, "Require --data-dir or --base-url")
                 pointer, manifest = verify_current(args.data_dir)
