@@ -11,21 +11,37 @@ from asset_stats.research import assess_field,cboe_fallback,expected_context_ses
 from asset_stats.publication import verify_payload,safe_path
 from asset_stats.sampling import pair_sampling
 from asset_stats.upstream_wait import receipt_matches,receipt_matches_run
-from asset_stats.build import same_day_preliminary_index
+from asset_stats.build import expected_preliminary_index
 
 
 class ProvisionalIndex(unittest.TestCase):
     def test_only_fresh_same_day_preliminary_rows_are_expected(self):
         day = date(2026, 12, 10)
+        generated = datetime(2026, 12, 10, 10, tzinfo=timezone.utc)
         observation = dict(date='2026-12-10', exclusion_reasons=['preliminary_source_bar'])
         verified = dict(date='2026-12-09', eligible_for_statistics=True)
         item = dict(status='latest_excluded', latest_source_observation=observation, latest_usable=verified,
                     quality=dict(source_fetch=dict(last_attempt_status='success')))
-        self.assertTrue(same_day_preliminary_index(item, day, 7))
-        self.assertFalse(same_day_preliminary_index(item, date(2026, 12, 11), 7))
-        self.assertFalse(same_day_preliminary_index(dict(item, latest_usable=dict(verified, date='2026-12-02')), day, 7))
+        self.assertTrue(expected_preliminary_index(item, day, 7, generated))
+        self.assertFalse(expected_preliminary_index(item, date(2026, 12, 11), 7, generated))
+        self.assertFalse(expected_preliminary_index(dict(item, latest_usable=dict(verified, date='2026-12-02')), day, 7, generated))
         observation['exclusion_reasons'].append('missing_price')
-        self.assertFalse(same_day_preliminary_index(item, day, 7))
+        self.assertFalse(expected_preliminary_index(item, day, 7, generated))
+
+    def test_evening_provisional_bar_is_expected_after_midnight_only_until_morning(self):
+        day = date(2026, 12, 17)
+        generated = datetime(2026, 12, 16, 17, 1, tzinfo=timezone.utc)
+        fetch = dict(last_attempt_status='success', last_successful_fetch_at='2026-12-16T16:51:38+00:00')
+        item = dict(status='latest_excluded',
+                    latest_source_observation=dict(date='2026-12-16', exclusion_reasons=['preliminary_source_bar']),
+                    latest_usable=dict(date='2026-12-15', eligible_for_statistics=True),
+                    quality=dict(source_fetch=fetch))
+        self.assertTrue(expected_preliminary_index(item, day, 7, generated))
+        self.assertFalse(expected_preliminary_index(item, day, 7, generated + timedelta(hours=9)))
+        fetch['last_successful_fetch_at'] = '2026-12-15T16:51:38+00:00'
+        self.assertFalse(expected_preliminary_index(item, day, 7, generated))
+        fetch.update(last_attempt_status='error', last_successful_fetch_at='2026-12-16T16:51:38+00:00')
+        self.assertFalse(expected_preliminary_index(item, day, 7, generated))
 
 NOW=datetime(2026,12,2,13,tzinfo=timezone.utc)
 

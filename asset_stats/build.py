@@ -66,15 +66,31 @@ def json_text(value):
     return json.dumps(clean(value), ensure_ascii=False, allow_nan=False, indent=2) + "\n"
 
 
-def same_day_preliminary_index(item, as_of, max_age_days):
+def expected_preliminary_index(item, as_of, max_age_days, generated_at):
     latest = item.get("latest_source_observation", {})
     verified = item.get("latest_usable")
-    if (item["status"] != "latest_excluded" or latest.get("date") != as_of.isoformat()
+    fetch = item.get("quality", {}).get("source_fetch", {})
+    if (item["status"] != "latest_excluded"
             or latest.get("exclusion_reasons") != ["preliminary_source_bar"]
-            or item.get("quality", {}).get("source_fetch", {}).get("last_attempt_status") != "success"
+            or fetch.get("last_attempt_status") != "success"
             or not verified or not verified.get("eligible_for_statistics")):
         return False
-    return 0 < (as_of - date.fromisoformat(verified["date"])).days <= max_age_days
+    if not 0 < (as_of - date.fromisoformat(verified["date"])).days <= max_age_days:
+        return False
+    if latest.get("date") == as_of.isoformat():
+        return True
+    # A fresh evening collection may still be building after midnight. Keep
+    # yesterday's provisional bar excluded while waiting for the next fetch.
+    local_build = generated_at.astimezone(VN_TZ)
+    previous_day = as_of - timedelta(days=1)
+    if (local_build.date() != as_of or local_build.hour >= 9
+            or latest.get("date") != previous_day.isoformat()):
+        return False
+    try:
+        fetched = datetime.fromisoformat((fetch.get("last_successful_fetch_at") or "").replace("Z", "+00:00"))
+    except ValueError:
+        return False
+    return fetched.tzinfo is not None and fetched.astimezone(VN_TZ).date() == previous_day
 
 
 def csv_text(rows, fields):
@@ -252,6 +268,7 @@ def _build(cfg, config_path, source_dir, output_dir, as_of, context):
             LOG.error("%s: %s", pid, exc)
             assets[pid] = dict(schema_version=1, asset=dict(id=pid, name=spec["name"]), as_of_date=as_of.isoformat(), status="error", error=str(exc))
             errors.append(f"{pid}: {exc}")
+    generated_at = datetime.fromisoformat(context["generated_at_utc"])
     for pid, item in assets.items():
         item.update(context)
         if item["status"] == "error":
@@ -271,8 +288,8 @@ def _build(cfg, config_path, source_dir, output_dir, as_of, context):
             item['quality']['component_input_context']=contexts
             apply_price_readiness(item,as_of)
         if item["status"] not in ("ok", "error"):
-            if pid == "vnindex" and same_day_preliminary_index(item, as_of, cfg["defaults"]["max_age_days"]):
-                LOG.info("VNINDEX %s is preliminary; using only verified observations for statistics", as_of)
+            if pid == "vnindex" and expected_preliminary_index(item, as_of, cfg["defaults"]["max_age_days"], generated_at):
+                LOG.info("VNINDEX %s is preliminary; using only verified observations for statistics", item["latest_source_observation"]["date"])
             else:
                 errors.append(f"{pid}: {item['status']}")
     macro = None
