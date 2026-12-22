@@ -193,10 +193,11 @@ def enrich_macro(output):
         computed = meta.get("source_type") == "computed"
         source_failed = any("fetch" in value or "component_incomplete" in value for value in item.get("issues", []))
         details = []
-        stable_codes = {"stale_observation_period", "source_not_refreshed_in_3_days", "latest_source_fetch_failed", "latest_input_period_not_computable",'latest_source_period_missing','no_computable_observations'}
+        warning_codes = {"latest_source_fetch_failed_using_retained", "latest_source_period_missing", "no_computable_observations"}
+        stable_codes = warning_codes | {"stale_observation_period", "source_not_refreshed_in_3_days", "latest_source_fetch_failed", "latest_input_period_not_computable"}
         for legacy in item.get("issues", []):
             code = legacy if legacy in stable_codes else "component_incomplete" if legacy.startswith("component_incomplete:") else "derivation_error" if computed else "source_data_error"
-            details.append(issue(code, severity="warning" if code in ('latest_source_period_missing','no_computable_observations') or computed and code != "derivation_error" else "error", fields=["derived_value" if computed else "value"],
+            details.append(issue(code, severity="warning" if code in warning_codes or computed and code != "derivation_error" else "error", fields=["derived_value" if computed else "value"],
                                  reason=legacy.replace("_", " "), component_id=legacy.split(":", 1)[1] if code == "component_incomplete" else None))
         missing = item.get("missing_dependencies", [])
         fetch = normalize_fetch(dict(provenance),date.fromisoformat(item['as_of_date']))

@@ -140,6 +140,14 @@ class MacroIntegrationTests(unittest.TestCase):
             self.assertTrue(result['errors'])
             self.assertEqual(result['indicators']['test']['latest']['value'], 1)
             self.assertIn('latest_source_fetch_failed', result['indicators']['test']['issues'])
+            manifest['series']['test']['status'] = 'retained'
+            path.write_text(json.dumps(manifest), encoding='utf-8')
+            retained = build_macro(Reader(root), cfg, date(2025, 2, 2))
+            self.assertEqual(retained['errors'], [])
+            self.assertTrue(retained['warnings'])
+            self.assertIn('latest_source_fetch_failed_using_retained', retained['indicators']['test']['issues'])
+            expired = build_macro(Reader(root), cfg, date(2025, 2, 6))
+            self.assertIn('source_not_refreshed_in_3_days', expired['errors'][0])
 
     def test_future_fetch_does_not_claim_historical_vintage_availability(self):
         with tempfile.TemporaryDirectory() as temp:

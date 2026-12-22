@@ -34,7 +34,16 @@ def source_health(receipt,config,manifest,now):
         item=manifest.get('series',{}).get(spec['id'],{})
         latest=item.get('latest_observation_date')
         age=(now.astimezone(VN).date()-datetime.fromisoformat(latest).date()).days if latest else None
-        if item.get('status')!='ok' or age is None or not 0<=age<=spec['max_age_days']:
+        status=item.get('status')
+        if status=='retained':
+            fetched=item.get('last_successful_fetch_at')
+            try:
+                fetched=moment(fetched)
+                if fetched <= now and 0 <= (now.astimezone(VN).date()-fetched.astimezone(VN).date()).days <= 3:
+                    status='ok'
+            except (AttributeError, TypeError, ValueError):
+                pass
+        if status!='ok' or age is None or not 0<=age<=spec['max_age_days']:
             blockers.append('macro_not_ready:'+spec['id'])
     return blockers
 

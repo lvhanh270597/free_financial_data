@@ -132,7 +132,12 @@ def build_macro(reader, config, as_of, research=None):
                 require(spec["frequency"] != "quarterly" or day.month in (1, 4, 7, 10), "Invalid quarter")
                 if day <= as_of:
                     points.append((day, value))
-            issues = [] if provenance.get("status") == "ok" else ["latest_source_fetch_failed"]
+            source_status = provenance.get("status")
+            issues = []
+            if source_status == "retained":
+                issues.append("latest_source_fetch_failed_using_retained")
+            elif source_status != "ok":
+                issues.append("latest_source_fetch_failed")
             fetched = datetime.fromisoformat(provenance["last_successful_fetch_at"])
             require(fetched.tzinfo is not None, "Fetch time must include timezone")
             fetch_age = (as_of - fetched.astimezone(VN).date()).days
