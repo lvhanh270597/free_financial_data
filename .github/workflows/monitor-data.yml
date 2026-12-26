@@ -2,7 +2,7 @@ name: Monitor statistics workflows
 
 on:
   schedule:
-    - cron: '47 * * * *'
+    - cron: '7,22,37,52 * * * *'
   workflow_run:
     workflows: ['Update asset statistics']
     types: [completed]
